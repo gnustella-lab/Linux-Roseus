@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+if [ -x /usr/bin/helium ]; then
+	update-alternatives --install /usr/bin/x-www-browser x-www-browser /usr/bin/helium 200
+fi
+
+if command -v update-desktop-database >/dev/null 2>&1; then
+	update-desktop-database -q /usr/share/applications || true
+fi

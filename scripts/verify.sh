@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+fail=0
+check_file() {
+	if [ -s "$1" ]; then
+		printf 'ok    %s\n' "$1"
+	else
+		printf 'FALHA %s (ausente ou vazio)\n' "$1"
+		fail=1
+	fi
+}
+
+check_file VERSION
+check_file CODENAME
+check_file auto/config
+check_file docker/Dockerfile
+
+for f in overlay/package-lists/*.list.chroot; do
+	check_file "$f"
+done
+
+for f in \
+	overlay/includes.chroot/usr/share/calamares/branding/roseus/logo.png \
+	overlay/includes.chroot/usr/share/calamares/branding/roseus/productIcon.png \
+	overlay/includes.chroot/usr/share/calamares/branding/roseus/welcome.png \
+	overlay/includes.chroot/usr/share/backgrounds/roseus/roseus-wallpaper.png \
+	overlay/includes.chroot/etc/calamares/settings.conf \
+	overlay/includes.chroot/etc/calamares/modules/unpackfs.conf \
+	overlay/includes.chroot/etc/calamares/modules/packages.conf \
+	overlay/includes.chroot/etc/xdg/mimeapps.list \
+	overlay/archives/helium.list \
+	overlay/archives/helium.key; do
+	check_file "$f"
+done
+
+if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' overlay/archives/helium.key; then
+	printf 'ok    overlay/archives/helium.key (chave pgp)\n'
+else
+	printf 'FALHA overlay/archives/helium.key (chave pgp ausente)\n'
+	fail=1
+fi
+
+if grep -q '^helium-bin$' overlay/package-lists/40-roseus-apps.list.chroot; then
+	printf 'ok    helium-bin na lista de apps\n'
+else
+	printf 'FALHA helium-bin ausente da lista de apps\n'
+	fail=1
+fi
+
+if grep -rq '^firefox-esr' overlay/package-lists/; then
+	printf 'FALHA firefox-esr ainda esta nas listas\n'
+	fail=1
+else
+	printf 'ok    firefox-esr removido\n'
+fi
+
+while IFS= read -r script; do
+	if bash -n "$script"; then
+		printf 'ok    %s (sintaxe)\n' "$script"
+	else
+		fail=1
+	fi
+done < <(find scripts auto -type f \( -name '*.sh' -o -path 'auto/config' \))
+
+while IFS= read -r hook; do
+	if sh -n "$hook"; then
+		printf 'ok    %s (sintaxe sh)\n' "$hook"
+	else
+		fail=1
+	fi
+done < <(find overlay/hooks -type f -name '*.hook.chroot*')
+
+if python3 -c 'import sys; compile(open(sys.argv[1]).read(), sys.argv[1], "exec")' scripts/gen-assets.py; then
+	printf 'ok    scripts/gen-assets.py (sintaxe)\n'
+else
+	fail=1
+fi
+
+if python3 -c 'import yaml' >/dev/null 2>&1; then
+	while IFS= read -r cfg; do
+		if python3 -c 'import sys, yaml; yaml.safe_load(open(sys.argv[1]))' "$cfg" 2>/dev/null; then
+			printf 'ok    %s (yaml)\n' "$cfg"
+		else
+			printf 'FALHA %s (yaml invalido)\n' "$cfg"
+			fail=1
+		fi
+	done < <(find overlay/includes.chroot/etc/calamares overlay/includes.chroot/usr/share/calamares/branding -type f \( -name '*.conf' -o -name '*.desc.in' \))
+else
+	echo "aviso: PyYAML ausente; validacao YAML ignorada"
+fi
+
+if [ "$fail" -ne 0 ]; then
+	echo "verificacao falhou" >&2
+	exit 1
+fi
+
+echo "verificacao concluida"

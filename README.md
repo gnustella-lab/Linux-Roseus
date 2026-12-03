@@ -1,1 +1,124 @@
-# Linux-Roseus
+# Roseus Linux
+
+Uma distribuição Linux baseada no Debian trixie, com Cinnamon e uma toolchain de
+desenvolvimento pronta para usar. O objetivo é simples: instalar, abrir o terminal e
+programar sem passar uma tarde configurando ambiente.
+
+**Versão:** 0.1.0 (Rosalia) · **Base:** Debian 13 trixie · **Arquitetura:** amd64
+
+## O que vem na imagem
+
+- Debian trixie com kernel, firmware não-livre e microcode (Intel/AMD).
+- Cinnamon + LightDM (slick-greeter) com identidade visual própria.
+- Calamares como instalador gráfico, com branding Roseus.
+- Helium como navegador padrão, além de Thunderbird, LibreOffice, VLC e mpv.
+- Toolchain: GCC/Clang/LLVM, Python, Node.js, Go, Rust, Java, CMake/Meson,
+  Docker, Podman, Buildah, Skopeo, QEMU e libvirt.
+- Ferramentas de terminal: git, neovim, tmux, ripgrep, fd, fzf, btop, jq e afins.
+- pt_BR, teclado ABNT2 e fuso America/Sao_Paulo por padrão.
+- ISO híbrida: inicia em BIOS e UEFI, inclusive a partir de pendrive.
+
+## Estrutura
+
+```
+.
+├── auto/config              configura o live-build e aplica o overlay
+├── VERSION / CODENAME       versão e codinome da distro
+├── Makefile                 atalhos de build, verificação e teste
+├── docker/Dockerfile        ambiente Debian trixie para build reproduzível
+├── scripts/
+│   ├── build.sh             executa lb build e empacota o ISO em dist/
+│   ├── docker-build.sh      build completo dentro de container
+│   ├── gen-assets.py        gera wallpaper, logos e imagens do Calamares
+│   ├── test-qemu.sh         inicializa o ISO no QEMU
+│   └── verify.sh            valida scripts, assets e YAML
+├── overlay/
+│   ├── package-lists/       listas de pacotes por domínio
+│   ├── hooks/normal/        hooks executados no chroot
+│   └── includes.chroot/     arquivos copiados para o rootfs
+│       ├── etc/calamares/   settings e módulos do instalador
+│       ├── etc/lightdm/     autologin/sessão e greeter
+│       ├── etc/dconf/       wallpaper padrão do Cinnamon
+│       └── usr/share/       branding, wallpapers e launcher do instalador
+└── docs/                    arquitetura, build, customização e roadmap
+```
+
+O diretório `config/` é gerado pelo `lb config` e está no `.gitignore`. A fonte da
+verdade é `overlay/`; assim um `lb clean --all` nunca apaga a customização da distro.
+
+## Build
+
+O caminho recomendado é container, porque `live-build` precisa rodar em Debian:
+
+```sh
+./scripts/docker-build.sh
+```
+
+Isso gera:
+
+```
+dist/roseus-0.1.0-amd64.iso
+dist/roseus-0.1.0-amd64.iso.sha256
+```
+
+No host é preciso ter Docker ou Podman. O script aceita `CONTAINER_ENGINE=podman`.
+
+Build nativo em um Debian trixie:
+
+```sh
+sudo apt install live-build debootstrap cpio apt-utils bzip2 file xorriso \
+  squashfs-tools mtools dosfstools syslinux syslinux-common syslinux-utils \
+  isolinux grub-common grub-pc-bin grub-efi-amd64-bin gnupg \
+  debian-archive-keyring ca-certificates rsync
+make assets
+sudo ./scripts/build.sh
+```
+
+## Testar
+
+```sh
+./scripts/test-qemu.sh
+```
+
+No sistema live:
+
+- usuário: `roseus`
+- senha: `live`
+- `sudo` sem senha
+- instalador: menu de aplicativos → **Install Roseus**, ou `pkexec calamares`
+
+Para depurar o instalador, abra um terminal e rode `pkexec calamares -d`; o log fica
+em `/var/log/calamares.log`.
+
+## Comandos
+
+| Comando | O que faz |
+| --- | --- |
+| `make assets` | Regenera wallpaper, logos e imagens do instalador |
+| `make config` | Roda `lb config` e aplica o overlay |
+| `make build` | Gera o ISO (precisa de root) |
+| `make verify` | Valida scripts, assets e YAML |
+| `make test` | Inicializa o ISO existente no QEMU |
+| `make clean` | Remove artefatos de build |
+
+## Customização rápida
+
+- **Pacotes:** adicione linhas em `overlay/package-lists/*.list.chroot`.
+- **Arquivos:** coloque no caminho correspondente em `overlay/includes.chroot/`.
+- **Scripts de build:** use `overlay/hooks/normal/*.hook.chroot`.
+- **Instalador:** `overlay/includes.chroot/etc/calamares/`.
+- **Marca:** edite `scripts/gen-assets.py` e `branding.desc.in`, depois `make assets`.
+- **Versão:** altere `VERSION` e `CODENAME`; o build propaga para os-release e Calamares.
+
+Detalhes em [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md).
+
+## Documentação
+
+- [Arquitetura](docs/ARCHITECTURE.md)
+- [Build e testes](docs/BUILDING.md)
+- [Customização](docs/CUSTOMIZING.md)
+- [Roadmap](docs/ROADMAP.md)
+
+## Licença
+
+MIT. Veja [LICENSE](LICENSE).

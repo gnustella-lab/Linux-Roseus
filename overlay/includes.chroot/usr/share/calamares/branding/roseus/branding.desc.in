@@ -1,0 +1,28 @@
+---
+componentName: roseus
+
+strings:
+    productName: Roseus Linux
+    shortProductName: Roseus
+    version: "@VERSION@"
+    shortVersion: "0.1"
+    versionedName: "Roseus @VERSION@ (@CODENAME@)"
+    shortVersionedName: "Roseus @VERSION@"
+    bootloaderEntryName: Roseus
+    productUrl: "https://github.com/gnustella-lab/Linux-Roseus"
+    supportUrl: "https://github.com/gnustella-lab/Linux-Roseus/issues"
+    releaseNotesUrl: "https://github.com/gnustella-lab/Linux-Roseus/releases"
+
+images:
+    productLogo: "logo.png"
+    productIcon: "productIcon.png"
+    productWelcome: "welcome.png"
+
+slideshow: "show.qml"
+slideshowAPI: 1
+
+style:
+    SidebarBackground: "#2b1b24"
+    SidebarText: "#f7f0f2"
+    SidebarTextCurrent: "#ffc4d6"
+    SidebarBackgroundCurrent: "#8e2f5a"

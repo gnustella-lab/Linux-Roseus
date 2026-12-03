@@ -1,0 +1,8 @@
+[Default Applications]
+x-scheme-handler/http=helium.desktop
+x-scheme-handler/https=helium.desktop
+text/html=helium.desktop
+application/xhtml+xml=helium.desktop
+application/xhtml_xml=helium.desktop
+application/xml=helium.desktop
+text/xml=helium.desktop

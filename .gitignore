@@ -1,0 +1,13 @@
+/.commandcode/
+/config/
+/chroot/
+/binary/
+/cache/
+/.build/
+/dist/
+/*.iso
+/*.iso.zsync
+/*.contents
+/*.files
+/*.packages
+/*.log

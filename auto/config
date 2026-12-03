@@ -1,0 +1,57 @@
+#!/bin/sh
+set -eu
+
+cd "$(dirname "$0")/.."
+
+VERSION="$(cat VERSION)"
+CODENAME="$(cat CODENAME)"
+VOLUME="ROSEUS_$(printf '%s' "$VERSION" | tr '.' '_')"
+
+rm -rf config/archives config/binary config/bootstrap config/chroot \
+	config/common config/source config/rootfs config/preseed
+
+lb config noauto \
+	--mode debian \
+	--distribution trixie \
+	--architectures amd64 \
+	--linux-flavours amd64 \
+	--archive-areas "main contrib non-free non-free-firmware" \
+	--updates true \
+	--security true \
+	--apt-recommends true \
+	--debootstrap-options "--include=ca-certificates" \
+	--binary-images iso-hybrid \
+	--bootloaders "syslinux,grub-efi" \
+	--debian-installer none \
+	--memtest none \
+	--iso-application "Roseus Linux" \
+	--iso-preparer "Roseus Project" \
+	--iso-publisher "Roseus Project" \
+	--iso-volume "$VOLUME" \
+	--apt-indices false \
+	--checksums sha256 \
+	--mirror-bootstrap "http://deb.debian.org/debian" \
+	--mirror-chroot "http://deb.debian.org/debian" \
+	--mirror-chroot-security "http://security.debian.org/debian-security" \
+	--mirror-binary "http://deb.debian.org/debian" \
+	--mirror-binary-security "http://security.debian.org/debian-security" \
+	--bootappend-live "boot=live components quiet splash username=roseus hostname=roseus locales=pt_BR.UTF-8 timezone=America/Sao_Paulo keyboard-layouts=br keyboard-variants=abnt2" \
+	"$@"
+
+rm -rf config/includes.chroot config/includes.binary
+rm -f config/package-lists/*roseus* config/hooks/normal/*roseus* config/hooks/live/*roseus* 2>/dev/null || true
+
+for d in includes.chroot includes.binary package-lists hooks archives; do
+	[ -d "overlay/$d" ] || continue
+	mkdir -p "config/$d"
+	cp -a "overlay/$d/." "config/$d/"
+done
+
+find config -type f -name '*.in' | while IFS= read -r f; do
+	sed -e "s/@VERSION@/$VERSION/g" -e "s/@CODENAME@/$CODENAME/g" "$f" > "${f%.in}"
+	rm -f "$f"
+done
+
+if [ -d config/hooks ]; then
+	find config/hooks -type f -name '*.hook.chroot' -exec chmod +x {} +
+fi
