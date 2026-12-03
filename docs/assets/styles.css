@@ -1,5 +1,5 @@
 /* Hallmark · shape: a release sheet (draw 4074e0: Stat-Led refused, its figures are specs, not proof) · genre: modern-minimal · theme: Rim (deal 2/3, seed distribui-linux-para-desenvolvedores-1314·056deba8·2026-12-03·r0) · redesign: full
- * hero: Ledge (swap from Counter: the generated rose curve is the strongest real thing, so the head rests at its base and the download stays in the hero and at the close) · nav: slab · footer: mast · imagery: the project's wallpaper and rose curve · signature: the rose curve at scale · posture: restrained
+ * hero: Settled (the text block is centred on the generated rose curve; the download stays in the hero and at the close) · nav: slab · footer: mast · imagery: the project's wallpaper and rose curve · signature: the rose curve at scale · posture: restrained
  * axes: dark/grotesk-sans/rose · contrast: pass · fold: pass · draw: 4074e0 · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, a second caption strip and a nine-step stagger in the hero; cut to one settle and one caption */
 /* Hallmark · dismissed 58 · the download band holds the artifacts, two join commands, the checksum and the boot notes */
@@ -34,7 +34,7 @@
 /* Hero: a curva é o objeto, a ação fica ao lado */
 .hero { min-height: calc(100dvh - 148px); display: grid; align-items: center; padding-block: var(--space-2xl); }
 .hero-grid { display: grid; grid-template-columns: 6fr 6fr; align-items: center; gap: var(--space-xl); }
-.hero-copy { align-self: end; }
+.hero-copy { align-self: center; }
 .hero-copy h1 { max-width: 12ch; }
 .hero-copy .lead { margin-top: var(--space-md); color: var(--color-ink-2); }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); margin-top: var(--space-2xl); }
@@ -137,7 +137,6 @@
   .slab-links a { padding: var(--space-xs); }
   .hero { min-height: 0; }
   .hero-grid { grid-template-columns: minmax(0, 1fr); }
-  .hero-copy { padding-bottom: 0; }
   .hero-figure { order: -1; }
   .manifest li { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
   .tool-grid, .steps { grid-template-columns: minmax(0, 1fr); }
