@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Roseus Linux — Linux para quem constrói</title>
+  <title>Roseus Linux: Linux para quem constrói</title>
   <meta name="description" content="Roseus Linux 0.1.0 Rosalia: Debian 13 trixie com Cinnamon, Calamares e toolchain de desenvolvimento pronta para usar. Baixe a ISO.">
   <meta name="theme-color" content="#1A0F16">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Roseus Linux — Linux para quem constrói">
-  <meta property="og:description" content="Debian trixie com Cinnamon e toolchain pronta. Instale, abra o terminal e comece a programar.">
+  <meta property="og:title" content="Roseus Linux: Linux para quem constrói">
+  <meta property="og:description" content="Debian trixie com Cinnamon e toolchain pronta. Instale e comece a programar.">
   <meta property="og:url" content="https://gnustella-lab.github.io/Linux-Roseus/">
   <meta property="og:image" content="https://gnustella-lab.github.io/Linux-Roseus/assets/roseus-icon.png">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -22,7 +22,7 @@
 
   <header class="site-header" id="topo">
     <div class="container header-inner">
-      <a class="brand" href="#topo" aria-label="Roseus Linux — início">
+      <a class="brand" href="#topo" aria-label="Roseus Linux, início">
         <img src="assets/roseus-mark.svg" alt="" width="32" height="32">
         <span class="brand-name">Roseus<span class="brand-light"> Linux</span></span>
       </a>
@@ -47,10 +47,10 @@
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="container hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> v0.1.0 “Rosalia” — disponível para download</p>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> v0.1.0 “Rosalia” · disponível para download</p>
           <h1 id="hero-title">Roseus <span>Linux</span></h1>
           <p class="hero-tagline">Linux para quem constrói.</p>
-          <p class="hero-text">Debian 13 trixie com Cinnamon e uma toolchain completa. Instale, abra o terminal e comece a programar — sem passar uma tarde configurando o ambiente.</p>
+          <p class="hero-text">Debian 13 trixie com Cinnamon e toolchain completa. Depois de instalar, abra o terminal e comece a programar sem passar uma tarde configurando o ambiente.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#download">Baixar ISO <span aria-hidden="true">↓</span></a>
             <a class="btn btn-ghost" href="#recursos">Conhecer o projeto <span aria-hidden="true">→</span></a>
@@ -102,7 +102,7 @@
         <div class="section-head reveal">
           <p class="eyebrow">Por dentro da ISO</p>
           <h2 id="recursos-title">Tudo pronto no primeiro boot</h2>
-          <p class="section-subtitle">Não é um fork do Debian: é a base Debian trixie com curadoria, configuração e identidade Roseus.</p>
+          <p class="section-subtitle">A Roseus parte do Debian trixie e acrescenta configuração própria e uma seleção de pacotes com identidade Roseus.</p>
         </div>
 
         <div class="feature-grid">
@@ -163,7 +163,7 @@
         <div class="tools-copy reveal">
           <p class="eyebrow">Ambiente de trabalho</p>
           <h2 id="ferramentas-title">Do `git clone` ao `docker build` sem instalar nada</h2>
-          <p>A imagem já traz compiladores, runtimes, ferramentas de terminal e containerização. O que você precisa para estudar, prototipar ou desenvolver está a um terminal de distância.</p>
+          <p>A imagem já traz compiladores, runtimes, ferramentas de terminal e containerização. Você consegue compilar código e subir containers logo no primeiro boot.</p>
           <a class="text-link" href="https://github.com/gnustella-lab/Linux-Roseus/blob/main/overlay/package-lists/10-roseus-dev.list.chroot">Ver lista de pacotes <span aria-hidden="true">↗</span></a>
         </div>
 
@@ -252,7 +252,7 @@ sha256sum -c roseus-0.1.0-amd64.iso.sha256</code></pre>
         <div class="section-head reveal">
           <p class="eyebrow">Roadmap</p>
           <h2 id="roadmap-title">O que vem pela frente</h2>
-          <p class="section-subtitle">A 0.1.0 é o começo. O plano é crescer sem perder o foco: uma distro estável, simples e feita para desenvolvimento.</p>
+          <p class="section-subtitle">A 0.1.0 é a primeira release, restrita a amd64. O repositório APT próprio e o build arm64 estão previstos para as versões seguintes.</p>
         </div>
 
         <ol class="roadmap">
@@ -286,8 +286,8 @@ sha256sum -c roseus-0.1.0-amd64.iso.sha256</code></pre>
     <section class="cta" aria-labelledby="cta-title">
       <div class="container cta-inner reveal">
         <img src="assets/roseus-mark.svg" alt="" width="72" height="72">
-        <h2 id="cta-title">Abra o terminal. Comece a construir.</h2>
-        <p>Baixe a ISO, teste no QEMU ou grave num pendrive e instale. A toolchain já está esperando.</p>
+        <h2 id="cta-title">Instale e comece a programar.</h2>
+        <p>Baixe as duas partes da ISO e junte o arquivo. Teste no QEMU ou grave num pendrive. A toolchain vem instalada, então o primeiro <code>gcc</code> funciona sem configuração.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#download">Baixar agora <span aria-hidden="true">↓</span></a>
           <a class="btn btn-ghost" href="https://github.com/gnustella-lab/Linux-Roseus">Ver no GitHub <span aria-hidden="true">↗</span></a>
@@ -299,7 +299,7 @@ sha256sum -c roseus-0.1.0-amd64.iso.sha256</code></pre>
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <a class="brand" href="#topo" aria-label="Roseus Linux — início">
+        <a class="brand" href="#topo" aria-label="Roseus Linux, início">
           <img src="assets/roseus-mark.svg" alt="" width="28" height="28">
           <span class="brand-name">Roseus<span class="brand-light"> Linux</span></span>
         </a>
@@ -313,7 +313,7 @@ sha256sum -c roseus-0.1.0-amd64.iso.sha256</code></pre>
         <a href="https://github.com/gnustella-lab/Linux-Roseus/blob/main/LICENSE">Licença MIT</a>
       </nav>
     </div>
-    <div class="container footer-bottom"><span>Roseus Linux · 0.1.0 Rosalia</span><span>Feito no Brasil, com Debian e carinho.</span></div>
+    <div class="container footer-bottom"><span>Roseus Linux · 0.1.0 Rosalia</span><span>Feito no Brasil, com Debian.</span></div>
   </footer>
 
 </body>
