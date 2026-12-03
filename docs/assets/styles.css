@@ -96,10 +96,11 @@
 .offer-meta { margin-top: var(--space-xs); color: var(--color-ink-2); font-size: var(--text-sm); }
 .offer > .text-link { display: inline-block; margin-top: var(--space-md); }
 .artifacts { margin-block: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
-.artifacts a { display: grid; grid-template-columns: 6fr 2fr 2fr; gap: var(--gap-columns); padding-block: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); transition: background-color var(--dur-short) var(--ease-out); }
+.artifacts a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); padding-block: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); transition: background-color var(--dur-short) var(--ease-out); }
 .artifacts a:hover { background: var(--color-paper-2); }
 .artifacts a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.artifacts span:last-child { text-align: right; color: var(--color-accent); }
+.artifact-side { display: flex; align-items: center; gap: var(--space-xl); white-space: nowrap; }
+.artifact-side span:last-child { color: var(--color-accent); }
 .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); list-style: none; }
 .code-block { margin-top: var(--space-md); background: var(--color-paper-2); color: var(--color-ink); }
 .code-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm) var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); color: var(--color-ink-2); font-size: var(--text-sm); }
@@ -146,7 +147,6 @@
   .hero-figure { order: -1; }
   .manifest li { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
   .tool-grid, .steps { grid-template-columns: minmax(0, 1fr); }
-  .artifacts a { grid-template-columns: 6fr 2fr 2fr; }
   .versions li { grid-template-columns: 72px minmax(0, 1fr); gap: var(--space-xs) var(--gap-columns); }
   .state { grid-column: 2; text-align: left; }
 }
@@ -154,8 +154,6 @@
 @media (max-width: 40rem) {
   .slab-inner { min-height: 60px; }
   .hero-figure figcaption { flex-direction: column; }
-  .artifacts a { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs); }
-  .artifacts span:last-child { grid-column: 2; grid-row: 1; }
-  .artifacts span:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .artifact-side { gap: var(--space-md); }
   .mast-colophon { flex-direction: column; }
 }
