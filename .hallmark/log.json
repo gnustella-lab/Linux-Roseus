@@ -1,0 +1,25 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "page",
+  "shape": "a release sheet",
+  "theme": "Rim (deal 2/3) with the project plum-rose palette and IBM Plex faces",
+  "axes": "dark/grotesk-sans/rose",
+  "hero": "Ledge",
+  "nav": "slab",
+  "footer": "mast",
+  "imagery": "the project wallpaper and the generated rose curve",
+  "photos": [],
+  "entry": "roseus-linux-landing",
+  "fingerprint": "release-sheet/ledge/slab/mast/rose-curve",
+  "sections": "hero, release table, wallpaper showcase, build manifest, toolchain grid, download offer, roadmap steps, close, mast",
+  "signature": "the generated rose curve at scale",
+  "waived": [
+   "77"
+  ],
+  "prompt": "landing page de distribuição Linux para desenvolvedores, baixar a ISO",
+  "draw": "4074e0",
+  "date": "2026-12-03"
+ }
+]

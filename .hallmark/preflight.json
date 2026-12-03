@@ -1,0 +1,22 @@
+{
+  "scanned": "2026-12-03",
+  "findings": {
+    "fonts": "IBM Plex Sans + IBM Plex Mono, Google Fonts link (docs/index.html:15-17), tokens --sans/--mono (docs/assets/styles.css:15-16)",
+    "palette": "CSS custom properties in :root (docs/assets/styles.css:3-21): ink #120A10, surface #1A0F16, rose #E978A0, rose-soft #FFC4D6, cream #F7F0F2",
+    "motion": "CSS keyframes draw/appear on the hero rose (docs/assets/styles.css:96-98), short transitions on button/manifest-file/artifacts (styles.css:85,120,140); main.js handles menu and copy",
+    "spacing": "Ad hoc padding and gap values throughout docs/assets/styles.css; no shared spacing scale",
+    "framework": "Static HTML/CSS/JS in docs/, published by GitHub Pages from main/docs; no package.json, no build tool",
+    "product": "Live site https://gnustella-lab.github.io/Linux-Roseus/; serves locally with python3 -m http.server from docs/",
+    "signals": "No design.md/DESIGN.md, no .hallmark/brand-spec.md, no Inspo MCP, no TOGETHER_API_KEY (no comp step)"
+  },
+  "preserve": [
+    "IBM Plex Sans and IBM Plex Mono as the typefaces",
+    "The plum-and-rose palette from scripts/gen-assets.py",
+    "All links, download artifacts, copy buttons, menu behavior, headings and facts",
+    "The rose mark and wallpaper assets in docs/assets/"
+  ],
+  "introduce": [
+    "Shape, dealt theme, chrome, hero composition, section objects",
+    "Hallmark Floor gates, stamp, tokens.css, log and the sweep"
+  ]
+}
