@@ -1,4 +1,5 @@
-# Roseus Linux
+<img width="150" height="150" alt="roseus-mark" src="https://github.com/gnustella-lab/Linux-Roseus/blob/main/roseus-mark.svg" />
+ # Roseus Linux
 
 Uma distribuição Linux baseada no Debian trixie, com Cinnamon e uma toolchain de
 desenvolvimento pronta para usar. O objetivo é simples: instalar, abrir o terminal e
