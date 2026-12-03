@@ -114,6 +114,7 @@ Detalhes em [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md).
 
 ## Documentação
 
+- [Site do projeto](https://gnustella-lab.github.io/Linux-Roseus/)
 - [Arquitetura](docs/ARCHITECTURE.md)
 - [Build e testes](docs/BUILDING.md)
 - [Customização](docs/CUSTOMIZING.md)
