@@ -79,7 +79,7 @@
 .wallpaper figcaption { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); }
 
 /* Manifesto do build */
-.manifest { margin-top: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); list-style: none; }
+.manifest { margin-top: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); list-style: none; padding-inline-start: 0; }
 .manifest li { display: grid; grid-template-columns: 4fr 6fr 2fr; gap: var(--gap-columns); padding-block: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .manifest p { color: var(--color-ink-2); }
 .manifest .file { font-size: var(--text-sm); color: var(--color-ink-2); overflow-wrap: break-word; }
@@ -91,17 +91,17 @@
 .section .tool-grid + .text-link { margin-top: var(--space-lg); }
 
 /* A oferta: arquivos e junção */
-.offer { margin-top: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); padding-top: var(--space-xl); }
+.offer { margin-top: var(--space-xl); margin-inline: calc(-1 * var(--gutter)); padding: var(--space-xl) var(--gutter) 0; border-top: var(--rule-hair) solid var(--color-rule); }
 .offer-name { font-size: var(--text-xl); }
 .offer-meta { margin-top: var(--space-xs); color: var(--color-ink-2); font-size: var(--text-sm); }
 .offer > .text-link { display: inline-block; margin-top: var(--space-md); }
-.artifacts { margin-block: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
-.artifacts a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); padding-block: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); transition: background-color var(--dur-short) var(--ease-out); }
+.artifacts { margin-block: var(--space-lg); margin-inline: calc(-1 * var(--gutter)); border-top: var(--rule-hair) solid var(--color-rule); }
+.artifacts a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); padding-block: var(--space-md); padding-inline: var(--gutter); border-bottom: var(--rule-hair) solid var(--color-rule); transition: background-color var(--dur-short) var(--ease-out); }
 .artifacts a:hover { background: var(--color-paper-2); }
-.artifacts a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.artifacts a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -3px; }
 .artifact-side { display: flex; align-items: center; gap: var(--space-xl); white-space: nowrap; }
 .artifact-side span:last-child { color: var(--color-accent); }
-.steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); list-style: none; }
+.steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); list-style: none; padding-inline-start: 0; }
 .code-block { margin-top: var(--space-md); background: var(--color-paper-2); color: var(--color-ink); }
 .code-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm) var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); color: var(--color-ink-2); font-size: var(--text-sm); }
 .copy-btn { min-height: 44px; padding: 0 var(--space-md); border: var(--rule-hair) solid var(--color-rule); background: transparent; color: var(--color-accent); font-size: var(--text-sm); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
@@ -116,7 +116,7 @@
 .note a { color: var(--color-accent); }
 
 /* Versões como sequência real */
-.versions { margin-top: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); list-style: none; }
+.versions { margin-top: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); list-style: none; padding-inline-start: 0; }
 .versions li { display: grid; grid-template-columns: 88px minmax(0, 1fr) 88px; gap: var(--gap-columns); padding-block: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .versions p { margin-top: var(--space-xs); color: var(--color-ink-2); font-size: var(--text-sm); }
 .version-id { color: var(--color-accent); }
