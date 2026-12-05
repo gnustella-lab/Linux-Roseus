@@ -11,6 +11,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    # O passo "Publicar release" cria a release e envia os assets. Com o token
+    # padrão (Contents: read) isso falha com 403 — e um `|| echo` transformava a
+    # falha em job verde. A permissão tem que ser explícita.
+    permissions:
+      contents: write
     container:
       image: debian:trixie-slim
       options: --privileged
@@ -46,7 +51,7 @@ jobs:
             live-build debootstrap cpio apt-utils bzip2 file xorriso squashfs-tools mtools dosfstools \
             syslinux syslinux-common syslinux-utils isolinux \
             grub-common grub-pc-bin grub-efi-amd64-bin \
-            gnupg debian-archive-keyring rsync wget python3-yaml python3-pil p7zip-full
+            gnupg debian-archive-keyring rsync wget python3-yaml python3-pil p7zip-full gh
 
       - name: Verificar configuracao
         run: bash scripts/verify.sh
@@ -97,6 +102,11 @@ jobs:
       # A release é criada a partir de uma tag v<versão>. O GitHub limita cada
       # asset a 2 GiB, então o ISO de ~3,5 GB sobe dividido em partes — juntar
       # com `cat part* > iso` reproduz o arquivo byte a byte.
+      #
+      # Este passo CRIA a release se ela não existir. Antes ele só fazia upload
+      # e caía num `|| echo`, então uma tag enviada antes de a release existir
+      # terminava verde com zero assets. Nenhum caminho aqui pode terminar em
+      # sucesso sem os assets enviados.
       - name: Publicar release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
@@ -108,11 +118,28 @@ jobs:
           iso="dist/roseus-${version}-amd64.iso"
 
           test -f "$iso" || { echo "ISO ausente: $iso" >&2; exit 1; }
+          test "${GITHUB_REF_NAME}" = "$tag" || {
+            echo "FALHA: tag ${GITHUB_REF_NAME} nao casa com VERSION (${tag})" >&2
+            exit 1
+          }
 
           cd dist
           rm -f roseus-*.iso.part*
+
+          iso_name=$(basename "$iso")
+          sha_name="${iso_name}.sha256"
+          test -f "$sha_name" || { echo "checksum ausente: $sha_name" >&2; exit 1; }
+
+          # Notas: só a seção desta versão do CHANGELOG, não o arquivo inteiro.
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { inside = 1 }
+            inside && $0 ~ "^## \\[" && $0 !~ "^## \\[" v "\\]" { exit }
+            inside { print }
+          ' ../CHANGELOG.md > /tmp/release-notes.md
+          test -s /tmp/release-notes.md || { echo "FALHA: sem secao [$version] no CHANGELOG" >&2; exit 1; }
+
           # 1800 MiB por parte: abaixo do limite de 2 GiB, com folga.
-          split -b 1800M -d -a 2 "$(basename "$iso")" "$(basename "$iso").part"
+          split -b 1800M -d -a 2 "$iso_name" "${iso_name}.part"
 
           cat > COMO-JUNTAR.txt <<'TXT'
           O GitHub limita cada asset a 2 GiB, então o ISO está dividido.
@@ -133,8 +160,29 @@ jobs:
           SH
           chmod +x join.sh
 
-          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            && gh release upload "$tag" roseus-*.iso.part* COMO-JUNTAR.txt join.sh \
-                 "$(basename "$iso").sha256" --clobber --repo "$GITHUB_REPOSITORY" \
-            || echo "sem release $tag; envie o asset e crie a release depois"
+          # Cria a release se ela ainda não existe (tag enviada antes). Se já
+          # existe, mantém as notas — só os assets são substituídos.
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "release $tag ja existe; atualizando assets"
+          else
+            echo "release $tag nao existe; criando"
+            gh release create "$tag" \
+              --repo "$GITHUB_REPOSITORY" \
+              --verify-tag \
+              --title "Roseus Linux ${version}" \
+              --notes-file /tmp/release-notes.md
+          fi
+
+          gh release upload "$tag" \
+            roseus-*.iso.part* COMO-JUNTAR.txt join.sh "$sha_name" \
+            --clobber --repo "$GITHUB_REPOSITORY"
+
+          # Prova final: a release precisa listar as partes e o checksum.
+          # Uma release vazia já passou por aqui verde uma vez.
+          assets=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          echo "assets publicados:"
+          echo "$assets"
+          echo "$assets" | grep -q "^${iso_name}.part00$" || { echo "FALHA: parte 00 ausente na release" >&2; exit 1; }
+          echo "$assets" | grep -q "^${sha_name}$" || { echo "FALHA: checksum ausente na release" >&2; exit 1; }
+          echo "ok: release $tag publicada com $(echo "$assets" | wc -l) assets"
 
