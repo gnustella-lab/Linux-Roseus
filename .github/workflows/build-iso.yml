@@ -29,11 +29,15 @@ jobs:
           REPO: ${{ github.repository }}
           REF: ${{ github.sha }}
         run: |
-          git init --object-format=sha256 .
+          # O diretório de trabalho pertence ao runner, não ao root do container;
+          # sem isso o git aborta com "dubious ownership".
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
           git -c protocol.version=2 fetch --no-tags --depth=1 origin "+${REF}:refs/heads/build"
           git checkout -q build
-          echo "commit: $(git rev-parse HEAD)"
+          echo "commit: $(git rev-parse HEAD) ($(git rev-parse --show-object-format))"
 
       - name: Instalar dependencias de build
         run: |
