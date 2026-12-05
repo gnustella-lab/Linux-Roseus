@@ -8,8 +8,10 @@
 - [x] Calamares com branding, LUKS, LVM e btrfs
 - [x] Toolchain de desenvolvimento e firmware não-livre
 - [x] Build em container e workflow de CI
-- [x] Primeiro ISO publicado — [v0.1.0](https://github.com/gnustella-lab/Linux-Roseus/releases/tag/v0.1.0)
-      e [v0.1.1](https://github.com/gnustella-lab/Linux-Roseus/releases/tag/v0.1.1)
+- [x] Primeiro ISO publicado — [v0.1.0](https://github.com/gnustella-lab/Linux-Roseus/releases/tag/v0.1.0),
+      com o ISO dividido em partes e o `.sha256` nos assets
+- [ ] ISO da v0.1.1 nos assets da release — hoje só existe como artefato de CI,
+      porque o passo "Publicar release" falha em silêncio (ver nota abaixo)
 - [ ] Matriz de teste completa (boot automatizado em QEMU — ver 0.4.0)
 - [x] Roseus Calculator integrado e publicado na imagem
   - [x] App GTK4/libadwaita reescrito em Rust, sem código Vala
@@ -55,3 +57,24 @@
 - Fork de pacotes do Debian sem necessidade
 - Suporte a arquiteturas sem pipeline de teste
 - Instalador próprio fora do Calamares
+
+## Problemas conhecidos
+
+### A v0.1.1 foi tagueada antes de a release existir
+
+O passo "Publicar release" do workflow só faz upload dos assets; ele não cria a
+release. Quando a tag `v0.1.1` rodou, `gh release view v0.1.1` falhou, o `||`
+engoliu o erro, e o job terminou verde com a mensagem
+`sem release v0.1.1; envie o asset e crie a release depois`. O ISO da 0.1.1
+existe apenas como artefato de CI (`roseus-iso`, 3,4 GiB, expira em 2027-03-05).
+
+Dois agravantes:
+
+- O container não instala o `gh` (a lista de dependências tem `git` e
+  `p7zip-full`, não `gh`), então o upload falharia de qualquer forma.
+- O `GITHUB_TOKEN` do job só tem `Contents: read`; criar ou atualizar release
+  exige `contents: write`, que o workflow não declara.
+
+Correção: criar a release antes (ou no próprio passo, com
+`gh release create --verify-tag`), adicionar `gh` às dependências e declarar
+`permissions: contents: write` no job.
