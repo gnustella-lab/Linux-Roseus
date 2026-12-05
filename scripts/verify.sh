@@ -23,6 +23,38 @@ for f in overlay/package-lists/*.list.chroot; do
 	check_file "$f"
 done
 
+# O Roseus Calculator entra na imagem como .deb local (config/packages.chroot).
+# Sem ele a imagem fica sem calculadora nenhuma.
+shopt -s nullglob
+calc_debs=(overlay/packages.chroot/roseus-calculator_*.deb)
+if [ ${#calc_debs[@]} -eq 1 ]; then
+	printf 'ok    %s (deb do Roseus Calculator)\n' "${calc_debs[0]}"
+	if dpkg-deb -f "${calc_debs[0]}" Package Conflicts Provides 2>/dev/null | grep -q 'roseus-calculator'; then
+		printf 'ok    %s (control legivel)\n' "${calc_debs[0]}"
+	else
+		printf 'FALHA %s (control ilegivel)\n' "${calc_debs[0]}"
+		fail=1
+	fi
+else
+	printf 'FALHA overlay/packages.chroot/roseus-calculator_*.deb (%d arquivos; esperado 1)\n' "${#calc_debs[@]}"
+	fail=1
+fi
+
+if grep -q 'packages.chroot' auto/config; then
+	printf 'ok    auto/config copia packages.chroot\n'
+else
+	printf 'FALHA auto/config nao copia packages.chroot (o deb nunca chega ao chroot)\n'
+	fail=1
+fi
+
+if grep -q "exec='roseus-calculator'" \
+	overlay/includes.chroot/etc/dconf/db/local.d/00-roseus 2>/dev/null; then
+	printf 'ok    dconf aponta o atalho para roseus-calculator\n'
+else
+	printf 'FALHA dconf nao aponta org.cinnamon.desktop.default-applications.calculator\n'
+	fail=1
+fi
+
 for f in \
 	overlay/includes.chroot/usr/share/calamares/branding/roseus/logo.png \
 	overlay/includes.chroot/usr/share/calamares/branding/roseus/productIcon.png \

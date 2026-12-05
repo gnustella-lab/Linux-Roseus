@@ -41,7 +41,7 @@ lb config noauto \
 rm -rf config/includes.chroot config/includes.binary
 rm -f config/package-lists/*roseus* config/hooks/normal/*roseus* config/hooks/live/*roseus* 2>/dev/null || true
 
-for d in includes.chroot includes.binary package-lists hooks archives; do
+for d in includes.chroot includes.binary package-lists hooks archives packages.chroot; do
 	[ -d "overlay/$d" ] || continue
 	mkdir -p "config/$d"
 	cp -a "overlay/$d/." "config/$d/"

@@ -14,6 +14,7 @@ programar sem passar uma tarde configurando ambiente.
 - Cinnamon + LightDM (slick-greeter) com identidade visual própria.
 - Calamares como instalador gráfico, com branding Roseus.
 - Helium como navegador padrão, além de Thunderbird, LibreOffice, VLC e mpv.
+- Roseus Calculator como calculadora padrão (substitui o gnome-calculator).
 - Toolchain: GCC/Clang/LLVM, Python, Node.js, Go, Rust, Java, CMake/Meson,
   Docker, Podman, Buildah, Skopeo, QEMU e libvirt.
 - Ferramentas de terminal: git, neovim, tmux, ripgrep, fd, fzf, btop, jq e afins.
@@ -97,6 +98,7 @@ em `/var/log/calamares.log`.
 | Comando | O que faz |
 | --- | --- |
 | `make assets` | Regenera wallpaper, logos e imagens do instalador |
+| `make calculator` | Compila o Roseus Calculator e gera o `.deb` da imagem |
 | `make config` | Roda `lb config` e aplica o overlay |
 | `make build` | Gera o ISO (precisa de root) |
 | `make verify` | Valida scripts, assets e YAML |

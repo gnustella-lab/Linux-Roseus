@@ -2,12 +2,15 @@ VERSION := $(shell cat VERSION)
 ISO := dist/roseus-$(VERSION)-amd64.iso
 PYTHON ?= python3
 
-.PHONY: all assets config build verify test clean distclean help
+.PHONY: all assets config build verify test clean distclean help calculator
 
 all: build
 
 assets:
 	$(PYTHON) scripts/gen-assets.py
+
+calculator:
+	./scripts/build-calculator-deb.sh
 
 config:
 	./auto/config
@@ -30,6 +33,7 @@ distclean: clean
 help:
 	@printf '%s\n' \
 		'make assets    Gera wallpaper, logos e branding' \
+		'make calculator Gera o .deb do Roseus Calculator para a imagem' \
 		'make config    Configura o live-build e aplica o overlay' \
 		'make build     Gera o ISO em dist/' \
 		'make verify    Valida scripts e arquivos de configuracao' \

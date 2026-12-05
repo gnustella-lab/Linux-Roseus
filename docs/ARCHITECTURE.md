@@ -48,6 +48,19 @@ Divididos por domínio em `overlay/package-lists/`:
 | `30-roseus-firmware.list.chroot` | firmware não-livre e microcode |
 | `40-roseus-apps.list.chroot` | Helium, Thunderbird, LibreOffice, VLC |
 
+Além das listas, `overlay/packages.chroot/` guarda `.deb` locais que o
+`live-build` instala no chroot como um repositório `file:` próprio (origin
+`config/packages.chroot`, pin 1001). É assim que o **Roseus Calculator** entra na
+imagem: `scripts/build-calculator-deb.sh` (ou `make calculator`) compila o app a
+partir do repositório dele e deposita `roseus-calculator_<ver>_amd64.deb` ali.
+O pacote declara `Conflicts`/`Replaces`/`Provides: gnome-calculator`, então
+qualquer calculadora do Debian que viesse por dependência é substituída pelo app
+da distro.
+
+O atalho do Cinnamon (`org.cinnamon.desktop.default-applications.calculator`) é
+apontado para `roseus-calculator` em `/etc/dconf/db/local.d/00-roseus`, e o app
+entra nos favoritos do menu.
+
 ### Hooks
 
 Executados dentro do chroot, em ordem alfabética:

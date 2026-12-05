@@ -7,5 +7,8 @@ primary-color='#1a0f16'
 picture-uri='file:///usr/share/backgrounds/roseus/roseus-wallpaper.png'
 picture-options='zoom'
 
+[org/cinnamon/desktop/applications/calculator]
+exec='roseus-calculator'
+
 [org/cinnamon]
-favorite-apps=['helium.desktop', 'org.gnome.Terminal.desktop', 'nemo.desktop', 'cinnamon-settings.desktop', 'org.gnome.SystemMonitor.desktop', 'org.gnome.DiskUtility.desktop']
+favorite-apps=['org.roseus.Calculator.desktop', 'helium.desktop', 'org.gnome.Terminal.desktop', 'nemo.desktop', 'cinnamon-settings.desktop', 'org.gnome.SystemMonitor.desktop', 'org.gnome.DiskUtility.desktop']
