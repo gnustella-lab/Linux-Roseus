@@ -1,6 +1,6 @@
 # Roadmap
 
-## 0.1.0 — Rosalia (atual)
+## 0.1.1 — Rosalia (atual)
 
 - [x] Estrutura de build com live-build e overlay versionado
 - [x] Base Debian trixie, amd64, ISO híbrida BIOS/UEFI
@@ -8,7 +8,17 @@
 - [x] Calamares com branding, LUKS, LVM e btrfs
 - [x] Toolchain de desenvolvimento e firmware não-livre
 - [x] Build em container e workflow de CI
-- [ ] Primeiro ISO publicado e matriz de teste completa
+- [x] Primeiro ISO publicado — [v0.1.0](https://github.com/gnustella-lab/Linux-Roseus/releases/tag/v0.1.0)
+      e [v0.1.1](https://github.com/gnustella-lab/Linux-Roseus/releases/tag/v0.1.1)
+- [ ] Matriz de teste completa (boot automatizado em QEMU — ver 0.4.0)
+- [x] Roseus Calculator integrado e publicado na imagem
+  - [x] App GTK4/libadwaita reescrito em Rust, sem código Vala
+  - [x] `.deb` em `overlay/packages.chroot/` com
+        `Conflicts`/`Replaces`/`Provides: gnome-calculator`
+  - [x] Atalho do Cinnamon apontando para `roseus-calculator`
+  - [x] CI falha se o app não estiver no manifesto da imagem
+  - [x] Verificado no manifesto de `v0.1.1`: `roseus-calculator 51.1.0`
+        presente, `gnome-calculator` ausente
 
 ## 0.2.0 — Repositório e metapacotes
 
