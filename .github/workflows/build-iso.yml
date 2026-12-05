@@ -92,3 +92,48 @@ jobs:
           name: image-packages
           path: /tmp/image-packages.txt
           if-no-files-found: error
+
+      # A release é criada a partir de uma tag v<versão>. O GitHub limita cada
+      # asset a 2 GiB, então o ISO de ~3,5 GB sobe dividido em partes — juntar
+      # com `cat part* > iso` reproduz o arquivo byte a byte.
+      - name: Publicar release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          version=$(cat VERSION)
+          tag="v${version}"
+          iso="dist/roseus-${version}-amd64.iso"
+
+          test -f "$iso" || { echo "ISO ausente: $iso" >&2; exit 1; }
+
+          cd dist
+          rm -f roseus-*.iso.part*
+          # 1800 MiB por parte: abaixo do limite de 2 GiB, com folga.
+          split -b 1800M -d -a 2 "$(basename "$iso")" "$(basename "$iso").part"
+
+          cat > COMO-JUNTAR.txt <<'TXT'
+          O GitHub limita cada asset a 2 GiB, então o ISO está dividido.
+          Baixe todas as partes e junte antes de gravar:
+
+            cat roseus-*.iso.part* > roseus.iso
+            sha256sum -c roseus-*.iso.sha256
+
+          No Windows:
+            copy /b roseus.iso.part00+roseus.iso.part01 roseus.iso
+          TXT
+
+          cat > join.sh <<'SH'
+          #!/bin/sh
+          set -e
+          cat roseus-*.iso.part* > roseus-merged.iso
+          sha256sum -c roseus-*.iso.sha256
+          SH
+          chmod +x join.sh
+
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            && gh release upload "$tag" roseus-*.iso.part* COMO-JUNTAR.txt join.sh \
+                 "$(basename "$iso").sha256" --clobber --repo "$GITHUB_REPOSITORY" \
+            || echo "sem release $tag; envie o asset e crie a release depois"
+

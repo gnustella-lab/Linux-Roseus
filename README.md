@@ -6,7 +6,7 @@ Uma distribuição Linux baseada no Debian trixie, com Cinnamon e uma toolchain 
 desenvolvimento pronta para usar. O objetivo é simples: instalar, abrir o terminal e
 programar sem passar uma tarde configurando ambiente.
 
-**Versão:** 0.1.0 (Rosalia) · **Base:** Debian 13 trixie · **Arquitetura:** amd64
+**Versão:** 0.1.1 (Rosalia) · **Base:** Debian 13 trixie · **Arquitetura:** amd64
 
 ## O que vem na imagem
 
@@ -60,8 +60,8 @@ O caminho recomendado é container, porque `live-build` precisa rodar em Debian:
 Isso gera:
 
 ```
-dist/roseus-0.1.0-amd64.iso
-dist/roseus-0.1.0-amd64.iso.sha256
+dist/roseus-0.1.1-amd64.iso
+dist/roseus-0.1.1-amd64.iso.sha256
 ```
 
 No host é preciso ter Docker ou Podman. O script aceita `CONTAINER_ENGINE=podman`.
@@ -119,6 +119,7 @@ Detalhes em [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md).
 ## Documentação
 
 - [Site do projeto](https://gnustella-lab.github.io/Linux-Roseus/)
+- [Changelog](CHANGELOG.md)
 - [Arquitetura](docs/ARCHITECTURE.md)
 - [Build e testes](docs/BUILDING.md)
 - [Customização](docs/CUSTOMIZING.md)

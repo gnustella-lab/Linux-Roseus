@@ -161,7 +161,7 @@ Decisões deliberadas:
 
 ## Identidade
 
-A versão fica em dois arquivos: `VERSION` (0.1.0) e `CODENAME` (Rosalia). O
+A versão fica em dois arquivos: `VERSION` (0.1.1) e `CODENAME` (Rosalia). O
 `auto/config` injeta os valores nos templates `*.in`:
 
 - `/usr/lib/os-release` e `/etc/lsb-release`;
