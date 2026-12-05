@@ -45,7 +45,7 @@ jobs:
             live-build debootstrap cpio apt-utils bzip2 file xorriso squashfs-tools mtools dosfstools \
             syslinux syslinux-common syslinux-utils isolinux \
             grub-common grub-pc-bin grub-efi-amd64-bin \
-            gnupg debian-archive-keyring rsync wget python3-yaml python3-pil
+            gnupg debian-archive-keyring rsync wget python3-yaml python3-pil p7zip-full
 
       - name: Verificar configuracao
         run: bash scripts/verify.sh
@@ -53,9 +53,42 @@ jobs:
       - name: Gerar ISO
         run: bash scripts/build.sh
 
+      # O manifesto da imagem é a única prova de que o pacote sobreviveu até o
+      # squashfs. Verificar aqui evita descobrir isso só depois de baixar 3,7 GB.
+      - name: Conferir o conteudo da imagem
+        run: |
+          set -euo pipefail
+          iso=$(ls dist/*.iso)
+          echo "ISO: $iso ($(stat -c%s "$iso") bytes)"
+          7z e -so "$iso" live/filesystem.packages > /tmp/image-packages.txt
+          echo "pacotes no manifesto: $(wc -l < /tmp/image-packages.txt)"
+
+          if grep -q '^roseus-calculator' /tmp/image-packages.txt; then
+            echo "ok: roseus-calculator esta na imagem"
+            grep '^roseus-calculator' /tmp/image-packages.txt
+          else
+            echo "FALHA: roseus-calculator nao esta na imagem" >&2
+            exit 1
+          fi
+
+          if grep -q '^gnome-calculator' /tmp/image-packages.txt; then
+            echo "FALHA: gnome-calculator tambem esta na imagem" >&2
+            exit 1
+          fi
+          echo "ok: gnome-calculator ausente"
+
       - name: Publicar artefatos
         uses: actions/upload-artifact@v4
         with:
           name: roseus-iso
           path: dist/*
+          if-no-files-found: error
+
+      # O manifesto vai como artefato separado (poucos KB) para inspecionar a
+      # imagem sem baixar o ISO inteiro.
+      - name: Publicar manifesto de pacotes
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-packages
+          path: /tmp/image-packages.txt
           if-no-files-found: error
