@@ -19,7 +19,21 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends git ca-certificates
 
-      - uses: actions/checkout@v4
+      # actions/checkout@v4 inicializa um repositório SHA-1 e este repositório é
+      # SHA-256; o fetch falha com "mismatched algorithms: client sha1; server
+      # sha256" e o job morre antes de qualquer build. O clone é feito à mão com
+      # --object-format=sha256, que é o que o servidor espera.
+      - name: Checkout
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.sha }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin "+${REF}:refs/heads/build"
+          git checkout -q build
+          echo "commit: $(git rev-parse HEAD)"
 
       - name: Instalar dependencias de build
         run: |
