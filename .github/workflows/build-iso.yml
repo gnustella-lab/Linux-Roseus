@@ -141,21 +141,37 @@ jobs:
           # 1800 MiB por parte: abaixo do limite de 2 GiB, com folga.
           split -b 1800M -d -a 2 "$iso_name" "${iso_name}.part"
 
-          cat > COMO-JUNTAR.txt <<'TXT'
-          O GitHub limita cada asset a 2 GiB, então o ISO está dividido.
-          Baixe todas as partes e junte antes de gravar:
+          cat > COMO-JUNTAR.txt <<TXT
+          O GitHub limita cada asset a 2 GiB, então o ISO está dividido em partes.
+          Baixe TODAS as partes e junte antes de gravar.
 
-            cat roseus-*.iso.part* > roseus.iso
-            sha256sum -c roseus-*.iso.sha256
+          O jeito mais simples:
+
+            sh join.sh
+
+          Ele junta as partes no nome que o .sha256 espera e confere o hash.
+
+          Manualmente:
+
+            cat ${iso_name}.part* > ${iso_name}
+            sha256sum -c ${sha_name}
 
           No Windows:
-            copy /b roseus.iso.part00+roseus.iso.part01 roseus.iso
+
+            copy /b ${iso_name}.part00+${iso_name}.part01 ${iso_name}
+
+          Depois grave com dd, balenaEtcher ou Rufus em modo DD.
           TXT
 
           cat > join.sh <<'SH'
           #!/bin/sh
+          # Junta as partes no nome que o .sha256 espera, para o `sha256sum -c`
+          # funcionar. Antes saía como roseus-merged.iso e a verificação sempre
+          # falhava com "arquivo inexistente".
           set -e
-          cat roseus-*.iso.part* > roseus-merged.iso
+          iso=$(sed -n 's/^[0-9a-f]\{64\}  //p' roseus-*.iso.sha256 | head -1)
+          test -n "$iso" || { echo "nao achei o nome do ISO no .sha256" >&2; exit 1; }
+          cat roseus-*.iso.part* > "$iso"
           sha256sum -c roseus-*.iso.sha256
           SH
           chmod +x join.sh
