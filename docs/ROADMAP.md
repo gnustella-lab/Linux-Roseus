@@ -10,8 +10,8 @@
 - [x] Build em container e workflow de CI
 - [x] Primeiro ISO publicado — [v0.1.0](https://github.com/gnustella-lab/Linux-Roseus/releases/tag/v0.1.0),
       com o ISO dividido em partes e o `.sha256` nos assets
-- [ ] ISO da v0.1.1 nos assets da release — hoje só existe como artefato de CI,
-      porque o passo "Publicar release" falha em silêncio (ver nota abaixo)
+- [x] ISO da v0.1.1 nos assets da [release](https://github.com/gnustella-lab/Linux-Roseus/releases/tag/v0.1.1) —
+      2 partes (3,4 GiB), `join.sh`, `COMO-JUNTAR.txt` e `.sha256`
 - [ ] Matriz de teste completa (boot automatizado em QEMU — ver 0.4.0)
 - [x] Roseus Calculator integrado e publicado na imagem
   - [x] App GTK4/libadwaita reescrito em Rust, sem código Vala
@@ -60,21 +60,26 @@
 
 ## Problemas conhecidos
 
-### A v0.1.1 foi tagueada antes de a release existir
+### A v0.1.1 foi tagueada antes de a release existir — corrigido
 
-O passo "Publicar release" do workflow só faz upload dos assets; ele não cria a
-release. Quando a tag `v0.1.1` rodou, `gh release view v0.1.1` falhou, o `||`
-engoliu o erro, e o job terminou verde com a mensagem
-`sem release v0.1.1; envie o asset e crie a release depois`. O ISO da 0.1.1
-existe apenas como artefato de CI (`roseus-iso`, 3,4 GiB, expira em 2027-03-05).
+O passo "Publicar release" só fazia upload dos assets; não criava a release.
+Quando a tag `v0.1.1` rodou pela primeira vez, `gh release view v0.1.1` falhou, o
+`||` engoliu o erro, e o job terminou verde com a mensagem
+`sem release v0.1.1; envie o asset e crie a release depois` — deixando a release
+com zero assets e o ISO apenas como artefato de CI.
 
-Dois agravantes:
+Três causas, todas corrigidas no workflow:
 
-- O container não instala o `gh` (a lista de dependências tem `git` e
-  `p7zip-full`, não `gh`), então o upload falharia de qualquer forma.
-- O `GITHUB_TOKEN` do job só tem `Contents: read`; criar ou atualizar release
-  exige `contents: write`, que o workflow não declara.
+- o passo não criava a release — agora usa `gh release create --verify-tag`
+  quando ela não existe;
+- o container não instalava o `gh` — agora está na lista de dependências
+  (`gh` 2.46.0-3 existe no trixie);
+- o `GITHUB_TOKEN` só tinha `Contents: read` — o job agora declara
+  `permissions: contents: write`.
 
-Correção: criar a release antes (ou no próprio passo, com
-`gh release create --verify-tag`), adicionar `gh` às dependências e declarar
-`permissions: contents: write` no job.
+O passo também passou a falhar em vez de avisar: recusa tag que não casa com
+`VERSION`, exige o `.sha256`, e ao final lê os assets publicados e sai com erro
+se a parte 00 ou o checksum não estiverem na release.
+
+A tag `v0.1.1` foi movida para o commit com o workflow corrigido e o run
+47583990027 republicou tudo. A release tem agora 5 assets.
