@@ -193,6 +193,14 @@ jobs:
             roseus-*.iso.part* COMO-JUNTAR.txt join.sh "$sha_name" \
             --clobber --repo "$GITHUB_REPOSITORY"
 
+          # Uma release em rascunho não é baixável por ninguém além do dono. A
+          # v0.1.1 ficou assim: os assets subiram, o job ficou verde, e o
+          # download só funcionava logado. Publicar é parte de publicar.
+          if [ "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')" = "true" ]; then
+            echo "release $tag estava em rascunho; publicando"
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          fi
+
           # Prova final: a release precisa listar as partes e o checksum.
           # Uma release vazia já passou por aqui verde uma vez.
           assets=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
@@ -200,5 +208,9 @@ jobs:
           echo "$assets"
           echo "$assets" | grep -q "^${iso_name}.part00$" || { echo "FALHA: parte 00 ausente na release" >&2; exit 1; }
           echo "$assets" | grep -q "^${sha_name}$" || { echo "FALHA: checksum ausente na release" >&2; exit 1; }
+
+          draft=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')
+          [ "$draft" = "false" ] || { echo "FALHA: release $tag continua em rascunho (invisivel para quem nao esta logado)" >&2; exit 1; }
+
           echo "ok: release $tag publicada com $(echo "$assets" | wc -l) assets"
 
