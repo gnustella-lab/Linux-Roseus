@@ -83,3 +83,27 @@ se a parte 00 ou o checksum não estiverem na release.
 
 A tag `v0.1.1` foi movida para o commit com o workflow corrigido e o run
 47583990027 republicou tudo. A release tem agora 5 assets.
+
+### O `join.sh` da 0.1.1 não validava o checksum — corrigido
+
+Encontrado ao testar a release baixando e rodando o próprio `join.sh`. Ele
+juntava as partes como `roseus-merged.iso`, mas o `.sha256` referencia
+`roseus-0.1.1-amd64.iso`, então o `sha256sum -c` final falhava sempre com
+`Arquivo ou diretório inexistente` — quem baixasse e seguisse as instruções
+recebia um erro de verificação sem ter feito nada errado.
+
+Agora o `join.sh` lê o nome do ISO de dentro do `.sha256` e junta com esse nome.
+O `COMO-JUNTAR.txt` passou a recomendar o `join.sh` e a listar as partes reais,
+em vez de um `roseus.iso` genérico.
+
+Verificado de ponta a ponta: baixadas as duas partes (3,4 GiB) da release
+republicada (run 47591295376), `sh join.sh` devolveu `SUCESSO` exit 0, o arquivo
+saiu como `ISO 9660 ... 'ROSEUS_0_1_1' (bootable)` e o manifesto
+`live/filesystem.packages` traz `roseus-calculator 51.1.0` com zero ocorrências
+de `gnome-calculator`.
+
+### Pendente: matriz de teste
+
+O ISO nunca foi bootado. Toda a verificação acima é estática — arquivo, vírgula
+de boot, manifesto de pacotes, checksums. Nenhum teste de instalação ou de
+primeiro boot em hardware ou QEMU foi feito.
