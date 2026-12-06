@@ -83,6 +83,24 @@ jobs:
           fi
           echo "ok: gnome-calculator ausente"
 
+          # O Flectar Mail e o cliente de email da distro. Sem ele a imagem sai
+          # sem cliente de email, e o Thunderbird removido das listas nao tem
+          # substituto.
+          if grep -q '^flectar-mail' /tmp/image-packages.txt; then
+            echo "ok: flectar-mail esta na imagem"
+            grep '^flectar-mail' /tmp/image-packages.txt
+          else
+            echo "FALHA: flectar-mail nao esta na imagem" >&2
+            exit 1
+          fi
+
+          if grep -qE '^thunderbird(-l10n-[a-z-]+)?\s' /tmp/image-packages.txt; then
+            echo "FALHA: thunderbird ainda esta na imagem" >&2
+            grep -E '^thunderbird' /tmp/image-packages.txt >&2
+            exit 1
+          fi
+          echo "ok: thunderbird ausente"
+
       - name: Publicar artefatos
         uses: actions/upload-artifact@v4
         with:

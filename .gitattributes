@@ -1,4 +1,5 @@
-# O .deb do Roseus Calculator é versionado de propósito: o código-fonte do app
-# vive em outro repositório e o build da ISO (inclusive o CI) precisa do pacote
-# pronto para instalar via config/packages.chroot. Trate-o como binário.
+# Os .deb em packages.chroot são versionados de propósito: o código-fonte dos
+# apps vive em outros repositórios (ou, no caso do Flectar Mail, só é publicado
+# como release de terceiro) e o build da ISO — inclusive o CI — precisa do
+# pacote pronto para instalar via config/packages.chroot. Trate-os como binário.
 overlay/packages.chroot/*.deb binary

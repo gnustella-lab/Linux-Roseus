@@ -46,7 +46,7 @@ Divididos por domínio em `overlay/package-lists/`:
 | `10-roseus-dev.list.chroot` | compiladores, runtimes, containers, virtualização, CLI |
 | `20-roseus-live.list.chroot` | suporte a live, Calamares, GRUB, LUKS/LVM, kernel |
 | `30-roseus-firmware.list.chroot` | firmware não-livre e microcode |
-| `40-roseus-apps.list.chroot` | Helium, Thunderbird, LibreOffice, VLC |
+| `40-roseus-apps.list.chroot` | Helium, LibreOffice, VLC |
 
 Além das listas, `overlay/packages.chroot/` guarda `.deb` locais que o
 `live-build` instala no chroot como um repositório `file:` próprio (origin
@@ -60,6 +60,59 @@ da distro.
 O atalho do Cinnamon (`org.cinnamon.desktop.default-applications.calculator`) é
 apontado para `roseus-calculator` em `/etc/dconf/db/local.d/00-roseus`, e o app
 entra nos favoritos do menu.
+
+### Cliente de email: Flectar Mail
+
+O **Flectar Mail** substitui o Thunderbird como cliente de email da imagem. Não
+está no Debian: só é publicado como release de terceiro no GitHub
+(`flectar/mail`), então entra pelo mesmo caminho do Calculator — `.deb` em
+`overlay/packages.chroot/`, versionado como binário. Para trocar de versão:
+
+```sh
+./scripts/fetch-flectar-mail.sh
+```
+
+O script tem duas origens. `FLECTAR_SOURCE=release` (o padrão) baixa o asset
+oficial e confere o `SHA256SUMS` publicado junto. `FLECTAR_SOURCE=artifact`
+baixa o `.deb` de um run do CI do fork:
+
+```sh
+FLECTAR_REPO=gnustella-lab/mail FLECTAR_SOURCE=artifact FLECTAR_RUN=<id> \
+  ./scripts/fetch-flectar-mail.sh
+```
+
+A segunda origem existe porque o pacote da imagem carrega duas correções de
+empacotamento que ainda não estão numa release: PR #622 (`postinst`/`postrm` que
+reconstroem o cache de aplicativos) e PR #623 (`%post`/`%postun` do RPM). O
+`.deb` em uso veio de um build do fork e tem o mesmo conteúdo do que a release
+terá quando os PRs forem merged. Nome do arquivo difere entre as origens: a
+release publica `flectar-mail_0.1.0.beta.1_amd64.deb`, o CI gera
+`flectar-mail_0.1.0~beta.1_amd64.deb` (o empacotador usa `~` para pré-release).
+
+O app é Rust com UI Slint e renderiza HTML com Blitz, sem WebView.
+
+Três arquivos decidem o comportamento:
+
+- `/etc/xdg/mimeapps.list` — `x-scheme-handler/mailto` aponta para
+  `com.flectar.mail.desktop`. É `XDG_CONFIG_DIRS`, o único caminho em que o GLib
+  respeita `[Default Applications]`; o `x-cinnamon-mimeapps.list` que vem no
+  pacote `cinnamon` fica em `/usr/share/applications/` (`XDG_DATA_DIRS`) e é
+  ignorado para esse fim.
+- `9930-roseus-default-mail.hook.chroot` — roda `update-desktop-database`, que o
+  `.deb` do Flectar não faz sozinho (não traz `postinst`; reportado upstream no
+  PR #622). Sem isso o cache de aplicativos fica sem o handler.
+- `/etc/dconf/db/local.d/00-roseus` — `org.cinnamon.desktop.applications.office.calendar`
+  aponta para `flectar-mail` (antes apontava para `evolution -c calendar`, um
+  binário que não existe na imagem) e o app entra nos favoritos do menu.
+
+O `.desktop` do pacote declara só `x-scheme-handler/mailto`, e isso é tudo que o
+app aceita: `mailto_links::launch_links` descarta qualquer argumento que não seja
+`mailto:`, e não há import de `.ics` avulso (o `.ics` só é reconhecido como
+anexo dentro de uma mensagem). Por isso a distro **não** declara
+`message/rfc822` nem `text/calendar`: faria o menu "Abrir com" oferecer o cliente
+e o clique não faria nada. Esses tipos voltam a ser declarados quando o app
+souber abrir arquivo pela linha de comando.
+
 
 ### Hooks
 
@@ -94,8 +147,14 @@ sistema instalado para atualizações:
 - `9920-roseus-default-browser.hook.chroot` registra o binário em
   `x-www-browser` e atualiza o cache de aplicativos.
 
-O Thunderbird e o LibreOffice não dependem do Firefox; o LibreOffice apenas o
-sugere, e sugestões não são instaladas pelo build.
+O LibreOffice não depende do Firefox; ele apenas o sugere, e sugestões não são
+instaladas pelo build.
+
+O Thunderbird **não** faz parte da imagem: o cliente de email é o Flectar Mail
+(ver a seção acima). O `cinnamon` recomenda `cinnamon-core` mas não um cliente de
+email — quem recomenda `thunderbird | evolution | geary | mail-reader` é o
+meta-pacote `cinnamon-desktop-environment`, que a distro não instala. Por isso a
+remoção não é revertida por dependência.
 
 ## Inicialização live
 
@@ -161,7 +220,7 @@ Decisões deliberadas:
 
 ## Identidade
 
-A versão fica em dois arquivos: `VERSION` (0.1.1) e `CODENAME` (Rosalia). O
+A versão fica em dois arquivos: `VERSION` (0.1.2) e `CODENAME` (Rosalia). O
 `auto/config` injeta os valores nos templates `*.in`:
 
 - `/usr/lib/os-release` e `/etc/lsb-release`;

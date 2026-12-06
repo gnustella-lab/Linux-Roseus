@@ -52,8 +52,8 @@ make config
 ## Saída
 
 ```
-dist/roseus-0.1.1-amd64.iso
-dist/roseus-0.1.1-amd64.iso.sha256
+dist/roseus-0.1.2-amd64.iso
+dist/roseus-0.1.2-amd64.iso.sha256
 ```
 
 O ISO é híbrido: funciona em CD/DVD, em pendrive (`dd`) e em máquina virtual.

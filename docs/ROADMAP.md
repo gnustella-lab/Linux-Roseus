@@ -1,6 +1,19 @@
 # Roadmap
 
-## 0.1.1 — Rosalia (atual)
+## 0.1.2 — Rosalia (atual)
+
+- [x] Troca do cliente de email padrão: Thunderbird sai, Flectar Mail (Rust,
+      Slint, Blitz, sem WebView) entra via `.deb` em `overlay/packages.chroot/`
+- [x] `x-scheme-handler/mailto` aponta para o Flectar em `/etc/xdg/mimeapps.list`
+- [x] Calendário do Cinnamon deixa de apontar para `evolution -c calendar`
+      (binário inexistente na imagem) e passa a abrir o Flectar
+- [x] Ordem de precedência por Rust declarada no README como proposta da distro
+- [x] Corrigido: `message/rfc822` e `text/calendar` não são declarados para o
+      Flectar, que ignora caminhos na linha de comando e não importa `.ics`
+      avulso — declarar faria o menu "Abrir com" prometer o que não funciona
+- [x] CI falha se o Flectar faltar na imagem ou se o Thunderbird voltar
+
+## 0.1.1 — Rosalia
 
 - [x] Estrutura de build com live-build e overlay versionado
 - [x] Base Debian trixie, amd64, ISO híbrida BIOS/UEFI

@@ -2,7 +2,7 @@ VERSION := $(shell cat VERSION)
 ISO := dist/roseus-$(VERSION)-amd64.iso
 PYTHON ?= python3
 
-.PHONY: all assets config build verify test clean distclean help calculator
+.PHONY: all assets config build verify test clean distclean help calculator flectar
 
 all: build
 
@@ -11,6 +11,9 @@ assets:
 
 calculator:
 	./scripts/build-calculator-deb.sh
+
+flectar:
+	./scripts/fetch-flectar-mail.sh
 
 config:
 	./auto/config
@@ -34,6 +37,7 @@ help:
 	@printf '%s\n' \
 		'make assets    Gera wallpaper, logos e branding' \
 		'make calculator Gera o .deb do Roseus Calculator para a imagem' \
+		'make flectar   Baixa o .deb do Flectar Mail (cliente de email)' \
 		'make config    Configura o live-build e aplica o overlay' \
 		'make build     Gera o ISO em dist/' \
 		'make verify    Valida scripts e arquivos de configuracao' \

@@ -6,14 +6,35 @@ Uma distribuição Linux baseada no Debian trixie, com Cinnamon e uma toolchain 
 desenvolvimento pronta para usar. O objetivo é simples: instalar, abrir o terminal e
 programar sem passar uma tarde configurando ambiente.
 
-**Versão:** 0.1.1 (Rosalia) · **Base:** Debian 13 trixie · **Arquitetura:** amd64
+**Versão:** 0.1.2 (Rosalia) · **Base:** Debian 13 trixie · **Arquitetura:** amd64
+
+## Rust em primeiro lugar
+
+A Roseus prioriza Rust onde há escolha. Não é uma promessa de reescrever o
+desktop: é uma preferência declarada que decide o que entra na imagem e em que
+linguagem os apps da distro são escritos.
+
+- **Toolchain pronta na imagem:** `rustc` e `cargo` vêm instalados, junto de
+  GCC/Clang/LLVM, para quem quer comparar ou portar código.
+- **Aplicativos próprios em Rust:** o Roseus Calculator é escrito em Rust
+  (workspace com `gcalc-core`, `roseus-calculator` e `gcalccmd`).
+- **Escolha de apps de terceiros:** quando existe um cliente nativo em Rust que
+  cobre o caso de uso, ele tem precedência sobre o equivalente em C++ ou
+  Electron. É o motivo de o Flectar Mail ocupar o lugar do Thunderbird.
+
+Portar um app para Rust não é objetivo em si. O critério é o resultado: menos
+memória em repouso, abertura instantânea e menos superfície de ataque — coisas
+que a stack Rust entrega de forma mensurável.
 
 ## O que vem na imagem
 
 - Debian trixie com kernel, firmware não-livre e microcode (Intel/AMD).
 - Cinnamon + LightDM (slick-greeter) com identidade visual própria.
 - Calamares como instalador gráfico, com branding Roseus.
-- Helium como navegador padrão, além de Thunderbird, LibreOffice, VLC e mpv.
+- Helium como navegador padrão, além de Flectar Mail, LibreOffice, VLC e mpv.
+- Flectar Mail como cliente de email padrão (`mailto:`), escrito em Rust com UI
+  Slint e renderização de HTML própria (Blitz), sem WebView. No lugar do
+  Thunderbird, que não faz parte da imagem.
 - Roseus Calculator como calculadora padrão (substitui o gnome-calculator).
 - Toolchain: GCC/Clang/LLVM, Python, Node.js, Go, Rust, Java, CMake/Meson,
   Docker, Podman, Buildah, Skopeo, QEMU e libvirt.
@@ -60,8 +81,8 @@ O caminho recomendado é container, porque `live-build` precisa rodar em Debian:
 Isso gera:
 
 ```
-dist/roseus-0.1.1-amd64.iso
-dist/roseus-0.1.1-amd64.iso.sha256
+dist/roseus-0.1.2-amd64.iso
+dist/roseus-0.1.2-amd64.iso.sha256
 ```
 
 No host é preciso ter Docker ou Podman. O script aceita `CONTAINER_ENGINE=podman`.

@@ -10,5 +10,8 @@ picture-options='zoom'
 [org/cinnamon/desktop/applications/calculator]
 exec='roseus-calculator'
 
+[org/cinnamon/desktop/applications/office/calendar]
+exec='flectar-mail'
+
 [org/cinnamon]
-favorite-apps=['org.roseus.Calculator.desktop', 'helium.desktop', 'org.gnome.Terminal.desktop', 'nemo.desktop', 'cinnamon-settings.desktop', 'org.gnome.SystemMonitor.desktop', 'org.gnome.DiskUtility.desktop']
+favorite-apps=['com.flectar.mail.desktop', 'org.roseus.Calculator.desktop', 'helium.desktop', 'org.gnome.Terminal.desktop', 'nemo.desktop', 'cinnamon-settings.desktop', 'org.gnome.SystemMonitor.desktop', 'org.gnome.DiskUtility.desktop']

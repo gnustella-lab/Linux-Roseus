@@ -4,6 +4,47 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.1.2] - 2026-12-06
+
+Release de correção: troca o cliente de email padrão do Thunderbird por um app
+nativo em Rust e corrige a configuração de MIME da imagem.
+
+### Alterado
+
+- **Flectar Mail substitui o Thunderbird** como cliente de email da imagem.
+  O app é escrito em Rust (UI Slint, HTML renderizado por Blitz, sem WebView) e
+  entra como `.deb` local em `overlay/packages.chroot/`, o mesmo caminho do
+  Roseus Calculator — não existe no Debian trixie. `scripts/fetch-flectar-mail.sh`
+  (ou `make flectar`) baixa o pacote: da release oficial por padrão, ou de um
+  run do CI do fork com `FLECTAR_SOURCE=artifact`.
+- O `.deb` em uso (`flectar-mail_0.1.0~beta.1_amd64.deb`, sha256
+  `5caa662d…`) foi construído pelo workflow `native-platforms` do fork, não pela
+  release: carrega as correções de empacotamento dos PRs #622 e #623, que ainda
+  não estão publicadas. Quando forem merged, `make flectar` volta a ser o caminho
+  (a release trará os mesmos scripts de manutenção).
+- `/etc/xdg/mimeapps.list` passa a definir `x-scheme-handler/mailto` para o
+  Flectar Mail.
+- `org.cinnamon.desktop.applications/office/calendar` em
+  `/etc/dconf/db/local.d/00-roseus` aponta para `flectar-mail`, e o app entra
+  nos favoritos do menu. Antes a chave apontava para `evolution -c calendar`,
+  um binário que não existe na imagem.
+- README passa a declarar a prioridade por Rust como proposta da distro.
+
+### Removido
+
+- `thunderbird` e `thunderbird-l10n-pt-br` saem de
+  `40-roseus-apps.list.chroot`. A distro instala o pacote `cinnamon`, que não
+  recomenda cliente de email; quem recomenda `thunderbird | evolution | geary`
+  é o meta-pacote `cinnamon-desktop-environment`, que não entra na imagem.
+
+### Adicionado
+
+- `9930-roseus-default-mail.hook.chroot`, que roda `update-desktop-database` no
+  chroot. O `.deb` do Flectar não traz `postinst`, então sem isso o cache de
+  aplicativos fica sem o handler de `mailto:`.
+- `verify.sh` e o workflow do CI passam a exigir o Flectar Mail na imagem e a
+  ausência do Thunderbird.
+
 ## [0.1.1] - 2026-12-05
 
 Release de correção: conserta o build automatizado, que nunca havia produzido uma

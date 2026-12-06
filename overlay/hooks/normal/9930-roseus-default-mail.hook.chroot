@@ -1,0 +1,25 @@
+#!/bin/sh
+# Registra o Flectar Mail como cliente de email da imagem.
+#
+# O /etc/xdg/mimeapps.list do overlay ja aponta x-scheme-handler/mailto para o
+# Flectar. Este hook existe para o cache de aplicativos do menu, que o dpkg nao
+# reconstroi: o .deb do Flectar nao traz postinst (reportado upstream no PR #622).
+# Sem update-desktop-database, o GLib nao ve o handler e o mailto: fica sem
+# aplicativo padrao logo apos instalar.
+#
+# Deliberadamente NAO declara message/rfc822 nem text/calendar. O Flectar ignora
+# caminhos de arquivo na linha de comando (mailto_links::launch_links so aceita
+# mailto:), e nao tem import de .ics avulso. Declarar esses tipos faria o menu
+# "Abrir com" oferecer o cliente e nao acontecer nada ao clicar.
+set -e
+
+APPS="/usr/share/applications"
+
+if [ ! -f "/usr/bin/flectar-mail" ]; then
+	echo "flectar-mail nao instalado; pulando atualizacao do cache de aplicativos" >&2
+	exit 0
+fi
+
+if command -v update-desktop-database >/dev/null 2>&1; then
+	update-desktop-database -q "$APPS" || true
+fi

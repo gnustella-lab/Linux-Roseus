@@ -40,6 +40,61 @@ else
 	fail=1
 fi
 
+# O Flectar Mail e o cliente de email da imagem e entra pelo mesmo caminho:
+# .deb local em packages.chroot. Sem ele a imagem fica sem cliente de email.
+flectar_debs=(overlay/packages.chroot/flectar-mail_*.deb)
+if [ ${#flectar_debs[@]} -eq 1 ]; then
+	printf 'ok    %s (deb do Flectar Mail)\n' "${flectar_debs[0]}"
+	if dpkg-deb -f "${flectar_debs[0]}" Package Version 2>/dev/null | grep -qx 'Package: flectar-mail'; then
+		printf 'ok    %s (control legivel)\n' "${flectar_debs[0]}"
+	else
+		printf 'FALHA %s (control ilegivel ou pacote errado)\n' "${flectar_debs[0]}"
+		fail=1
+	fi
+else
+	printf 'FALHA overlay/packages.chroot/flectar-mail_*.deb (%d arquivos; esperado 1)\n' "${#flectar_debs[@]}"
+	fail=1
+fi
+
+# O Thunderbird foi substituido pelo Flectar Mail. Se ele voltar para uma lista
+# de pacotes, a imagem passa a ter dois clientes e o padrao fica ambiguo.
+if grep -rqE '^thunderbird(-l10n-[a-z-]+)?$' overlay/package-lists/; then
+	printf 'FALHA thunderbird ainda esta nas listas de pacotes\n'
+	fail=1
+else
+	printf 'ok    thunderbird removido das listas\n'
+fi
+
+if grep -qE '^x-scheme-handler/mailto=com\.flectar\.mail\.desktop$' \
+	overlay/includes.chroot/etc/xdg/mimeapps.list 2>/dev/null; then
+	printf 'ok    mailto aponta para o Flectar Mail\n'
+else
+	printf 'FALHA mailto nao aponta para com.flectar.mail.desktop\n'
+	fail=1
+fi
+
+# O Flectar so aceita mailto: na linha de comando (mailto_links::launch_links
+# descarta caminhos) e nao importa .ics avulso. Declarar esses tipos faria o
+# menu "Abrir com" oferecer o cliente e o clique nao fazer nada.
+for unsupported in message/rfc822 text/calendar; do
+	if grep -qE "^${unsupported}=com\.flectar\.mail\.desktop" \
+		overlay/includes.chroot/etc/xdg/mimeapps.list 2>/dev/null; then
+		printf 'FALHA %s declarado para o Flectar, que nao abre arquivo por argumento\n' "$unsupported"
+		fail=1
+	else
+		printf 'ok    %s nao declarado (o app nao trata)\n' "$unsupported"
+	fi
+done
+
+# O .deb do Flectar nao traz postinst; o hook da distro e quem atualiza o cache.
+if grep -q 'update-desktop-database' \
+	overlay/hooks/normal/9930-roseus-default-mail.hook.chroot 2>/dev/null; then
+	printf 'ok    hook do email atualiza o cache de aplicativos\n'
+else
+	printf 'FALHA hook do email nao roda update-desktop-database\n'
+	fail=1
+fi
+
 if grep -q 'packages.chroot' auto/config; then
 	printf 'ok    auto/config copia packages.chroot\n'
 else
