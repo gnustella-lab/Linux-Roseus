@@ -102,6 +102,18 @@ saiu como `ISO 9660 ... 'ROSEUS_0_1_1' (bootable)` e o manifesto
 `live/filesystem.packages` traz `roseus-calculator 51.1.0` com zero ocorrências
 de `gnome-calculator`.
 
+### A release v0.1.1 estava em rascunho — corrigido
+
+`isDraft=true` e `publishedAt` zerado desde a criação. Os assets subiam e o job
+ficava verde, mas a página da release só abria para quem estava logado como
+dono: um visitante anônimo recebia 404 e não baixava nada. "Publicar release"
+publicava os arquivos, não a release.
+
+O passo agora desmarca o rascunho (`gh release edit --draft=false --latest`)
+quando encontra `isDraft=true`, e a verificação final exige `isDraft=false` —
+rascunho não passa mais. A v0.1.1 foi publicada manualmente e a API responde
+200 sem autenticação.
+
 ### Pendente: matriz de teste
 
 O ISO nunca foi bootado. Toda a verificação acima é estática — arquivo, vírgula
