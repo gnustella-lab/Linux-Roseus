@@ -250,7 +250,16 @@ jobs:
           7z e -so "$iso" live/filesystem.squashfs > /tmp/fs.squashfs
           echo "squashfs: $(stat -c%s /tmp/fs.squashfs) bytes"
 
-          total_icons=$(7z l /tmp/fs.squashfs 2>/dev/null | grep -c 'icons/Roseus/')
+          # A listagem e feita UMA vez, num arquivo, e as buscas leem o arquivo.
+          #
+          # Nao encadeie `7z l ... | grep -q`: o `grep -q` sai no primeiro
+          # match, o 7z leva SIGPIPE e morre com 141, e o `set -o pipefail`
+          # propaga 141 — a condicao fica falsa mesmo com o arquivo presente.
+          # Foi exatamente esse o falso negativo que derrubou o build.
+          7z l /tmp/fs.squashfs > /tmp/fs-list.txt 2>/dev/null || true
+          test -s /tmp/fs-list.txt || { echo "FALHA: nao consegui listar o squashfs" >&2; exit 1; }
+
+          total_icons=$(grep -c 'icons/Roseus/' /tmp/fs-list.txt || true)
           echo "arquivos em usr/share/icons/Roseus: ${total_icons:-0}"
           if [ "${total_icons:-0}" -lt 1000 ]; then
             echo "FALHA: o tema Roseus chegou a imagem com ${total_icons:-0} arquivos (esperado >1000)" >&2
@@ -258,8 +267,13 @@ jobs:
           fi
           echo "ok: tema Roseus presente na imagem"
 
-          # o index.theme tem de ser o do tema (nome e heranca)
-          if 7z e -so /tmp/fs.squashfs usr/share/icons/Roseus/index.theme 2>/dev/null | grep -q '^Name=Roseus'; then
+          # o index.theme tem de ser o do tema (nome e heranca).
+          # Extrai para arquivo e busca nele: encadear `7z | grep -q` tem a mesma
+          # armadilha de SIGPIPE do bloco acima (aqui nao dispara so porque o
+          # index.theme e pequeno e o 7z termina antes, mas nao vale depender
+          # disso).
+          7z e -so /tmp/fs.squashfs usr/share/icons/Roseus/index.theme > /tmp/idx.theme 2>/dev/null || true
+          if grep -q '^Name=Roseus' /tmp/idx.theme 2>/dev/null; then
             echo "ok: index.theme da Roseus na imagem"
           else
             echo "FALHA: index.theme do tema Roseus ausente ou errado no squashfs" >&2
@@ -269,17 +283,17 @@ jobs:
           # a camada Fluent: o desenho tem de ser o SVG colorido, nao o PNG
           # antigo do mint-y (que era rosa tambem, mas em PNG e de outra forma,
           # entao a cor sozinha nao distingue — o formato e o `fill` distinguem)
-          amostra="usr/share/icons/Roseus/places/48/folder.svg"
-          if ! 7z l /tmp/fs.squashfs 2>/dev/null | grep -q 'places/48/folder\.svg'; then
+          if ! grep -q 'usr/share/icons/Roseus/places/48/folder\.svg' /tmp/fs-list.txt; then
             echo "FALHA: places/48/folder.svg ausente — a camada Fluent nao entrou na imagem" >&2
+            grep 'Roseus/places/48/folder' /tmp/fs-list.txt | head -5 >&2
             exit 1
           fi
-          conteudo=$(7z e -so /tmp/fs.squashfs "$amostra" 2>/dev/null)
+          conteudo=$(7z e -so /tmp/fs.squashfs usr/share/icons/Roseus/places/48/folder.svg 2>/dev/null)
           case "$conteudo" in
             *'fill="#e978a0"'*)
               echo "ok: icone Fluent com a cor da distro dentro da imagem" ;;
             *)
-              echo "FALHA: $amostra nao tem fill=\"#e978a0\"; a cor da distro nao foi aplicada" >&2
+              echo "FALHA: places/48/folder.svg nao tem fill=#e978a0; a cor da distro nao foi aplicada" >&2
               printf '%s' "$conteudo" | head -c 120 >&2; echo >&2
               exit 1 ;;
           esac
