@@ -143,6 +143,116 @@ else
 	erro "scripts/gen-theme.py" "gerador ou resources/theme/cinnamon.css.in ausente"
 fi
 
+# --- GTK3 e GTK4 ----------------------------------------------------------
+# Adicionado pelo agente theme-gtk. O bloco Cinnamon acima e de outro dono e
+# nao e alterado aqui. GTK quebra em silencio: um erro de parse so aparece no
+# stderr do app e o widget cai para o estilo padrao, entao o que da para provar
+# sem abrir janela e: arquivos presentes, sem @NOME@ pendente, sem url() orfao,
+# sem PNG do Adwaita referenciado (nao existe em disco), paleta so da lista
+# oficial, raio 6px e o gerador reproduzindo byte a byte o que esta no overlay.
+
+for gtksub in gtk-3.0 gtk-4.0; do
+	for gtkcss in gtk.css gtk-dark.css; do
+		f="$THEME/$gtksub/$gtkcss"
+		if [ -s "$f" ]; then
+			printf 'ok    %s\n' "$f"
+		else
+			erro "$f" "ausente ou vazio: o GTK cai no Adwaita padrao"
+		fi
+	done
+done
+
+for gtksub in gtk-3.0 gtk-4.0; do
+	for gtkcss in gtk.css gtk-dark.css; do
+		f="$THEME/$gtksub/$gtkcss"
+		[ -s "$f" ] || continue
+
+		# Token de template nao substituido: o GTK descarta a regra inteira.
+		if grep -qE '@[A-Z_]+@' "$f"; then
+			erro "$f" "token @NOME@ nao substituido"
+		fi
+
+		# Todo url("x") precisa existir ao lado do CSS. Um caminho inexistente
+		# nao e erro de parse: o GTK3 pinta o marcador de imagem quebrada
+		# (#ff0000) no lugar do glifo, e ninguem percebe ate abrir a janela.
+		orfaos=0
+		while read -r asset; do
+			[ -z "$asset" ] && continue
+			case "$asset" in
+				/*|http*) continue ;;
+			esac
+			if [ ! -s "$THEME/$gtksub/$asset" ]; then
+				erro "$THEME/$gtksub/$asset" "referenciado no CSS mas ausente (vira retangulo vermelho)"
+				orfaos=1
+			fi
+		done < <(grep -oE 'url\("[^"]+"\)' "$f" |
+			sed 's/^url("//; s/")$//' | sort -u)
+		[ "$orfaos" -eq 0 ] && printf 'ok    %s: todos os url() existem\n' "$f"
+
+		# Nenhum asset do Adwaita pode ser referenciado: eles vivem como
+		# GdkPixdata dentro da libgtk e nao existem em disco.
+		if grep -qE 'url\("?assets/(check|dash|bullet)-(symbolic\.)?symbolic\.png' "$f"; then
+			erro "$f" "referencia PNG do Adwaita (nao existe em disco)"
+		fi
+
+		# Hexadecimais fora da paleta oficial. Os tons de superficie sao
+		# derivados por mistura, entao a checagem e por presenca da paleta,
+		# nao por ausencia de qualquer outro hex.
+		for cor in 1a0f16 3a1d2d 8e2f5a e978a0 ffc4d6 f7f0f2 c4a0b2; do
+			if grep -qi "#$cor" "$f"; then
+				printf 'ok    %s usa #%s da paleta\n' "$f" "$cor"
+			else
+				erro "$f" "nao usa #$cor da paleta oficial"
+			fi
+		done
+
+		# Raio 6px. Circulos/pilulas (50%/100%/9999px) e o 0 sao legitimos: o
+		# switch e a scrollbar sao pill-shaped de proposito.
+		if grep -oE 'border-radius: *[0-9.]+px' "$f" | grep -qvE ': *(0|6|9999)px$'; then
+			erro "$f" "border-radius fora do padrao 6px"
+		else
+			printf 'ok    %s: raio 6px consistente\n' "$f"
+		fi
+
+		# Um tema que so troca cor de fundo deixa o resto cinza do Adwaita.
+		for estado in ':hover' ':active' ':checked' ':disabled' ':focus'; do
+			if grep -qF -- "$estado" "$f"; then
+				printf 'ok    %s define %s\n' "$f" "$estado"
+			else
+				erro "$f" "sem estado $estado"
+			fi
+		done
+	done
+done
+
+# O gerador tem de reproduzir exatamente o que esta versionado. Se alguem
+# editar o CSS a mao, o proximo 'make theme' apaga a edicao em silencio.
+if [ -f scripts/gen-theme-gtk.py ]; then
+	if command -v gresource >/dev/null 2>&1 &&
+		gresource list /usr/lib/x86_64-linux-gnu/libgtk-3.so.0 >/dev/null 2>&1; then
+		tmpgtk="$(mktemp -d)"
+		if python3 scripts/gen-theme-gtk.py --out "$tmpgtk" >/dev/null 2>&1; then
+			dessinc=0
+			for gtksub in gtk-3.0 gtk-4.0; do
+				for gtkcss in gtk.css gtk-dark.css; do
+					if ! cmp -s "$tmpgtk/$gtksub/$gtkcss" "$THEME/$gtksub/$gtkcss"; then
+						erro "$THEME/$gtksub/$gtkcss" "divergente de scripts/gen-theme-gtk.py; rode o gerador"
+						dessinc=1
+					fi
+				done
+			done
+			[ "$dessinc" -eq 0 ] && printf 'ok    gtk.css em sincronia com scripts/gen-theme-gtk.py\n'
+		else
+			erro "scripts/gen-theme-gtk.py" "nao rodou (veja a saida do script)"
+		fi
+		rm -rf "$tmpgtk"
+	else
+		printf 'aviso: gresource/libgtk-3 ausente; pulei a checagem de sincronia do GTK\n'
+	fi
+else
+	erro "scripts/gen-theme-gtk.py" "gerador ausente; o CSS do GTK ficou sem origem reproduzivel"
+fi
+
 if [ "$fail" -ne 0 ]; then
 	printf 'FALHA tema Roseus tem problemas (veja acima)\n'
 	exit 1

@@ -347,6 +347,8 @@ pub fn driver_report() -> DriverReport {
 
     let fwupd_available = fwupd.as_ref().map(|p| p.ok()).unwrap_or(false);
 
+    // O campo `nvidia` vai no relatório para a UI poder destacar a linha de
+    // vídeo; o hint abaixo só existe quando o driver livre está no comando.
     let mut hints = Vec::new();
     if nvidia && !nvidia_proprietary_loaded {
         hints.push(

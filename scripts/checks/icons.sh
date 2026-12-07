@@ -116,4 +116,23 @@ else
 	erro "$SRC tem $qtd_src SVGs; esperados ao menos 11"
 fi
 
+# nenhum symlink quebrado: link morto = icone que o GTK ignora em silencio
+quebrados=$(find "$ICONS" -xtype l 2>/dev/null | wc -l)
+if [ "$quebrados" -eq 0 ]; then
+	printf 'ok    nenhum symlink quebrado em %s\n' "$ICONS"
+else
+	erro "$quebrados symlinks quebrados em $ICONS: $(find "$ICONS" -xtype l | head -3 | tr '\n' ' ')"
+fi
+
+# nenhum diretorio vazio: gtk-update-icon-cache ignora, mas o index anuncia
+vazios=""
+for d in $dirs; do
+	[ -d "$ICONS/$d" ] && [ -z "$(ls -A "$ICONS/$d" 2>/dev/null)" ] && vazios="$vazios $d"
+done
+if [ -z "$vazios" ]; then
+	printf 'ok    nenhum diretorio vazio\n'
+else
+	erro "diretorios vazios no tema:$vazios"
+fi
+
 exit "$fail"

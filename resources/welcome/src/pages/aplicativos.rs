@@ -46,7 +46,8 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
         },
     );
     store.add(&flat);
-    body.append(&estore_section(ctx));
+    body.append(&store);
+    body.append(&sources_section());
 
     // --- já instalados -----------------------------------------------------
     let installed = group(
@@ -87,8 +88,7 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     ];
     for (name, desc, bin) in apps {
         let r = action_row(name, desc);
-        let present = crate::system::which(bin).is_some()
-            || crate::system::which(&bin.replace('.', "/")).is_none() && false;
+        let present = crate::system::which(bin).is_some();
         let badge = gtk::Label::new(Some(if present {
             "instalado"
         } else {
@@ -123,20 +123,20 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     scrollable(&body).upcast()
 }
 
-fn estore_section(ctx: &Ctx) -> adw::PreferencesGroup {
+/// De onde vêm os pacotes. Separado da "Loja" porque a loja é uma ação e as
+/// fontes são um fato do sistema.
+fn sources_section() -> adw::PreferencesGroup {
     let g = group("Fontes", "");
-    let deb = action_row(
+    g.add(&action_row(
         "Repositório Debian",
         "trixie (stable). É de onde vêm os pacotes do sistema e a maior parte dos apps.",
-    );
-    g.add(&deb);
+    ));
     if crate::system::which("flatpak").is_some() {
         g.add(&action_row(
             "Flathub",
             "Habilitado em /etc/flatpak/remotes.d/flathub.flatpakrepo para todos os usuários.",
         ));
     }
-    let _ = ctx;
     g
 }
 

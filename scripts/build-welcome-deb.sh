@@ -207,7 +207,7 @@ chmod 0755 "$TREE/DEBIAN/postinst" "$TREE/DEBIAN/prerm"
 cat >"$TREE/usr/share/doc/$PKG/copyright" <<'EOF'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: roseus-welcome
-Source: https://github.com/gnustella-lab/Linux-Roseus
+Source: https://github.com/gnustella-lab/Roseus-Linux
 
 Files: *
 Copyright: 2026 gnustella-lab

@@ -25,14 +25,14 @@
 @define-color roseus_accent #8e2f5a;
 @define-color roseus_accent_hover #a8376a;
 @define-color roseus_accent_active #74274a;
-@define-color roseus_error_fg #cc486c;
+@define-color roseus_error_fg #e65273;
 @define-color roseus_error_bg #7f2144;
 @define-color roseus_warning_fg #f0915b;
 @define-color roseus_warning_bg #734524;
 @define-color roseus_success_fg #8cb196;
 
 /*************************** Check and Radio buttons * */
-* { padding: 0; -GtkToolButton-icon-spacing: 4; -GtkTextView-error-underline-color: #cc486c; -GtkScrolledWindow-scrollbar-spacing: 0; -GtkToolItemGroup-expander-size: 11; -GtkWidget-text-handle-width: 20; -GtkWidget-text-handle-height: 24; -GtkDialog-button-spacing: 4; -GtkDialog-action-area-border: 0; outline-color: alpha(currentColor,0.3); outline-style: dashed; outline-offset: -3px; outline-width: 1px; -gtk-outline-radius: 6px; -gtk-secondary-caret-color: #8e2f5a; }
+* { padding: 0; -GtkToolButton-icon-spacing: 4; -GtkTextView-error-underline-color: #e65273; -GtkScrolledWindow-scrollbar-spacing: 0; -GtkToolItemGroup-expander-size: 11; -GtkWidget-text-handle-width: 20; -GtkWidget-text-handle-height: 24; -GtkDialog-button-spacing: 4; -GtkDialog-action-area-border: 0; outline-color: alpha(currentColor,0.3); outline-style: dashed; outline-offset: -3px; outline-width: 1px; -gtk-outline-radius: 6px; -gtk-secondary-caret-color: #8e2f5a; }
 
 /*************** Base States * */
 .background { color: #f7f0f2; background-color: #281520; }
@@ -90,7 +90,7 @@ label:disabled:backdrop { color: #624a57; }
 
 button label:disabled:backdrop { color: inherit; }
 
-label.error { color: #cc486c; }
+label.error { color: #e65273; }
 
 label.error:disabled { color: rgba(204, 0, 0, 0.5); }
 
@@ -159,11 +159,11 @@ spinbutton:backdrop:not(.vertical), entry:backdrop { color: #e0ccd5; border-colo
 
 spinbutton:backdrop:disabled:not(.vertical), entry:backdrop:disabled { color: #624a57; border-color: #22121c; background-color: #2e1824; box-shadow: none; }
 
-spinbutton.error:not(.vertical), entry.error { color: #cc486c; border-color: #260a14; }
+spinbutton.error:not(.vertical), entry.error { color: #e65273; border-color: #260a14; }
 
-spinbutton.error:focus:not(.vertical), entry.error:focus { box-shadow: inset 0 0 0 1px #cc486c; border-color: #260a14; }
+spinbutton.error:focus:not(.vertical), entry.error:focus { box-shadow: inset 0 0 0 1px #e65273; border-color: #260a14; }
 
-spinbutton.error:not(.vertical) selection, entry.error selection { background-color: #cc486c; }
+spinbutton.error:not(.vertical) selection, entry.error selection { background-color: #e65273; }
 
 spinbutton.warning:not(.vertical), entry.warning { color: #f0915b; border-color: #341f10; }
 
@@ -217,7 +217,7 @@ spinbutton:not(.vertical) progress:backdrop, entry progress:backdrop { backgroun
 
 .linked.vertical > spinbutton:drop(active):not(:only-child):not(.vertical) + spinbutton:not(.vertical), .linked.vertical > spinbutton:drop(active):not(:only-child):not(.vertical) + entry, .linked.vertical > spinbutton:drop(active):not(:only-child):not(.vertical) + button, .linked.vertical > spinbutton:drop(active):not(:only-child):not(.vertical) + combobox > box > button.combo, .linked.vertical > entry:drop(active):not(:only-child) + spinbutton:not(.vertical), .linked.vertical > entry:drop(active):not(:only-child) + entry, .linked.vertical > entry:drop(active):not(:only-child) + button, .linked.vertical > entry:drop(active):not(:only-child) + combobox > box > button.combo { border-top-color: #8cb196; }
 
-spinbutton.error:not(.vertical), entry.error { color: #cc486c; }
+spinbutton.error:not(.vertical), entry.error { color: #e65273; }
 
 treeview entry:focus:dir(rtl), treeview entry:focus:dir(ltr) { background-color: #24131d; transition-property: color, background; }
 
@@ -349,11 +349,11 @@ button.suggested-action:disabled:active, button.suggested-action:disabled:checke
 
 .osd button.suggested-action:backdrop { color: #f7f0f2; border-color: rgba(0, 0, 0, 0.7); background-color: transparent; background-image: image(rgba(142, 47, 90, 0.5)); background-clip: padding-box; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
 
-button.destructive-action { color: white; outline-color: rgba(255, 196, 214, 0.3); border-color: #4f142a; border-bottom-color: #390f1f; background-image: linear-gradient(to top, #872548 2px, #7f2144); text-shadow: 0 -1px rgba(0, 0, 0, 0.686275); -gtk-icon-shadow: 0 -1px rgba(0, 0, 0, 0.686275); box-shadow: inset 0 1px rgba(255, 196, 214, 0.02), 0 1px 2px rgba(0, 0, 0, 0.07); }
+button.destructive-action { color: white; outline-color: rgba(255, 196, 214, 0.3); border-color: #4f142a; border-bottom-color: #390f1f; background-image: linear-gradient(to top, #892649 2px, #7f2144); text-shadow: 0 -1px rgba(0, 0, 0, 0.686275); -gtk-icon-shadow: 0 -1px rgba(0, 0, 0, 0.686275); box-shadow: inset 0 1px rgba(255, 196, 214, 0.02), 0 1px 2px rgba(0, 0, 0, 0.07); }
 
 button.destructive-action.flat { border-color: transparent; background-color: transparent; background-image: none; box-shadow: inset 0 1px rgba(255, 196, 214, 0); text-shadow: none; -gtk-icon-shadow: none; color: #7f2144; }
 
-button.destructive-action:hover { color: white; outline-color: rgba(255, 196, 214, 0.3); border-color: #4f142a; border-bottom-color: #390f1f; background-image: linear-gradient(to top, #872548, #8e294c 1px); text-shadow: 0 -1px rgba(0, 0, 0, 0.638275); -gtk-icon-shadow: 0 -1px rgba(0, 0, 0, 0.638275); box-shadow: inset 0 1px rgba(255, 196, 214, 0.02), 0 1px 2px rgba(0, 0, 0, 0.07); }
+button.destructive-action:hover { color: white; outline-color: rgba(255, 196, 214, 0.3); border-color: #4f142a; border-bottom-color: #390f1f; background-image: linear-gradient(to top, #892649, #942b4d 1px); text-shadow: 0 -1px rgba(0, 0, 0, 0.638275); -gtk-icon-shadow: 0 -1px rgba(0, 0, 0, 0.638275); box-shadow: inset 0 1px rgba(255, 196, 214, 0.02), 0 1px 2px rgba(0, 0, 0, 0.07); }
 
 button.destructive-action:active, button.destructive-action:checked { color: white; outline-color: rgba(255, 196, 214, 0.3); border-color: #4f142a; background-image: image(#661a36); box-shadow: inset 0 1px rgba(255, 196, 214, 0); text-shadow: none; -gtk-icon-shadow: none; }
 
@@ -363,7 +363,7 @@ button.destructive-action:backdrop:active, button.destructive-action:backdrop:ch
 
 button.destructive-action:backdrop:disabled, button.destructive-action.flat:backdrop:disabled { color: #624a57; border-color: #22121c; background-image: image(#2e1824); text-shadow: none; -gtk-icon-shadow: none; box-shadow: inset 0 1px rgba(255, 196, 214, 0); }
 
-button.destructive-action:backdrop:disabled:active, button.destructive-action:backdrop:disabled:checked, button.destructive-action.flat:backdrop:disabled:active, button.destructive-action.flat:backdrop:disabled:checked { color: #c8708c; border-color: #4f142a; background-image: image(#681b38); box-shadow: inset 0 1px rgba(255, 196, 214, 0); }
+button.destructive-action:backdrop:disabled:active, button.destructive-action:backdrop:disabled:checked, button.destructive-action.flat:backdrop:disabled:active, button.destructive-action.flat:backdrop:disabled:checked { color: #d7758f; border-color: #4f142a; background-image: image(#681b38); box-shadow: inset 0 1px rgba(255, 196, 214, 0); }
 
 button.destructive-action.flat:backdrop, button.destructive-action.flat:disabled, button.destructive-action.flat:backdrop:disabled { border-color: transparent; background-color: transparent; background-image: none; box-shadow: inset 0 1px rgba(255, 196, 214, 0); text-shadow: none; -gtk-icon-shadow: none; color: rgba(178, 22, 29, 0.8); }
 
@@ -2013,7 +2013,7 @@ widgets main borders color on backdrop windows */
 /*
 these are pretty self explicative */
 @define-color warning_color #f0915b;
-@define-color error_color #cc486c;
+@define-color error_color #e65273;
 @define-color success_color #8cb196;
 /*
 these colors are exported for the window manager and shouldn't be used in applications,
@@ -2071,7 +2071,7 @@ button {
 }
 
 button:hover {
-  color: @roseus_rose_light;
+  color: @roseus_cream;
   border-color: @roseus_rose_deep;
   background-image: linear-gradient(to top, shade(@roseus_surface_hi, 0.95), @roseus_surface_hi);
 }
@@ -2430,7 +2430,7 @@ switch {
   color: @roseus_muted;
   border: 1px solid @roseus_border;
   background-color: shade(@roseus_plum_dark, 1.3);
-  border-radius: 14px;
+  border-radius: 9999px;
   -gtk-outline-radius: 9999px;
 }
 
@@ -2559,7 +2559,7 @@ scrollbar slider {
   min-height: 8px;
   margin: -1px;
   border: 4px solid transparent;
-  border-radius: 10px;
+  border-radius: 9999px;
   background-clip: padding-box;
   background-color: @roseus_border_strong;
 }
@@ -2719,18 +2719,54 @@ headerbar {
 
 /*************************** Roseus: glifos de check e radio * */
 
+/* Os glifos sao SVGs proprios em assets/. Nao usamos -gtk-icontheme porque o
+   tema de icones pode nao estar instalado (a ISO usa IconTheme=Roseus, que
+   pode faltar num host de desenvolvimento) e nao usamos -gtk-recolor porque
+   ele nao resolve url() relativa no GTK3. background-image resolve relativo ao
+   gtk.css e funciona em todos os estados. Como o SVG tem cor fixa, existem duas
+   variantes: a normal (creme) e a apagada, para :disabled. */
 check:checked {
-  -gtk-icon-source: -gtk-icontheme("object-select-symbolic");
+  -gtk-icon-source: none;
+  background-image: url("assets/check-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px 14px;
 }
 
 check:indeterminate {
-  -gtk-icon-source: -gtk-icontheme("radio-mixed-symbolic");
+  -gtk-icon-source: none;
+  background-image: url("assets/dash-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
 }
 
 radio:checked {
-  -gtk-icon-source: -gtk-icontheme("radio-checked-symbolic");
+  -gtk-icon-source: none;
+  background-image: url("assets/bullet-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
 }
 
 radio:indeterminate {
-  -gtk-icon-source: -gtk-icontheme("radio-mixed-symbolic");
+  -gtk-icon-source: none;
+  background-image: url("assets/dash-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+}
+
+check:checked:disabled,
+check:indeterminate:disabled {
+  background-image: url("assets/check-symbolic-disabled.svg");
+}
+
+check:indeterminate:disabled,
+radio:indeterminate:disabled {
+  background-image: url("assets/dash-symbolic-disabled.svg");
+}
+
+radio:checked:disabled {
+  background-image: url("assets/bullet-symbolic-disabled.svg");
 }

@@ -121,7 +121,7 @@ APP_PREFIXES = (
     "xreader", "xed", "file-roller", "baobab", "pavucontrol", "simple-scan",
     "gufw", "calamares", "software-properties", "deb", "distributor",
     "start-here", "text-editor", "web-browser", "user-", "harddisk", "drive-",
-    "removable-", "phone", "tablet", "help-", "system-",
+    "removable-", "phone", "tablet", "help-", "system-", "locale",
 )
 
 SOURCE_DATE_EPOCH = 1577836800
@@ -306,16 +306,22 @@ def mark(cx: float = 24.0, cy: float = 24.0, R: float = 13.0, ring: bool = True)
 
 
 def folder_shape(tab: float = 1.0) -> str:
-    """Pasta no desenho do Mint-Y: aba a esquerda, corpo arredondado, brilho no topo."""
+    """Pasta no desenho do Mint-Y: aba a esquerda, corpo arredondado, brilho no topo.
+
+    Ocupa 4..44 em x e 6..42 em y, como a pasta do Mint-Y (bbox 40x36), para
+    nao ficar menor que os outros icones da barra.
+    """
     return (
-        # corpo
-        '<path d="M4 14.5a3 3 0 0 1 3-3h9.2l2.6 3.2H41a3 3 0 0 1 3 3v19.8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" '
+        # aba (canto superior esquerdo mais alto) + faixa do topo
+        '<path d="M4 13V9.5A3.5 3.5 0 0 1 7.5 6h9.1a2.2 2.2 0 0 1 1.76.88L20.6 10h19.9A3.5 3.5 0 0 1 44 13.5V13z" '
         'fill="%s"/>'
-        # sombra interna do fundo
-        '<path d="M7 20h34v17.5a3 3 0 0 1-3 3H9.5a2.5 2.5 0 0 1-2.5-2.5z" fill="%s" opacity="0.55"/>'
-        # brilho superior
-        '<path fill="none" d="M7 16.4h34" stroke="%s" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>'
-        % (_hex(ROSE), _hex(ROSE_DEEP), _hex(ROSE_LIGHT))
+        # corpo
+        '<path d="M4 12.6h40v26.9A3.5 3.5 0 0 1 40.5 43h-33A3.5 3.5 0 0 1 4 39.5z" fill="%s"/>'
+        # painel interno (a "boca" da pasta), mais escuro
+        '<path d="M7 17h34v21.6a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z" fill="%s" opacity="0.30"/>'
+        # brilho da dobra
+        '<path fill="none" d="M4.4 13.4h39.2" stroke="%s" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>'
+        % (_hex(ROSE), _hex(ROSE), _hex(ROSE_DEEP), _hex(ROSE_LIGHT))
     )
 
 
@@ -325,7 +331,7 @@ def icon_folder() -> str:
 
 def icon_user_home() -> str:
     house = (
-        '<path d="M24 18.4 14.6 26.2v10.2h6.2v-6.1h6.4v6.1h6.2V26.2z" fill="%s"/>'
+        '<path d="M24 18.6 14.8 26.4v10.4h6.1v-6.1h6.2v6.1h6.1V26.4z" fill="%s"/>'
         % _hex(PLUM_DARK)
     )
     return svg(folder_shape() + house, "Pasta pessoal")
@@ -345,13 +351,13 @@ def icon_computer() -> str:
 
 def icon_network_workgroup() -> str:
     body = (
-        '<path d="M24 17v7M24 24H11v5M24 24h13v5" fill="none" stroke="%s" stroke-width="2.2" '
-        'stroke-linecap="round"/>'
-        '<circle cx="24" cy="12" r="5" fill="%s"/>'
-        '<circle cx="11" cy="35" r="5" fill="%s"/>'
-        '<circle cx="37" cy="35" r="5" fill="%s"/>'
+        '<path d="M24 17v7M24 24H11v5M24 24h13v5" fill="none" stroke="%s" stroke-width="2.4" '
+        'stroke-linecap="round" opacity="0.85"/>'
+        '<circle cx="24" cy="12" r="5.2" fill="%s"/>'
+        '<circle cx="11" cy="35" r="5.2" fill="%s"/>'
+        '<circle cx="37" cy="35" r="5.2" fill="%s"/>'
         '<circle cx="24" cy="12" r="2" fill="%s"/>'
-        % (_hex(ROSE_DEEP), _hex(ROSE), _hex(ROSE_DEEP), _hex(ROSE_DEEP), _hex(CREAM))
+        % (_hex(ROSE_LIGHT), _hex(ROSE), _hex(ROSE), _hex(ROSE), _hex(PLUM_DARK))
     )
     return svg(body, "Rede local")
 
@@ -434,6 +440,16 @@ def icon_start_here() -> str:
     ) + rose_layers(24, 24, 13.0)
     return svg(body, "Menu Roseus")
 
+
+# nomes que a UI do Cinnamon pede e a base nao tem (ou tem com outro nome).
+# Viram symlink para um icone que existe, no mesmo tamanho, para que o menu e
+# o cinnamon-settings nunca caiam no "icone ausente".
+ALIASES = {
+    "software-properties-mint": "software-properties",
+    "preferences-desktop-locale": "locale",
+    "xed": "accessories-text-editor",
+    "celluloid": "mpv",
+}
 
 OWN_ICONS = [
     # (arquivo, contexto, construtor)
@@ -520,7 +536,10 @@ def main(argv: list[str] | None = None) -> int:
     dirs_by_ctx: dict[str, list[str]] = {}
 
     for ctx, sizes in SIZES.items():
-        base_theme = pink if ctx == "places" else y
+        # base unica: Mint-Y. As pastas verdes viram ROSE exato por recoloração,
+        # o que mantem um so' matiz de acento em todo o tema (o Mint-Y-Pink
+        # traria um rosa diferente do ROSE #e978a0).
+        base_theme = y
         base_ctx = base_theme / ctx
         if not base_ctx.is_dir():
             base_ctx = y / ctx
@@ -607,6 +626,25 @@ def main(argv: list[str] | None = None) -> int:
                         stats["raster"] += 1
             else:
                 print("aviso: rsvg-convert ausente; icones proprios so' em scalable", file=sys.stderr)
+
+    # aliases: symlink para um icone que existe, em todos os tamanhos em que ele existe
+    for alias, target in ALIASES.items():
+        for ctx in ("apps", "places"):
+            base_ctx = out / ctx
+            if not base_ctx.is_dir():
+                continue
+            feitos = 0
+            for size_dir in sorted(base_ctx.iterdir()):
+                alvo = size_dir / ("%s.png" % target)
+                if not alvo.is_file() or alvo.is_symlink():
+                    continue
+                link = size_dir / ("%s.png" % alias)
+                if not link.exists() and not link.is_symlink():
+                    os.symlink(alvo.name, link)
+                    feitos += 1
+            if feitos:
+                stats["alias"] = stats.get("alias", 0) + feitos
+                break
 
     # garante que os diretorios dos icones proprios entrem no index
     for _, ctx, _ in OWN_ICONS:

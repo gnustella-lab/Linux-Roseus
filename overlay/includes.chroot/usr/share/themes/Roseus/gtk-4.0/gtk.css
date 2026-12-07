@@ -26,7 +26,7 @@
 @define-color borders #110a0e;
 @define-color unfocused_borders #110a0e;
 @define-color warning_color #f0915b;
-@define-color error_color #cc486c;
+@define-color error_color #e65273;
 @define-color success_color #8cb196;
 @define-color content_view_bg #24131d;
 @define-color text_view_bg #140b10;
@@ -55,7 +55,7 @@
 @define-color sidebar_fg_color #f7f0f2;
 @define-color sidebar_backdrop_color #1a0f16;
 @define-color sidebar_shade_color #110a0e;
-@define-color destructive_color #cc486c;
+@define-color destructive_color #e65273;
 @define-color destructive_bg_color #7f2144;
 @define-color destructive_fg_color #f7f0f2;
 @define-color success_bg_color #8cb196;
@@ -126,7 +126,7 @@ button {
 }
 
 button:hover {
-  color: #ffc4d6;
+  color: #f7f0f2;
   background-image: linear-gradient(to bottom, #472034, #3a1b2b);
   border-color: #8e2f5a;
 }
@@ -199,12 +199,12 @@ button.suggested-action:active {
 
 button.destructive-action {
   color: #f7f0f2;
-  background-image: linear-gradient(to bottom, #9a2f52, #7f2144);
+  background-image: linear-gradient(to bottom, #a33254, #7f2144);
   border-color: #390f1f;
 }
 
 button.destructive-action:hover {
-  background-image: linear-gradient(to bottom, #cc486c, #9a2f52);
+  background-image: linear-gradient(to bottom, #e65273, #a33254);
 }
 
 button.circular {
@@ -248,7 +248,7 @@ textview:disabled > text {
 
 entry.error,
 spinbutton.error {
-  color: #cc486c;
+  color: #e65273;
   border-color: #7f2144;
 }
 
@@ -349,6 +349,55 @@ check:focus-visible,
 radio:focus-visible {
   outline: 2px solid #e978a0;
   outline-offset: 1px;
+}
+
+/* glifos de check/radio: SVGs proprios em assets/. -gtk-icon-source: none
+   anula o PNG do Adwaita embutido (que nao existe em disco e pintaria um
+   marcador de imagem quebrada); o glifo vem de background-image. */
+check:checked {
+  -gtk-icon-source: none;
+  background-image: url("assets/check-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px 14px;
+}
+
+check:indeterminate {
+  -gtk-icon-source: none;
+  background-image: url("assets/dash-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+}
+
+radio:checked {
+  -gtk-icon-source: none;
+  background-image: url("assets/bullet-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+}
+
+radio:indeterminate {
+  -gtk-icon-source: none;
+  background-image: url("assets/dash-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+}
+
+check:checked:disabled,
+check:indeterminate:disabled {
+  background-image: url("assets/check-symbolic-disabled.svg");
+}
+
+check:indeterminate:disabled,
+radio:indeterminate:disabled {
+  background-image: url("assets/dash-symbolic-disabled.svg");
+}
+
+radio:checked:disabled {
+  background-image: url("assets/bullet-symbolic-disabled.svg");
 }
 
 /* ---------- switch ---------- */

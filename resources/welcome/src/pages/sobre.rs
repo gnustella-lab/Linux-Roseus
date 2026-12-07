@@ -118,11 +118,9 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
         .os
         .as_ref()
         .map(|os| {
-            if os.id_like.is_empty() {
-                os.pretty.clone()
-            } else {
-                format!("{} (compatível com {})", os.pretty, os.id_like)
-            }
+            // O PRETTY_NAME já traz o codinome entre parênteses; concatenar
+            // outro parêntese aqui gera "(Centifolia) (compatível com X)".
+            format!("Debian 13 trixie · {}", os.pretty)
         })
         .unwrap_or_else(|| "Debian 13 trixie".to_string());
     det.add(&action_row("Base", &base));

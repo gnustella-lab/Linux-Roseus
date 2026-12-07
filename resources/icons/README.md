@@ -50,9 +50,12 @@ bash scripts/checks/icons.sh
 
 ## O que o gerador faz
 
-1. **Base**: `places/` vem do `Mint-Y-Pink` (as pastas já nascem rosa); os
-   demais contextos vêm do `Mint-Y`. Symlinks internos são preservados
-   (é assim que o Mint-Y aponta `nemo.png` → `folder.png`, por exemplo).
+1. **Base**: `Mint-Y` para todos os contextos. As pastas verdes do Mint-Y viram
+   `ROSE #e978a0` pela recoloração, então o tema inteiro tem **um só** matiz de
+   acento (o `Mint-Y-Pink` traria um rosa diferente do ROSE e sairia da paleta).
+   Symlinks internos são preservados (é assim que o Mint-Y aponta `nemo.png` →
+   `folder.png`, por exemplo); os que apontariam para apps filtrados são
+   removidos no fim, então a árvore não tem link quebrado.
 2. **Recoloração**: pixels de **acento** são convertidos para `ROSE #e978a0`.
    - verde (matiz 58°–162°) em todos os contextos;
    - azul de acento (192°–252°) **só** nos contextos de UI

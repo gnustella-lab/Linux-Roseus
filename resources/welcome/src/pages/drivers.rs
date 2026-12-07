@@ -114,7 +114,17 @@ fn fill(
         .cloned();
 
     match gpu {
-        Some(d) => summary.add(&action_row("Vídeo", &d)),
+        Some(d) => {
+            let row = action_row("Vídeo", &d);
+            if r.nvidia {
+                // NVIDIA presente: o driver em uso decide se é o livre
+                // (nouveau) ou o proprietário, e a diferença importa.
+                let badge = gtk::Label::new(Some("NVIDIA"));
+                badge.add_css_class("pill");
+                row.add_suffix(&badge);
+            }
+            summary.add(&row);
+        }
         None => summary.add(&action_row(
             "Vídeo",
             "Nenhuma placa de vídeo PCI encontrada — pode ser virtualizada ou o lspci falhou.",

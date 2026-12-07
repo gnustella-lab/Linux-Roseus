@@ -1,4 +1,4 @@
-<img width="150" height="150" alt="roseus-mark" src="https://github.com/gnustella-lab/Linux-Roseus/blob/main/roseus-mark.svg" />
+<img width="150" height="150" alt="roseus-mark" src="https://github.com/gnustella-lab/Roseus-Linux/blob/main/roseus-mark.svg" />
 
 # Roseus Linux
 

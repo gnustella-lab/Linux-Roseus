@@ -293,7 +293,7 @@ fn build_sidebar() -> gtk::ListBox {
     row_brand.set_child(Some(&brand_box));
     list.append(&row_brand);
 
-    for (id, title, icon) in pages::SECTIONS {
+    for (_id, title, icon) in pages::SECTIONS {
         let row = gtk::ListBoxRow::new();
         let b = gtk::Box::new(gtk::Orientation::Horizontal, 12);
         b.set_margin_top(8);
@@ -307,7 +307,6 @@ fn build_sidebar() -> gtk::ListBox {
         lbl.set_xalign(0.0);
         b.append(&lbl);
         row.set_child(Some(&b));
-        row.set_tooltip_text(Some(id));
         list.append(&row);
     }
 

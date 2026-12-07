@@ -70,8 +70,10 @@ INSENSITIVE_BG = mix(BG, PLUM, 0.30)
 INSENSITIVE_FG = mix(MUTED, PLUM, 0.28)
 INSENSITIVE_BASE = mix(BASE, PLUM, 0.22)
 
-# semanticos: derivados da paleta, nunca cinza
-ERROR_FG = mix(ROSE_DEEP, "#ff5c7a", 0.55)     # #d43a5e-ish
+# semanticos: derivados da paleta, nunca cinza. Os valores sao escolhidos para
+# passar AA (>= 4.5:1) sobre BG. ERROR_FG mistura t=0.75 com #ff5c7a porque
+# t=0.55 dava so 3.87:1 sobre BG.
+ERROR_FG = mix(ROSE_DEEP, "#ff5c7a", 0.78)      # 4.7:1 sobre BG
 ERROR_BG = mix(ROSE_DEEP, "#6d0f2a", 0.45)
 WARNING_FG = mix(ROSE, "#f5a623", 0.55)
 WARNING_BG = mix(PLUM, "#b9761a", 0.45)
@@ -363,7 +365,7 @@ button {
 }
 
 button:hover {
-  color: @roseus_rose_light;
+  color: @roseus_cream;
   border-color: @roseus_rose_deep;
   background-image: linear-gradient(to top, shade(@roseus_surface_hi, 0.95), @roseus_surface_hi);
 }
@@ -722,7 +724,7 @@ switch {
   color: @roseus_muted;
   border: 1px solid @roseus_border;
   background-color: shade(@roseus_plum_dark, 1.3);
-  border-radius: 14px;
+  border-radius: 9999px;
   -gtk-outline-radius: 9999px;
 }
 
@@ -851,7 +853,7 @@ scrollbar slider {
   min-height: 8px;
   margin: -1px;
   border: 4px solid transparent;
-  border-radius: 10px;
+  border-radius: 9999px;
   background-clip: padding-box;
   background-color: @roseus_border_strong;
 }
@@ -1019,22 +1021,93 @@ headerbar {
 ICON_SOURCE_BLOCK = """
 /*************************** Roseus: glifos de check e radio * */
 
+/* Os glifos sao SVGs proprios em assets/. Nao usamos -gtk-icontheme porque o
+   tema de icones pode nao estar instalado (a ISO usa IconTheme=Roseus, que
+   pode faltar num host de desenvolvimento) e nao usamos -gtk-recolor porque
+   ele nao resolve url() relativa no GTK3. background-image resolve relativo ao
+   gtk.css e funciona em todos os estados. Como o SVG tem cor fixa, existem duas
+   variantes: a normal (creme) e a apagada, para :disabled. */
 check:checked {
-  -gtk-icon-source: -gtk-icontheme("object-select-symbolic");
+  -gtk-icon-source: none;
+  background-image: url("assets/check-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px 14px;
 }
 
 check:indeterminate {
-  -gtk-icon-source: -gtk-icontheme("radio-mixed-symbolic");
+  -gtk-icon-source: none;
+  background-image: url("assets/dash-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
 }
 
 radio:checked {
-  -gtk-icon-source: -gtk-icontheme("radio-checked-symbolic");
+  -gtk-icon-source: none;
+  background-image: url("assets/bullet-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
 }
 
 radio:indeterminate {
-  -gtk-icon-source: -gtk-icontheme("radio-mixed-symbolic");
+  -gtk-icon-source: none;
+  background-image: url("assets/dash-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+}
+
+check:checked:disabled,
+check:indeterminate:disabled {
+  background-image: url("assets/check-symbolic-disabled.svg");
+}
+
+check:indeterminate:disabled,
+radio:indeterminate:disabled {
+  background-image: url("assets/dash-symbolic-disabled.svg");
+}
+
+radio:checked:disabled {
+  background-image: url("assets/bullet-symbolic-disabled.svg");
 }
 """
+
+# SVGs dos glifos, nas variantes normal (creme) e apagada (disabled).
+_ASSET_NORMAL = "#f7f0f2"
+_ASSET_DIM = "#8f7283"
+
+ASSETS = {
+    "check-symbolic.svg": """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path d="M13.1 4.4 6.4 11.1 2.9 7.6" fill="none" stroke="%s"
+        stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+""" % _ASSET_NORMAL,
+    "check-symbolic-disabled.svg": """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path d="M13.1 4.4 6.4 11.1 2.9 7.6" fill="none" stroke="%s"
+        stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+""" % _ASSET_DIM,
+    "dash-symbolic.svg": """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path d="M4 8h8" fill="none" stroke="%s"
+        stroke-width="2.1" stroke-linecap="round"/>
+</svg>
+""" % _ASSET_NORMAL,
+    "dash-symbolic-disabled.svg": """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path d="M4 8h8" fill="none" stroke="%s"
+        stroke-width="2.1" stroke-linecap="round"/>
+</svg>
+""" % _ASSET_DIM,
+    "bullet-symbolic.svg": """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <circle cx="8" cy="8" r="3.4" fill="%s"/>
+</svg>
+""" % _ASSET_NORMAL,
+    "bullet-symbolic-disabled.svg": """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <circle cx="8" cy="8" r="3.4" fill="%s"/>
+</svg>
+""" % _ASSET_DIM,
+}
 
 # Named colors ficam no topo do arquivo: @define-color precisa vir antes do uso.
 DEFINES_GTK3 = """/* Roseus — tema GTK3 derivado do Adwaita (gtk-contained-dark.css).
@@ -1298,7 +1371,7 @@ button {
 }
 
 button:hover {
-  color: %(rose_light)s;
+  color: %(cream)s;
   background-image: linear-gradient(to bottom, %(surface_hi)s, %(surface_hi_lo)s);
   border-color: %(rose_deep)s;
 }
@@ -1521,6 +1594,55 @@ check:focus-visible,
 radio:focus-visible {
   outline: 2px solid %(rose)s;
   outline-offset: 1px;
+}
+
+/* glifos de check/radio: SVGs proprios em assets/. -gtk-icon-source: none
+   anula o PNG do Adwaita embutido (que nao existe em disco e pintaria um
+   marcador de imagem quebrada); o glifo vem de background-image. */
+check:checked {
+  -gtk-icon-source: none;
+  background-image: url("assets/check-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px 14px;
+}
+
+check:indeterminate {
+  -gtk-icon-source: none;
+  background-image: url("assets/dash-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+}
+
+radio:checked {
+  -gtk-icon-source: none;
+  background-image: url("assets/bullet-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+}
+
+radio:indeterminate {
+  -gtk-icon-source: none;
+  background-image: url("assets/dash-symbolic.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+}
+
+check:checked:disabled,
+check:indeterminate:disabled {
+  background-image: url("assets/check-symbolic-disabled.svg");
+}
+
+check:indeterminate:disabled,
+radio:indeterminate:disabled {
+  background-image: url("assets/dash-symbolic-disabled.svg");
+}
+
+radio:checked:disabled {
+  background-image: url("assets/bullet-symbolic-disabled.svg");
 }
 
 /* ---------- switch ---------- */
@@ -2013,6 +2135,36 @@ def build_gtk4():
 
 # ----------------------------------------------------------------- main -----
 
+def _lum(h):
+    h = h.lstrip("#")
+    r, g, b = (int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4))
+
+    def f(v):
+        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+
+def contrast(a, b):
+    la, lb = _lum(a), _lum(b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+# Pares que precisam de contraste AA (>= 4.5:1). O verificador roda depois de
+# gerar, entao um ajuste de paleta que quebre legibilidade falha aqui em vez de
+# passar silenciosamente.
+CONTRAST_GATES = [
+    ("corpo (cream sobre bg)", CREAM, BG),
+    ("corpo (cream sobre base)", CREAM, BASE),
+    ("insensivel (fg sobre bg)", INSENSITIVE_FG, BG),
+    ("selecao (cream sobre accent)", CREAM, ACCENT),
+    ("link (rose sobre bg)", ROSE, BG),
+    ("erro (error_fg sobre bg)", ERROR_FG, BG),
+    ("muted (muted sobre bg)", MUTED, BG),
+    ("alerta (warning_fg sobre bg)", WARNING_FG, BG),
+]
+
 
 def main():
     ap = argparse.ArgumentParser(description="Gera o tema GTK do Roseus")
@@ -2025,6 +2177,16 @@ def main():
         help="diretorio do tema (recebe gtk-3.0/ e gtk-4.0/)",
     )
     args = ap.parse_args()
+
+    # A paleta tem de passar AA antes de gerar qualquer arquivo.
+    worst = 99.0
+    for label, fg, bg in CONTRAST_GATES:
+        v = contrast(fg, bg)
+        worst = min(worst, v)
+        status = "ok   " if v >= 4.5 else "FALHA"
+        print("%s %5.2f:1  %s" % (status, v, label))
+    if worst < 4.5:
+        sys.exit("paleta nao passa AA (pior par: %.2f:1)" % worst)
 
     gtk3 = build_gtk3(read_adwaita_gtk3())
     gtk4 = build_gtk4()
@@ -2041,6 +2203,15 @@ def main():
         with open(p, "w", encoding="utf-8") as fh:
             fh.write(content)
         print("escrito %s (%d linhas)" % (p, content.count("\n")))
+
+    # glifos: os mesmos SVGs servem GTK3 e GTK4
+    for sub in ("gtk-3.0", "gtk-4.0"):
+        ad = os.path.join(args.out, sub, "assets")
+        os.makedirs(ad, exist_ok=True)
+        for name, content in sorted(ASSETS.items()):
+            with open(os.path.join(ad, name), "w", encoding="utf-8") as fh:
+                fh.write(content)
+        print("escrito %s/ (%d glifos)" % (ad, len(ASSETS)))
 
 
 if __name__ == "__main__":

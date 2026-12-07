@@ -98,9 +98,9 @@ com Flathub no primeiro login.
 - [x] Calamares com branding, LUKS, LVM e btrfs
 - [x] Toolchain de desenvolvimento e firmware não-livre
 - [x] Build em container e workflow de CI
-- [x] Primeiro ISO publicado — [v0.1.0](https://github.com/gnustella-lab/Linux-Roseus/releases/tag/v0.1.0),
+- [x] Primeiro ISO publicado — [v0.1.0](https://github.com/gnustella-lab/Roseus-Linux/releases/tag/v0.1.0),
       com o ISO dividido em partes e o `.sha256` nos assets
-- [x] ISO da v0.1.1 nos assets da [release](https://github.com/gnustella-lab/Linux-Roseus/releases/tag/v0.1.1) —
+- [x] ISO da v0.1.1 nos assets da [release](https://github.com/gnustella-lab/Roseus-Linux/releases/tag/v0.1.1) —
       2 partes (3,4 GiB), `join.sh`, `COMO-JUNTAR.txt` e `.sha256`
 - [ ] Matriz de teste completa (boot automatizado em QEMU — ver 0.4.0)
 - [x] Roseus Calculator integrado e publicado na imagem
