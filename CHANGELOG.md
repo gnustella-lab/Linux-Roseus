@@ -80,11 +80,16 @@ nativo em Rust e corrige a configuração de MIME da imagem.
 
 ### Adicionado
 
-- `9930-roseus-default-mail.hook.chroot`, que roda `update-desktop-database` no
-  chroot. O `.deb` do Flectar não traz `postinst`, então sem isso o cache de
-  aplicativos fica sem o handler de `mailto:`.
 - `verify.sh` e o workflow do CI passam a exigir o Flectar Mail na imagem e a
   ausência do Thunderbird.
+
+### Corrigido
+
+- Removido o hook `9930-roseus-default-mail`, que rodava
+  `update-desktop-database` sem necessidade. O `desktop-file-utils` tem o
+  trigger `interest-noawait /usr/share/applications`, então o dpkg já reconstrói
+  o cache ao instalar o `.desktop` do Flectar. O mantenedor do Flectar apontou o
+  engano no PR #622, fechado por isso.
 
 ## [0.1.1] - 2026-12-05
 

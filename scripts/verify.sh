@@ -122,13 +122,18 @@ for unsupported in message/rfc822 text/calendar; do
 	fi
 done
 
-# O .deb do Flectar nao traz postinst; o hook da distro e quem atualiza o cache.
-if grep -q 'update-desktop-database' \
-	overlay/hooks/normal/9930-roseus-default-mail.hook.chroot 2>/dev/null; then
-	printf 'ok    hook do email atualiza o cache de aplicativos\n'
-else
-	printf 'FALHA hook do email nao roda update-desktop-database\n'
+# O cache de aplicativos NAO precisa de hook: desktop-file-utils declara
+# `interest-noawait /usr/share/applications` e o dpkg dispara o postinst dele
+# quando um .desktop e instalado, rodando update-desktop-database. Verificado no
+# desktop-file-utils 0.28-1 do trixie, que esta na imagem.
+# Procura uma INVOCACAO, nao uma mencao em comentario: remove as linhas que
+# comecam com # e depois procura o comando no que sobrou.
+if grep -rhs 'update-desktop-database' overlay/hooks/normal/ 2>/dev/null |
+	sed 's/#.*//' | grep -q 'update-desktop-database'; then
+	printf 'FALHA hook rodando update-desktop-database (desktop-file-utils ja tem trigger)\n'
 	fail=1
+else
+	printf 'ok    nenhum hook redundante de update-desktop-database\n'
 fi
 
 # O repositorio APT entra na imagem por overlay/archives e permanece no

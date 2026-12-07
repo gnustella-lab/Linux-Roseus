@@ -178,9 +178,12 @@ Três arquivos decidem o comportamento:
   respeita `[Default Applications]`; o `x-cinnamon-mimeapps.list` que vem no
   pacote `cinnamon` fica em `/usr/share/applications/` (`XDG_DATA_DIRS`) e é
   ignorado para esse fim.
-- `9930-roseus-default-mail.hook.chroot` — roda `update-desktop-database`, que o
-  `.deb` do Flectar não faz sozinho (não traz `postinst`; reportado upstream no
-  PR #622). Sem isso o cache de aplicativos fica sem o handler.
+- Nenhum hook para o cache de aplicativos. O `desktop-file-utils` declara
+  `interest-noawait /usr/share/applications`, então o dpkg dispara o `postinst`
+  dele ao instalar o `.desktop` do Flectar e roda `update-desktop-database`.
+  Verificado no `desktop-file-utils` 0.28-1 do trixie, que está na imagem. Um
+  hook que repetisse isso seria redundante — e foi removido depois que o
+  mantenedor do Flectar apontou o engano no PR #622.
 - `/etc/dconf/db/local.d/00-roseus` — `org.cinnamon.desktop.applications.office.calendar`
   aponta para `flectar-mail` (antes apontava para `evolution -c calendar`, um
   binário que não existe na imagem) e o app entra nos favoritos do menu.
