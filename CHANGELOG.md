@@ -4,6 +4,175 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.3.0] - 2026-12-07
+
+Marco "Experiência de primeiro boot": a distro deixa de ser só uma seleção de
+pacotes com marca e passa a ter identidade visual própria, um app de boas-vindas
+escrito em Rust e uma loja de aplicativos funcionando no primeiro login.
+
+### Adicionado
+
+- **`roseus-welcome`**, app de boas-vindas em Rust com GTK4/libadwaita em
+  `resources/welcome/` (workspace cargo próprio, não é submodule). Cinco áreas na
+  sidebar: Início, Drivers, Aplicativos, Atalhos e Sobre.
+  - **Drivers é somente leitura até o clique.** A detecção usa `lspci -k`,
+    `dkms status` e `fwupdmgr get-devices` por subprocesso; nada roda como root
+    ao abrir a janela. A elevação só acontece se o usuário clicar, via `pkexec`
+    ou `xdg-open`. Um app que pede senha na abertura ensina o usuário a digitar
+    a senha em qualquer coisa que apareça — o custo de esperar o clique é zero.
+  - **Aplicativos não inventa uma loja própria.** O botão abre o
+    `gnome-software` pelo `gtk::UriLauncher`/GIO, que é o gerenciador que a
+    imagem já tem. Reescrever a lista de pacotes num app da distro envelhece na
+    primeira atualização do repositório.
+  - **Atalhos** lista os atalhos do Cinnamon e abre
+    `cinnamon-settings keyboard` em vez de manter uma tabela paralela que
+    divergiria da sessão real.
+  - **Autostart só na sessão live.** O `.desktop` vai em
+    `/etc/xdg/autostart/roseus-welcome.desktop`, com
+    `X-GNOME-Autostart-enabled=true` e `OnlyShowIn=X-Cinnamon;`. O Calamares o
+    remove no target pelo módulo `shellprocess`, então a janela aparece uma vez,
+    no live, e não reaparece a cada login do sistema instalado. O pacote
+    continua instalado: o app fica no menu e nos favoritos.
+  - Pacote `roseus-welcome` 0.3.0 amd64, versionado como `.deb` em
+    `overlay/packages.chroot/roseus-welcome_0.3.0_amd64.deb`, com
+    `Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10),
+    libadwaita-1-0 (>= 1.4)` — as versões que o trixie realmente tem.
+- **Tema Cinnamon `Roseus`** em
+  `overlay/includes.chroot/usr/share/themes/Roseus/`: `index.theme`
+  (`Type=X-GNOME-Metatheme`, com `GtkTheme`, `MetacityTheme`, `IconTheme` e
+  `CursorTheme`), `cinnamon/cinnamon.css`, `gtk-3.0/gtk.css` (com
+  `gtk-dark.css`), `gtk-4.0/gtk.css`, `metacity-1/metacity-theme-3.xml` e
+  `thumbnail.png` 512×288.
+  - O `metacity-theme-3.xml` não é opcional: sem ele o Cinnamon cai para o tema
+    padrão em algumas versões e a janela perde a decoração, mesmo com o
+    `cinnamon.css` carregado. O `ButtonLayout` é `:minimize,maximize,close`,
+    igual ao do dconf, para os botões não mudarem de lado conforme o tema.
+  - `gtk-4.0/gtk.css` é um arquivo separado porque o GTK4 não lê o tema do
+    GTK3 — apps portados (e o próprio `gnome-software`) abririam com o Adwaita
+    no meio de uma sessão Roseus.
+- **Icon theme `Roseus`** em `overlay/includes.chroot/usr/share/icons/Roseus/`,
+  derivado do `mint-y-icons` 1.8.3-1 do trixie por recoloração para a paleta da
+  distro, com os SVGs mantidos editáveis. Cobre `apps/` (48, 64, 128, 256 e
+  `scalable`), `places/`, `actions/`, `status/`, `categories/`, `devices/` e
+  `mimetypes/`.
+  - `Inherits=Adwaita,hicolor` é obrigatório: nenhum tema cobre 100% dos ícones
+    do freedesktop, e sem herança o primeiro ícone não desenhado vira quadrado
+    branco. A herança resolve o resto sem custo de manutenção.
+  - Ícones próprios para `org.roseus.Welcome`, `org.roseus.Calculator`,
+    `com.flectar.mail`, `helium`, `roseus-logo`, `distributor-logo`,
+    `start-here`, `folder`, `user-home`, `computer` e `network-workgroup`.
+  - O cache é reconstruído no hook de build (`9950`) e no `postinst` do pacote:
+    o hook cobre a imagem, o `postinst` cobre instalação avulsa do `.deb` fora
+    do build.
+- **Slideshow do instalador** em
+  `overlay/includes.chroot/usr/share/calamares/branding/roseus/slides/`
+  (`slide-01.png` a `slide-05.png`, 1280×720) e `show.qml` atualizado.
+  - Os slides são **gerados**, não desenhados à mão: `scripts/gen-slideshow.py`
+    lê as capturas de `resources/slideshow/src/` (`01-desktop.png` …
+    `05-arquivos.png`), recorta para 16:9, aplica a moldura de janela e o fundo
+    na paleta (reusando as funções de `gen-assets.py`) e grava os cinco PNGs de
+    forma determinística.
+  - A legenda em pt-BR **não** é queimada no PNG: ela vive no `show.qml`, em
+    `Text` com contorno, para continuar nítida em qualquer tamanho de janela.
+    `--burn-captions` existe só para prévia e produziria texto duplicado.
+  - `show.qml` mantém `slideshowAPI: 1` (Calamares 3.3.14), usa `DejaVu Sans`
+    (que está na imagem) e uma legenda por slide.
+  - **Estado desta entrega:** os geradores e o `show.qml` estão prontos, mas as
+    capturas de origem ainda não foram feitas — o gerador roda com
+    `--allow-missing` e desenha um painel "Captura pendente" em vez de simular
+    uma interface que não existe. Recapturar em Xephyr e rodar o gerador de novo
+    é o que falta para os slides serem o que o nome promete.
+- **Flatpak com Flathub registrado no sistema.** O
+  `flathub.flatpakrepo` oficial é copiado para
+  `overlay/includes.chroot/etc/flatpak/remotes.d/flathub.flatpakrepo`, e o hook
+  `9940-roseus-flatpak.hook.chroot` roda
+  `flatpak remote-add --if-not-exists --system flathub
+  file:///etc/flatpak/remotes.d/flathub.flatpakrepo` antes de qualquer usuário
+  existir. O `roseus-desktop` passa a incluir `gnome-software` e
+  `gnome-software-plugin-flatpak`, então a loja abre com o Flathub já listado.
+  - O remote é de **sistema**, não por usuário: um remote `--user` só existe
+    depois do primeiro login, e o hook roda no chroot, onde não há sessão. Fazer
+    por usuário exigiria um script de primeiro login (ou um autostart) que
+    falha em silêncio quando o usuário já configurou o Flatpak por conta própria.
+  - O `org.gnome.Platform` é baixado no build quando o `gnome-software` 48 do
+    trixie aceita o branch; se não der, o primeiro uso baixa. O build não pode
+    depender de rede para um runtime de 1 GB.
+- **`docs/SECURE-BOOT.md`** documenta a situação real: a mídia live dá boot
+  assinado (shim e GRUB assinados pela Debian), o sistema instalado não — o
+  módulo `bootloader` do Calamares instala o GRUB comum. Cobre MOK,
+  `mokutil --import`, a tela azul do shim, o caminho recomendado (desativar
+  Secure Boot no firmware) e o avançado (assinar GRUB/kernel com chave própria),
+  com `sbsign`, `sign-file` e `/var/lib/shim-signed/mok/`.
+- **`make release-check`** é o último passo antes de taguear: roda `verify` e
+  os builds de `.deb`, e confere que a seção `[VERSION]` existe no `CHANGELOG`
+  (o workflow extrai as notas dela), que os quatro `.deb` estão na versão do
+  `VERSION` e que as listas e chaves existem. Sem rede, sem GPG e sem `lb build`
+  — é o que separa "compila" de "está pronto para o CI".
+- **`make welcome` e `make theme`** no Makefile. O primeiro compila
+  `resources/welcome/` e falha se o `.deb` não aparecer; o segundo roda os
+  geradores de tema/ícone por glob e falha se não houver nem gerador nem tema no
+  overlay. `scripts/build.sh` chama o build do welcome sozinho quando o `.deb`
+  está velho, mas o `make config` **não** — compilar Rust leva minutos e `make
+  config` é o atalho de quem só quer rodar `lb config`.
+- **Dependências de build do container.** O `docker/Dockerfile` passa a instalar
+  `cargo`, `rustc`, `pkg-config`, `build-essential`, `libgtk-4-dev`,
+  `libadwaita-1-dev` e `librsvg2-bin`. Sem elas o build em container falhava no
+  meio, depois de baixar o chroot inteiro — o pior lugar para falhar.
+- **`scripts/checks/*.sh`**: um fragmento de verificação por área
+  (`theme.sh`, `icons.sh`, `welcome.sh`, `flatpak.sh`, `slideshow.sh`,
+  `secureboot.sh`), executados por `scripts/verify.sh` em ordem alfabética
+  (`LC_ALL=C sort`). O `verify.sh` é do agente de QA e não é editado por quem
+  entrega a funcionalidade: cada área falha com mensagem própria dizendo o que
+  falta e por quê. Se nenhum fragmento existir, ele avisa em vez de passar em
+  silêncio.
+
+### Alterado
+
+- **`roseus-desktop` inclui `gnome-software`, `gnome-software-plugin-flatpak` e
+  `flatpak`.** A loja deixa de ser um pacote que o usuário precisa descobrir e
+  instalar; numa distro que já registra o Flathub no sistema, ela é o caminho
+  natural para instalar aplicativos que o Debian não empacota.
+- **O dconf da imagem passa a fixar o tema e os ícones** (`org.cinnamon.theme`,
+  `org.gnome.desktop.interface gtk-theme`/`icon-theme` e
+  `org.gnome.desktop.wm.preferences theme`), em vez de herdar o padrão do
+  Cinnamon. A fonte da verdade continua sendo o `index.theme` em
+  `/usr/share/themes/Roseus`; o dconf só aponta para ele.
+- **O Calamares remove `/etc/xdg/autostart/roseus-welcome.desktop`** no target,
+  junto com o atalho `install-roseus.desktop` e o próprio Calamares. É o mesmo
+  mecanismo que já apagava o instalador, sem módulo novo no `settings.conf`.
+- **`gen-assets.py` passa a ser o único lugar da paleta.** Tema, ícones e
+  slideshow derivam de `PLUM_DARK`, `PLUM`, `ROSE_DEEP`, `ROSE`, `ROSE_LIGHT`,
+  `CREAM` e `MUTED`. Trocar a cor da distro é editar o dicionário e regerar — não
+  há hexadecimal solto em CSS de tema nem em SVG de ícone.
+
+### Notas
+
+- **O autostart do welcome existe só no live, e isso é deliberado.** O app é uma
+  apresentação de primeiro contato: drivers que faltam, o que já está instalado,
+  onde ficam os atalhos. No sistema instalado quem já passou pelo instalador viu
+  tudo isso, e uma janela que reabre a cada login é o tipo de coisa que faz o
+  usuário desinstalar o pacote da distro na primeira semana. O pacote fica; o
+  gatilho sai.
+- **O Flathub é registrado a nível de sistema, e não por usuário.** O hook roda
+  no chroot, antes de existir usuário; um remote `--user` dependeria de um
+  script de primeiro login que só roda se o usuário nunca tiver usado Flatpak.
+  O remote de sistema também é o que o `gnome-software` consulta para montar a
+  lista de fontes sem sessão gráfica.
+- **Secure Boot é documentado, não automatizado.** Assinar o GRUB e o kernel
+  exigiria gerar e guardar uma chave MOK privada no build, e a chave precisaria
+  ser a mesma em toda release — perdê-la invalida as instalações existentes.
+  Automatizar isso num projeto de uma pessoa é trocar um passo manual no
+  firmware por um risco de chave comprometida. O caminho recomendado na 0.3.0
+  continua sendo desativar o Secure Boot; o avançado está documentado com os
+  comandos reais.
+- **O tema não é um fork do Mint-Y.** É um tema próprio derivado por cor das
+  folhas do Cinnamon, porque o Mint-Y muda de estrutura entre versões e um fork
+  congelado envelhece. Só os ícones partem do `mint-y-icons` — recolorir SVG é
+  barato, reescrever um tema inteiro não.
+- **A ISO 0.3.0 ainda não foi construída nem bootada.** Toda a verificação desta
+  release é estática: arquivos no lugar, YAML válido, `verify.sh` verde. O teste
+  de boot em QEMU continua pendente e é item da 0.4.0.
+
 ## [0.2.0] - 2026-12-06
 
 Marco "Repositório e metapacotes": a distro passa a ter os três metapacotes e um

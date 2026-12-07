@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Boas-vindas à Roseus
+Name[pt_BR]=Boas-vindas à Roseus
+GenericName=Boas-vindas
+GenericName[pt_BR]=Boas-vindas
+Comment=Apresentação, drivers e atalhos da Roseus Linux
+Comment[pt_BR]=Apresentação, drivers e atalhos da Roseus Linux
+Exec=roseus-welcome
+Icon=org.roseus.Welcome
+Terminal=false
+Categories=System;
+Keywords=roseus;boas-vindas;welcome;drivers;atalhos;instalar;
+Keywords[pt_BR]=roseus;boas-vindas;drivers;atalhos;instalar;
+StartupNotify=true
+X-GNOME-UsesNotifications=false

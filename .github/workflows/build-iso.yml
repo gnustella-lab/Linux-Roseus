@@ -57,7 +57,90 @@ jobs:
             live-build debootstrap cpio apt-utils bzip2 file xorriso squashfs-tools mtools dosfstools \
             syslinux syslinux-common syslinux-utils isolinux \
             grub-common grub-pc-bin grub-efi-amd64-bin \
-            gnupg debian-archive-keyring rsync wget python3-yaml python3-pil p7zip-full gh zsync reprepro
+            gnupg debian-archive-keyring rsync wget python3-yaml python3-pil p7zip-full gh zsync reprepro \
+            cargo rustc libgtk-4-dev libadwaita-1-dev pkg-config build-essential librsvg2-bin
+
+          # Toolchain Rust + headers GTK4/libadwaita: o roseus-welcome e
+          # compilado de resources/welcome/ dentro do proprio job, entao o
+          # runner precisa do compilador e dos .pc das bibliotecas. Nada disso
+          # entra no ISO — o que vai para a imagem e o binario ja linkado.
+          #
+          # Nomes conferidos no trixie (este container NAO e Ubuntu; os nomes
+          # do 24.04 nao valem aqui):
+          #   cargo 1.85.1+dfsg1-1+deb13u1, rustc 1.85.1+dfsg1-1+deb13u1
+          #   libgtk-4-dev 4.18.6+ds-2, libadwaita-1-dev 1.7.6-1~deb13u1
+          #   pkg-config 1.8.1-4 (transicional para pkgconf), build-essential 12.12
+          #   librsvg2-bin 2.60.0+dfsg-1+deb13u1
+          #
+          # build-essential importa porque o gtk4-rs compila C (glib-sys,
+          # gobject-sys) via cc; sem gcc/cc o build morre em "-sys" antes de
+          # chegar no codigo do app.
+          #
+          # librsvg2-bin (rsvg-convert) e preventivo: o gerador de icones da
+          # 0.3.0 ainda nao existe em resources/icons/ quando este passo foi
+          # escrito, e docs/BUILDING.md ja documenta rsvg-convert/inkscape como
+          # o caminho para rasterizar SVG. Se o gerador final nao chamar
+          # rsvg-convert, o pacote e inofensivo (~2 MB); se chamar e faltar, o
+          # build quebra no meio da geracao de icones.
+          #
+          # imagemagick NAO entra: tema, icones e slides sao gerados por script
+          # Python deterministico (PIL, ja coberto por python3-pil). Chamar
+          # `convert` deixaria o resultado depender da versao do ImageMagick e
+          # quebraria a reprodutibilidade dos assets versionados.
+
+      # O build do roseus-welcome e Rust + gtk4-rs: centenas de crates e varios
+      # minutos de compilacao a cada run. Sem cache, todo push paga isso de novo.
+      #
+      # O cache e de ~/.cargo e de resources/welcome/target, que ficam fora do
+      # repositorio — por isso funciona mesmo com o checkout manual por SHA-256
+      # (actions/checkout nao e usado aqui, mas actions/cache nao depende dele:
+      # so de caminhos no disco do runner).
+      #
+      # Chave por hashFiles('resources/welcome/Cargo.lock'): enquanto as versoes
+      # das crates nao mudam, o cache vale; um `cargo update` muda o lock e
+      # invalida o cache sozinho. A chave de restore e o prefixo, entao um lock
+      # novo ainda aproveita o registry baixado e recompila so o diff.
+      #
+      # Sem `restore-keys` para target/ separado: se o lock mudou, os artefatos
+      # antigos nao servem e o cargo os descarta; manter tudo numa chave evita
+      # um target/ com metade das crates de uma versao e metade de outra.
+      - name: Cache do cargo e do build do welcome
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            resources/welcome/target
+          key: cargo-welcome-${{ runner.os }}-${{ hashFiles('resources/welcome/Cargo.lock', 'resources/welcome/Cargo.toml') }}
+          restore-keys: |
+            cargo-welcome-${{ runner.os }}-
+
+      # O .deb do welcome tem de existir antes do verify: e ele que o
+      # overlay/packages.chroot/ leva para o chroot, e o verify falha se faltar
+      # (ou se a versao do control nao casar com VERSION). Gerar aqui, depois de
+      # instalar o toolchain e antes de verificar, mantem o verify como unica
+      # porta de entrada do build em vez de deixar o lb build descobrir.
+      #
+      # Sem sudo: o job roda em container com o usuario root. `make welcome`
+      # existe no Makefile e ja valida que o .deb saiu; o script por tras e
+      # scripts/build-welcome-deb.sh.
+      - name: Gerar o .deb do welcome
+        env:
+          # O gtk4-rs satura os nucleos disponiveis e passar disso troca CPU por
+          # memoria; 2 e o que o runner hospedado tem de garantido.
+          CARGO_BUILD_JOBS: "2"
+        run: |
+          set -euo pipefail
+          if [ -x scripts/build-welcome-deb.sh ]; then
+            ./scripts/build-welcome-deb.sh
+          elif grep -qE '^welcome:' Makefile; then
+            make welcome
+          else
+            echo "FALHA: nem scripts/build-welcome-deb.sh nem o alvo 'welcome' do Makefile existem" >&2
+            echo "o .deb do roseus-welcome nao pode ser gerado; o verify falharia logo abaixo" >&2
+            exit 1
+          fi
+          ls -l overlay/packages.chroot/roseus-welcome_*.deb
 
       - name: Verificar configuracao
         run: bash scripts/verify.sh
@@ -118,6 +201,48 @@ jobs:
             exit 1
           fi
           echo "ok: thunderbird ausente"
+
+          # roseus-welcome: o app de primeiro boot. Ele e um .deb LOCAL
+          # (overlay/packages.chroot), nao vem do Debian, entao o manifesto e a
+          # unica prova de que o pacote atravessou o auto/config -> chroot sem
+          # ser engolido por um conflito de dependencia. Se sumir, a imagem sai
+          # sem boas-vindas e sem nada que a distinguir de um Debian com tema.
+          if grep -q '^roseus-welcome' /tmp/image-packages.txt; then
+            echo "ok: roseus-welcome esta na imagem"
+            grep '^roseus-welcome' /tmp/image-packages.txt
+          else
+            echo "FALHA: roseus-welcome nao esta na imagem (o .deb de packages.chroot nao chegou ao chroot)" >&2
+            exit 1
+          fi
+
+          # gnome-software + plugin flatpak: a loja e o caminho de instalacao de
+          # app na 0.3.0. Sem o plugin o gnome-software 48 nao abre o Flathub
+          # (o plugin -flatpak e quem fala com o flatpak; o app sozinho lista
+          # pacotes do apt, que e o que a distro quer evitar). Os dois vem do
+          # metapacote roseus-desktop, entao um erro no Depends tira os dois.
+          for pkg in gnome-software gnome-software-plugin-flatpak; do
+            if grep -qE "^${pkg}([[:space:]]|$)" /tmp/image-packages.txt; then
+              echo "ok: ${pkg} esta na imagem"
+              grep -E "^${pkg}([[:space:]]|$)" /tmp/image-packages.txt
+            else
+              echo "FALHA: ${pkg} nao esta na imagem (roseus-desktop perdeu a dependencia?)" >&2
+              exit 1
+            fi
+          done
+
+          # O que NAO da para verificar aqui, e por que:
+          #   - tema Roseus, icon theme Roseus, slideshow do Calamares e
+          #     docs/SECURE-BOOT.md sao ARQUIVOS, nao pacotes. O manifesto
+          #     live/filesystem.packages lista so pacotes instalados pelo dpkg;
+          #     arquivo de overlay nunca aparece nele. O squashfs tambem nao e
+          #     listavel pelo 7z (so o ISO, e o squashfs dentro dele e opaco).
+          #     Esses arquivos sao verificados estaticamente em
+          #     scripts/verify.sh (bloco 0.3.0) e nos fragmentos
+          #     scripts/checks/{theme,icons,slideshow,secureboot}.sh, que rodam
+          #     no passo "Verificar configuracao". Aqui so os pacotes.
+          #   - flathub.flatpakrepo e arquivo; o hook 9940 que o registra roda
+          #     no chroot e nao deixa rastro no manifesto. Verificado no
+          #     fragmento scripts/checks/flatpak.sh.
 
       - name: Publicar artefatos
         uses: actions/upload-artifact@v4

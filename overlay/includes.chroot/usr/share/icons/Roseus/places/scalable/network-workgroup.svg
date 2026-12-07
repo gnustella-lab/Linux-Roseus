@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Rede local">
+  <title>Rede local</title>
+  <defs>
+    <linearGradient id="plum" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a0f16"/>
+      <stop offset="1" stop-color="#3a1d2d"/>
+    </linearGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8e2f5a"/>
+      <stop offset="1" stop-color="#3a1d2d"/>
+    </linearGradient>
+  </defs>
+<path d="M24 17v7M24 24H11v5M24 24h13v5" fill="none" stroke="#8e2f5a" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="12" r="5" fill="#e978a0"/><circle cx="11" cy="35" r="5" fill="#8e2f5a"/><circle cx="37" cy="35" r="5" fill="#8e2f5a"/><circle cx="24" cy="12" r="2" fill="#f7f0f2"/>
+</svg>

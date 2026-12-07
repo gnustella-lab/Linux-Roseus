@@ -258,9 +258,20 @@ else
 	fail=1
 fi
 
-if python3 -c 'import yaml' >/dev/null 2>&1; then
+# O python3 do PATH pode ser um venv sem PyYAML (acontece nesta maquina), e o
+# bloco inteiro de validacao YAML era pulado com um "aviso" que ninguem le.
+# Procura um interpretador que tenha o modulo antes de desistir: um YAML
+# invalido no Calamares so aparece na hora de instalar, com o instalador morto.
+YAML_PYTHON=""
+for candidate in python3 /usr/bin/python3; do
+	if "$candidate" -c 'import yaml' >/dev/null 2>&1; then
+		YAML_PYTHON="$candidate"
+		break
+	fi
+done
+if [ -n "$YAML_PYTHON" ]; then
 	while IFS= read -r cfg; do
-		if python3 -c 'import sys, yaml; yaml.safe_load(open(sys.argv[1]))' "$cfg" 2>/dev/null; then
+		if "$YAML_PYTHON" -c 'import sys, yaml; yaml.safe_load(open(sys.argv[1]))' "$cfg" 2>/dev/null; then
 			printf 'ok    %s (yaml)\n' "$cfg"
 		else
 			printf 'FALHA %s (yaml invalido)\n' "$cfg"
@@ -268,7 +279,241 @@ if python3 -c 'import yaml' >/dev/null 2>&1; then
 		fi
 	done < <(find overlay/includes.chroot/etc/calamares overlay/includes.chroot/usr/share/calamares/branding -type f \( -name '*.conf' -o -name '*.desc.in' \))
 else
-	echo "aviso: PyYAML ausente; validacao YAML ignorada"
+	echo "aviso: nenhum python3 com PyYAML; validacao YAML ignorada"
+fi
+
+# ---------------------------------------------------------------------------
+# 0.3.0 — experiencia de primeiro boot
+#
+# O que da para provar SEM construir o ISO mora aqui. Cada area que cresceu
+# nesta release ganhou um fragmento proprio em scripts/checks/ (theme.sh,
+# icons.sh, welcome.sh, flatpak.sh, slideshow.sh, secureboot.sh) com a
+# validacao profunda; este bloco guarda os invariantes que um release nao pode
+# quebrar em silencio, com a mensagem dizendo o que quebrou e por que importa.
+# ---------------------------------------------------------------------------
+
+# O roseus-welcome e o app de primeiro boot e entra como .deb local, igual ao
+# Calculator e ao Flectar. Dois .debs do mesmo pacote no diretorio fariam o apt
+# escolher o de maior versao em silencio, e ninguem saberia qual foi para a
+# imagem.
+welcome_debs=()
+for deb in overlay/packages.chroot/roseus-welcome_*.deb; do
+	[ -f "$deb" ] && welcome_debs+=("$deb")
+done
+if [ ${#welcome_debs[@]} -eq 1 ]; then
+	printf 'ok    %s (deb do roseus-welcome)\n' "${welcome_debs[0]}"
+	welcome_pkg="$(dpkg-deb -f "${welcome_debs[0]}" Package 2>/dev/null || true)"
+	welcome_ver="$(dpkg-deb -f "${welcome_debs[0]}" Version 2>/dev/null || true)"
+	if [ "$welcome_pkg" = "roseus-welcome" ]; then
+		printf 'ok    roseus-welcome (control: Package)\n'
+	else
+		printf 'FALHA %s: control diz Package=%s, esperado roseus-welcome\n' \
+			"${welcome_debs[0]}" "${welcome_pkg:-<vazio>}"
+		fail=1
+	fi
+	# Relacional de proposito: na proxima release o .deb e o VERSION sobem
+	# juntos, e o que importa e eles casarem. Comparar com o literal '0.3.0'
+	# faria o verify mentir na 0.3.1.
+	if [ -n "$welcome_ver" ] && [ "$welcome_ver" = "$ver" ]; then
+		printf 'ok    roseus-welcome %s == VERSION\n' "$welcome_ver"
+	else
+		printf 'FALHA roseus-welcome: .deb em %s, VERSION em %s\n' \
+			"${welcome_ver:-<ilegivel>}" "$ver"
+		fail=1
+	fi
+else
+	printf 'FALHA overlay/packages.chroot/roseus-welcome_*.deb (%d arquivos; esperado 1)\n' \
+		"${#welcome_debs[@]}"
+	fail=1
+fi
+
+# O .deb e gerado a partir de resources/welcome/. Sem o Cargo.toml versionado,
+# o .deb na imagem e um binario orfao: o CI nao tem o que compilar e ninguem
+# consegue reproduzir o que foi distribuido. Exige o BINARIO roseus-welcome,
+# nao so o pacote: e o nome que o Exec= do .desktop chama.
+if [ -s resources/welcome/Cargo.toml ]; then
+	if ! python3 - <<'PY'
+import sys
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python < 3.11
+    print("FALHA python3 sem tomllib; impossivel ler resources/welcome/Cargo.toml")
+    raise SystemExit(1)
+
+with open("resources/welcome/Cargo.toml", "rb") as handle:
+    data = tomllib.load(handle)
+
+nomes = {data.get("package", {}).get("name")}
+nomes |= {bin_.get("name") for bin_ in data.get("bin", [])}
+
+if "roseus-welcome" in nomes:
+    print("ok    resources/welcome/Cargo.toml declara o binario roseus-welcome")
+    raise SystemExit(0)
+
+print("FALHA resources/welcome/Cargo.toml nao declara o binario roseus-welcome "
+      "(nem package.name nem [[bin]]); Exec=roseus-welcome nao existiria")
+raise SystemExit(1)
+PY
+	then
+		fail=1
+	fi
+else
+	printf 'FALHA resources/welcome/Cargo.toml (ausente ou vazio)\n'
+	fail=1
+fi
+
+# O index.theme e o contrato entre o tema e o Cinnamon: os nomes em
+# GtkTheme/IconTheme sao o que o seletor de temas grava no dconf. Se apontarem
+# para outro tema, a sessao abre com a cara do Mint e o Roseus nunca aparece,
+# mesmo com todo o CSS no lugar.
+THEME_DIR="overlay/includes.chroot/usr/share/themes/Roseus"
+if [ -s "$THEME_DIR/index.theme" ]; then
+	printf 'ok    %s/index.theme\n' "$THEME_DIR"
+	for chave in IconTheme GtkTheme; do
+		if grep -qE "^${chave}=Roseus\$" "$THEME_DIR/index.theme"; then
+			printf 'ok    index.theme %s=Roseus\n' "$chave"
+		else
+			printf 'FALHA %s/index.theme sem %s=Roseus (a sessao cai no tema padrao)\n' \
+				"$THEME_DIR" "$chave"
+			fail=1
+		fi
+	done
+else
+	printf 'FALHA %s/index.theme (ausente ou vazio)\n' "$THEME_DIR"
+	fail=1
+fi
+# As quatro pastas sao procuradas por NOME pelo Cinnamon e pelo GTK; o conteudo
+# de cada uma (cinnamon.css, gtk.css, metacity-theme-3.xml) e validado em
+# scripts/checks/theme.sh, que e o dono daquela area.
+for sub in cinnamon gtk-3.0 gtk-4.0 metacity-1; do
+	if [ -d "$THEME_DIR/$sub" ]; then
+		printf 'ok    %s/%s/\n' "$THEME_DIR" "$sub"
+	else
+		printf 'FALHA %s/%s/ (ausente; o Cinnamon ignora o tema)\n' "$THEME_DIR" "$sub"
+		fail=1
+	fi
+done
+
+# Herdar nao e preguica: nenhum tema cobre 100% dos icones do freedesktop, e
+# sem Inherits o primeiro icone nao desenhado vira quadrado branco no menu.
+ICONS_DIR="overlay/includes.chroot/usr/share/icons/Roseus"
+if [ -s "$ICONS_DIR/index.theme" ]; then
+	printf 'ok    %s/index.theme\n' "$ICONS_DIR"
+	if grep -qE '^Inherits=[^[:space:]]' "$ICONS_DIR/index.theme"; then
+		printf 'ok    icon theme Roseus herda de outro tema (Inherits)\n'
+	else
+		printf 'FALHA %s/index.theme sem Inherits= (icone nao desenhado vira quadrado branco)\n' \
+			"$ICONS_DIR"
+		fail=1
+	fi
+else
+	printf 'FALHA %s/index.theme (ausente ou vazio)\n' "$ICONS_DIR"
+	fail=1
+fi
+
+# O slideshow e a unica coisa que o usuario ve enquanto o Calamares escreve o
+# disco. Menos de 3 slides e uma tela parada; um PNG que o show.qml nao
+# referencia e peso morto na imagem que nunca aparece.
+SLIDES_DIR="overlay/includes.chroot/usr/share/calamares/branding/roseus/slides"
+SHOW_QML="overlay/includes.chroot/usr/share/calamares/branding/roseus/show.qml"
+# Coleta por loop, nao por glob direto no array: um glob sem match viraria a
+# string literal 'slide-*.png' e a contagem mentiria que existe 1 slide.
+slides=()
+for slide in "$SLIDES_DIR"/slide-*.png; do
+	[ -f "$slide" ] && slides+=("$slide")
+done
+if [ ${#slides[@]} -ge 3 ]; then
+	printf 'ok    %s (%d slides PNG)\n' "$SLIDES_DIR" "${#slides[@]}"
+else
+	printf 'FALHA %s (%d slides PNG; esperado >= 3)\n' "$SLIDES_DIR" "${#slides[@]}"
+	fail=1
+fi
+if [ -s "$SHOW_QML" ]; then
+	for slide in "${slides[@]}"; do
+		slide_nome="$(basename "$slide")"
+		if grep -qF "$slide_nome" "$SHOW_QML"; then
+			printf 'ok    show.qml referencia %s\n' "$slide_nome"
+		else
+			printf 'FALHA %s nao referencia %s (o slide existe mas nunca aparece)\n' \
+				"$SHOW_QML" "$slide_nome"
+			fail=1
+		fi
+	done
+else
+	printf 'FALHA %s (ausente ou vazio)\n' "$SHOW_QML"
+	fail=1
+fi
+
+# Secure Boot nesta release e documentacao, nao automacao (assinar exigiria
+# guardar uma chave MOK no build). Entao o que o release pode exigir e que o
+# documento exista de verdade: um stub de 200 bytes nao ensina ninguem a lidar
+# com a tela azul do shim. O conteudo e checado em scripts/checks/secureboot.sh.
+if [ -s docs/SECURE-BOOT.md ]; then
+	sb_bytes="$(wc -c < docs/SECURE-BOOT.md | tr -d '[:space:]')"
+	if [ "$sb_bytes" -gt 2048 ]; then
+		printf 'ok    docs/SECURE-BOOT.md (%d bytes)\n' "$sb_bytes"
+	else
+		printf 'FALHA docs/SECURE-BOOT.md tem %d bytes (esperado > 2048; stub nao cobre MOK)\n' \
+			"$sb_bytes"
+		fail=1
+	fi
+else
+	printf 'FALHA docs/SECURE-BOOT.md (ausente ou vazio)\n'
+	fail=1
+fi
+
+# O .flatpakrepo e copiado do Flathub e traz a GPGKey do repositorio. Sem ela o
+# flatpak recusa o remote ("sem chave publica") e o gnome-software abre sem
+# fonte nenhuma — o usuario ve uma loja vazia e conclui que a distro nao tem
+# loja.
+FLATHUB_REPO="overlay/includes.chroot/etc/flatpak/remotes.d/flathub.flatpakrepo"
+if [ -s "$FLATHUB_REPO" ]; then
+	printf 'ok    %s\n' "$FLATHUB_REPO"
+	if grep -q '^GPGKey=' "$FLATHUB_REPO"; then
+		printf 'ok    flathub.flatpakrepo tem GPGKey\n'
+	else
+		printf 'FALHA %s sem GPGKey= (o flatpak recusa o remote)\n' "$FLATHUB_REPO"
+		fail=1
+	fi
+else
+	printf 'FALHA %s (ausente ou vazio; a loja abre sem o Flathub)\n' "$FLATHUB_REPO"
+	fail=1
+fi
+
+# ---------------------------------------------------------------------------
+# Fragmentos por area
+#
+# Cada agente que adiciona funcionalidade deixa um scripts/checks/<area>.sh
+# (contrato em INTERFACES.md): sai 0 = ok, != 0 = falha, e escreve uma linha
+# por checagem no formato 'ok    '/'FALHA '. Um arquivo so para todo mundo
+# daria 10 agentes editando as mesmas linhas ao mesmo tempo; um fragmento por
+# area conflita so quando duas areas mudam juntas, e a mensagem de falha ja
+# diz de quem e o problema.
+#
+# Ordem alfabetica para a saida ser estavel entre runs e entre maquinas —
+# diff de log so mostra o que mudou de verdade. LC_ALL=C porque a colacao do
+# locale muda a ordem de '_' e '.' e o mesmo repo geraria logs diferentes em
+# pt_BR e no container do CI. Executa com `bash`, nao direto: o fragmento nao
+# precisa de bit de execucao, e um arquivo criado agora no checkout do CI nao
+# teria.
+# ---------------------------------------------------------------------------
+checks=()
+for check in scripts/checks/*.sh; do
+	[ -f "$check" ] && checks+=("$check")
+done
+if [ ${#checks[@]} -eq 0 ]; then
+	printf 'aviso: nenhum fragmento em scripts/checks/\n'
+else
+	while IFS= read -r check; do
+		printf '\n== %s ==\n' "$check"
+		if bash "$check"; then
+			printf 'ok    %s (fragmento)\n' "$check"
+		else
+			printf 'FALHA %s (fragmento saiu != 0)\n' "$check"
+			fail=1
+		fi
+	done < <(printf '%s\n' "${checks[@]}" | LC_ALL=C sort)
 fi
 
 if [ "$fail" -ne 0 ]; then

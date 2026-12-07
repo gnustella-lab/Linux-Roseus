@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Flectar Mail">
+  <title>Flectar Mail</title>
+  <defs>
+    <linearGradient id="plum" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a0f16"/>
+      <stop offset="1" stop-color="#3a1d2d"/>
+    </linearGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8e2f5a"/>
+      <stop offset="1" stop-color="#3a1d2d"/>
+    </linearGradient>
+  </defs>
+<rect x="2" y="2" width="44" height="44" rx="10.0" fill="url(#rose)" stroke="#8e2f5a" stroke-width="1.2"/><rect x="8.5" y="14" width="31" height="20" rx="3" fill="#f7f0f2"/><path d="M9.6 16.4 24 27l14.4-10.6" fill="none" stroke="#8e2f5a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35.5" cy="33.5" r="5.4" fill="#1a0f16"/><path d="M33 33.6l1.8 1.9 3.3-3.6" fill="none" stroke="#ffc4d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

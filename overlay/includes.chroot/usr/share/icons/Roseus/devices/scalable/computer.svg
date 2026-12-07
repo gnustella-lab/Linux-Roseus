@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Computador">
+  <title>Computador</title>
+  <defs>
+    <linearGradient id="plum" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a0f16"/>
+      <stop offset="1" stop-color="#3a1d2d"/>
+    </linearGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8e2f5a"/>
+      <stop offset="1" stop-color="#3a1d2d"/>
+    </linearGradient>
+  </defs>
+<rect x="5" y="10" width="38" height="26" rx="3" fill="#1a0f16"/><rect x="8" y="13" width="32" height="20" rx="1.6" fill="url(#rose)"/><path fill="none" d="M11 16.5h13" stroke="#ffc4d6" stroke-width="2" stroke-linecap="round" opacity="0.75"/><path d="M20 38h8l1.4 4H18.6z" fill="#8e2f5a"/><rect x="14" y="41" width="20" height="2.6" rx="1.3" fill="#e978a0"/>
+</svg>

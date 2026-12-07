@@ -38,6 +38,8 @@
 .hero-copy { align-self: center; }
 .hero-copy h1 { max-width: 12ch; }
 .hero-copy .lead { margin-top: var(--space-md); color: var(--color-ink-2); }
+.hero-version { margin-top: var(--space-md); max-width: 46ch; color: var(--color-ink-2); font-size: var(--text-sm); }
+.hero-version .num { color: var(--color-accent); font-weight: 500; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); margin-top: var(--space-2xl); }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-md); font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
 .btn:hover { background: var(--color-focus); }
@@ -77,6 +79,15 @@
 .wallpaper { margin-top: var(--space-xl); padding: var(--space-md); background: var(--color-paper-2); }
 .wallpaper img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; outline: var(--rule-hair) solid color-mix(in oklab, var(--color-ink) 8%, transparent); outline-offset: -1px; }
 .wallpaper figcaption { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); }
+
+/* A paleta oficial, como amostras reais */
+.palette-figure { margin-top: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); }
+.palette-figure figcaption { padding-block: var(--space-md); color: var(--color-ink-2); font-size: var(--text-sm); }
+.palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-md); list-style: none; padding-inline-start: 0; margin: 0; }
+.palette li { display: grid; gap: var(--space-2xs); padding-bottom: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.swatch { display: block; height: 56px; background: var(--swatch); outline: var(--rule-hair) solid color-mix(in oklab, var(--color-ink) 12%, transparent); outline-offset: -1px; }
+.swatch-name { font-size: var(--text-sm); color: var(--color-ink); }
+.swatch-hex { font-size: var(--text-sm); color: var(--color-ink-2); }
 
 /* Manifesto do build */
 .manifest { margin-top: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); list-style: none; padding-inline-start: 0; }

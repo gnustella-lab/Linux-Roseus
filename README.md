@@ -6,7 +6,7 @@ Uma distribuição Linux baseada no Debian trixie, com Cinnamon e uma toolchain 
 desenvolvimento pronta para usar. O objetivo é simples: instalar, abrir o terminal e
 programar sem passar uma tarde configurando ambiente.
 
-**Versão:** 0.2.0 (Rosalia) · **Base:** Debian 13 trixie · **Arquitetura:** amd64
+**Versão:** 0.3.0 (Centifolia) · **Base:** Debian 13 trixie · **Arquitetura:** amd64
 
 ## Rust em primeiro lugar
 
@@ -17,7 +17,9 @@ linguagem os apps da distro são escritos.
 - **Toolchain pronta na imagem:** `rustc` e `cargo` vêm instalados, junto de
   GCC/Clang/LLVM, para quem quer comparar ou portar código.
 - **Aplicativos próprios em Rust:** o Roseus Calculator é escrito em Rust
-  (workspace com `gcalc-core`, `roseus-calculator` e `gcalccmd`).
+  (workspace com `gcalc-core`, `roseus-calculator` e `gcalccmd`), e o
+  `roseus-welcome` — o app de boas-vindas da 0.3.0 — também é Rust com GTK4 e
+  libadwaita (`resources/welcome/`).
 - **Escolha de apps de terceiros:** quando existe um cliente nativo em Rust que
   cobre o caso de uso, ele tem precedência sobre o equivalente em C++ ou
   Electron. É o motivo de o Flectar Mail ocupar o lugar do Thunderbird.
@@ -29,8 +31,17 @@ que a stack Rust entrega de forma mensurável.
 ## O que vem na imagem
 
 - Debian trixie com kernel 6.12, firmware não-livre e microcode (Intel/AMD).
-- Cinnamon + LightDM (slick-greeter) com identidade visual própria.
-- Calamares como instalador gráfico, com branding Roseus.
+- Cinnamon + LightDM (slick-greeter) com identidade visual própria: o tema
+  `Roseus` (Cinnamon, GTK 3, GTK 4 e decoração de janela) e o icon theme
+  `Roseus`, ambos aplicados por dconf.
+- **`roseus-welcome`**, app de boas-vindas em Rust/GTK4 que abre sozinho na
+  sessão live: início, drivers detectados, atalhos, o que já vem instalado e
+  links da distro. No sistema instalado ele fica no menu e nos favoritos, sem
+  reabrir a cada login.
+- **Flatpak com Flathub registrado no sistema** e `gnome-software` na imagem: a
+  loja abre com o Flathub listado e instala aplicativos sem `apt`.
+- Calamares como instalador gráfico, com branding Roseus e slideshow das telas
+  do sistema.
 - Helium como navegador padrão, além de Flectar Mail, LibreOffice, VLC e mpv.
 - Flectar Mail como cliente de email padrão (`mailto:`), escrito em Rust com UI
   Slint e renderização de HTML própria (Blitz), sem WebView. No lugar do
@@ -84,10 +95,13 @@ gpg --show-keys --with-fingerprint /etc/apt/keyrings/roseus-archive-keyring.gpg
 │   ├── conf/distributions.in  template do repositório (o gerado é ignorado)
 │   └── hooks/sign.sh        assina e acrescenta by-hash e Valid-Until
 ├── resources/
+│   ├── welcome/             fonte do roseus-welcome (workspace cargo, Rust/GTK4)
 │   └── metapackages/        listas que geram roseus-desktop/dev/installer
 ├── scripts/
-│   ├── build.sh             gera metapacotes, roda lb build e empacota o ISO
+│   ├── build.sh             gera metapacotes e .debs, roda lb build, empacota o ISO
 │   ├── build-metapackages.sh  gera os três metapacotes (determinístico)
+│   ├── build-welcome-deb.sh   compila o roseus-welcome e gera o .deb
+│   ├── gen-slideshow.py     monta o slideshow do Calamares a partir das capturas
 │   ├── repo-publish.sh      publica e assina o repositório em docs/apt/
 │   ├── fetch-flectar-mail.sh  baixa o .deb do Flectar (release ou CI)
 │   ├── build-calculator-deb.sh  compila o Roseus Calculator e gera o .deb
@@ -95,18 +109,24 @@ gpg --show-keys --with-fingerprint /etc/apt/keyrings/roseus-archive-keyring.gpg
 │   ├── docker-build.sh      build completo dentro de container
 │   ├── gen-assets.py        gera wallpaper, logos e imagens do Calamares
 │   ├── test-qemu.sh         inicializa o ISO no QEMU
+│   ├── checks/              fragmentos de verificação por área
 │   └── verify.sh            valida scripts, assets, chaves e YAML
 ├── overlay/
 │   ├── package-lists/       listas por domínio (as três primeiras delegam
 │   │                        aos metapacotes)
-│   ├── packages.chroot/     .deb locais: calculator, Flectar e metapacotes
+│   ├── packages.chroot/     .deb locais: calculator, Flectar, welcome e metapacotes
 │   ├── archives/            repositórios externos (Helium, Roseus)
 │   ├── hooks/normal/        hooks executados no chroot
 │   └── includes.chroot/     arquivos copiados para o rootfs
 │       ├── etc/calamares/   settings e módulos do instalador
+│       ├── etc/flatpak/     flathub.flatpakrepo (remote de sistema)
 │       ├── etc/lightdm/     autologin/sessão e greeter
-│       ├── etc/dconf/       wallpaper padrão do Cinnamon
-│       └── usr/share/       branding, wallpapers e launcher do instalador
+│       ├── etc/dconf/       tema, ícones e wallpaper padrão do Cinnamon
+│       └── usr/share/
+│           ├── themes/Roseus/   tema Cinnamon/GTK/metacity
+│           ├── icons/Roseus/    icon theme da distro
+│           ├── backgrounds/roseus/  wallpaper padrão
+│           └── calamares/branding/roseus/  marca, imagens e slideshow
 └── docs/                    site (GitHub Pages), arquitetura e roadmap
     └── apt/                 repositório APT publicado e assinado
 ```
@@ -127,9 +147,9 @@ O caminho recomendado é container, porque `live-build` precisa rodar em Debian:
 Isso gera:
 
 ```
-dist/roseus-0.2.0-amd64.iso
-dist/roseus-0.2.0-amd64.iso.sha256
-dist/roseus-0.2.0-amd64.iso.zsync   (se zsyncmake estiver instalado)
+dist/roseus-0.3.0-amd64.iso
+dist/roseus-0.3.0-amd64.iso.sha256
+dist/roseus-0.3.0-amd64.iso.zsync   (se zsyncmake estiver instalado)
 ```
 
 No host é preciso ter Docker ou Podman. O script aceita `CONTAINER_ENGINE=podman`.
@@ -166,14 +186,22 @@ em `/var/log/calamares.log`.
 | Comando | O que faz |
 | --- | --- |
 | `make assets` | Regenera wallpaper, logos e imagens do instalador |
+| `make welcome` | Compila o `roseus-welcome` e gera o `.deb` da imagem |
+| `make theme` | Roda os geradores de tema e ícones que existirem em `scripts/` |
 | `make metapackages` | Gera os três metapacotes em `overlay/packages.chroot/` |
 | `make calculator` | Compila o Roseus Calculator e gera o `.deb` da imagem |
 | `make flectar` | Baixa o `.deb` do Flectar Mail (release ou artefato do CI) |
 | `make config` | Gera os metapacotes, roda `lb config` e aplica o overlay |
 | `make build` | Gera o ISO (precisa de root) |
 | `make verify` | Valida scripts, assets, metapacotes, chaves e YAML |
+| `make release-check` | Roda `verify` e os builds de `.deb`, sem publicar nada |
 | `make test` | Inicializa o ISO existente no QEMU |
 | `make clean` | Remove artefatos de build |
+
+O `make release-check` é o último passo antes de taguear: ele confere que a
+seção `[VERSION]` existe no `CHANGELOG` (o workflow extrai as notas dela), que
+os quatro `.deb` estão na versão do `VERSION` e que as listas e chaves
+existem. Não usa rede, GPG nem `lb build`.
 
 Publicar o repositório (fora do `make`, porque exige a chave GPG):
 
@@ -201,6 +229,14 @@ depende dele.
   `update-desktop-database`: o `desktop-file-utils` já tem trigger dpkg para o
   cache de aplicativos, e o `verify.sh` reprova hook que faça isso.
 - **Instalador:** `overlay/includes.chroot/etc/calamares/`.
+- **Tema e ícones:** o tema vive em
+  `overlay/includes.chroot/usr/share/themes/Roseus/` e o icon theme em
+  `overlay/includes.chroot/usr/share/icons/Roseus/`. Ambos são gerados a partir
+  da paleta de `scripts/gen-assets.py`; trocar a cor da distro é editar a paleta
+  e regerar (veja [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md)).
+- **Boas-vindas:** as páginas do `roseus-welcome` ficam em
+  `resources/welcome/`. O autostart só existe no live; o Calamares o remove no
+  sistema instalado.
 - **Marca:** edite `scripts/gen-assets.py` e `branding.desc.in`, depois `make assets`.
 - **Versão:** altere `VERSION` e `CODENAME`; o build propaga para os-release,
   Calamares e a versão dos metapacotes. Depois de bumpar, publique o repositório
@@ -216,6 +252,7 @@ Detalhes em [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md).
 - [Arquitetura](docs/ARCHITECTURE.md)
 - [Build e testes](docs/BUILDING.md)
 - [Customização](docs/CUSTOMIZING.md)
+- [Secure Boot](docs/SECURE-BOOT.md)
 - [Roadmap](docs/ROADMAP.md)
 
 ## Licença

@@ -13,5 +13,27 @@ exec='roseus-calculator'
 [org/cinnamon/desktop/applications/office/calendar]
 exec='flectar-mail'
 
+# Tema e icones proprios da distro. O tema Roseus vive em
+# /usr/share/themes/Roseus e a icon theme em /usr/share/icons/Roseus; ambos
+# vem em overlay/includes.chroot/. Se o tema faltar (build antigo, remocao
+# manual), o Cinnamon cai para o padrao em vez de abrir sem decoracao.
+[org/cinnamon/theme]
+name='Roseus'
+
+[org/gnome/desktop/interface]
+gtk-theme='Roseus'
+icon-theme='Roseus'
+font-name='Cantarell 10'
+document-font-name='Cantarell 10'
+monospace-font-name='Fira Code 10'
+
+# Janela do tema Roseus: o metacity-theme-3.xml define a decoracao. Manter o
+# nome igual ao do index.theme evita o caso em que o cinnamon usa um tema de
+# moldura e outro de controles. Nao existe chave de tema em org.cinnamon.muffin
+# (verificado no Cinnamon 6.4 do trixie): quem manda na moldura e esta chave.
+[org/gnome/desktop/wm/preferences]
+theme='Roseus'
+button-layout=':minimize,maximize,close'
+
 [org/cinnamon]
-favorite-apps=['com.flectar.mail.desktop', 'org.roseus.Calculator.desktop', 'helium.desktop', 'org.gnome.Terminal.desktop', 'nemo.desktop', 'cinnamon-settings.desktop', 'org.gnome.SystemMonitor.desktop', 'org.gnome.DiskUtility.desktop']
+favorite-apps=['org.roseus.Welcome.desktop', 'com.flectar.mail.desktop', 'org.roseus.Calculator.desktop', 'helium.desktop', 'org.gnome.Terminal.desktop', 'nemo.desktop', 'org.gnome.Software.desktop', 'cinnamon-settings.desktop', 'org.gnome.SystemMonitor.desktop', 'org.gnome.DiskUtility.desktop']

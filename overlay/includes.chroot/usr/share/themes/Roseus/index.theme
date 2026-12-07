@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Roseus
+Name[pt_BR]=Roseus
+Comment=Tema escuro da Roseus Linux, derivado da paleta oficial
+Comment[pt_BR]=Tema escuro da Roseus Linux, derivado da paleta oficial
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Roseus
+MetacityTheme=Roseus
+IconTheme=Roseus
+CursorTheme=Adwaita
+ButtonLayout=:minimize,maximize,close

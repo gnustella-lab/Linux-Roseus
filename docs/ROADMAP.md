@@ -1,6 +1,83 @@
 # Roadmap
 
-## 0.1.2 — Rosalia (atual)
+## 0.3.0 — Experiência de primeiro boot (atual)
+
+Marco "Centifolia": identidade visual própria, app de boas-vindas em Rust e loja
+com Flathub no primeiro login.
+
+- [x] Aplicativo `roseus-welcome` (boas-vindas, drivers, atalhos)
+  - [x] App GTK4/libadwaita em Rust, com workspace cargo próprio em
+        `resources/welcome/` (não é submodule)
+  - [x] Cinco áreas: Início, Drivers, Aplicativos, Atalhos e Sobre
+  - [x] Drivers em modo somente leitura (`lspci -k`, `dkms status`,
+        `fwupdmgr get-devices`); elevação só no clique, por `pkexec`
+  - [x] Aplicativos abre o `gnome-software` em vez de manter uma loja própria
+  - [x] `.deb` 0.3.0 amd64 em `overlay/packages.chroot/`, com `Depends` nas
+        versões do trixie (`libgtk-4-1 >= 4.10`, `libadwaita-1-0 >= 1.4`)
+  - [x] Autostart só no live (`OnlyShowIn=X-Cinnamon;`); o Calamares remove
+        `/etc/xdg/autostart/roseus-welcome.desktop` no target
+- [x] Tema Cinnamon e ícones próprios
+  - [x] Tema `Roseus` em `/usr/share/themes/Roseus/`: `index.theme` metatheme,
+        `cinnamon.css`, `gtk-3.0`, `gtk-4.0` e `metacity-theme-3.xml`
+        (sem o metacity o Cinnamon cai para o tema padrão)
+  - [x] Icon theme `Roseus` em `/usr/share/icons/Roseus/`, derivado do
+        `mint-y-icons` 1.8.3-1 por recoloração, com `Inherits=Adwaita,hicolor`
+  - [x] Ícones próprios para welcome, calculator, Flectar, Helium, logo da
+        distro, `start-here`, pastas e locais
+  - [x] dconf aponta `org.cinnamon.theme`, `gtk-theme`, `icon-theme` e
+        `wm.preferences theme` para o Roseus
+  - [x] Cache de ícones no hook de build e no `postinst` do pacote
+- [x] Slideshow do instalador (pipeline pronto; capturas pendentes)
+  - [x] `slide-01.png` … `slide-05.png` (1280×720) gerados por
+        `scripts/gen-slideshow.py` a partir de `resources/slideshow/src/`
+  - [x] Fundo, moldura de janela e cabeçalho reusam as funções de
+        `gen-assets.py`; a saída é determinística
+  - [x] `show.qml` mantém `slideshowAPI: 1`, usa `DejaVu Sans` e traz legenda
+        por slide (a legenda não é queimada no PNG)
+  - [ ] Capturar as cinco telas em Xephyr — hoje o gerador roda com
+        `--allow-missing` e os slides mostram "Captura pendente"
+- [x] Integração com Flatpak e loja de aplicativos
+  - [x] `flathub.flatpakrepo` oficial em `/etc/flatpak/remotes.d/`
+  - [x] Hook `9940` registra o Flathub **no sistema**, antes de existir usuário
+        (`flatpak remote-add --system`); `--user` exigiria script de primeiro
+        login e falharia em silêncio
+  - [x] `roseus-desktop` inclui `gnome-software` e
+        `gnome-software-plugin-flatpak`; a loja abre com o Flathub listado
+  - [x] `org.gnome.Platform` baixado no build quando o branch do
+        `gnome-software` 48 aceita; senão o primeiro uso baixa
+- [x] Documentação de Secure Boot e MOK
+  - [x] `docs/SECURE-BOOT.md`: por que o live é assinado e o instalado não,
+        MOK, `mokutil --import`, a tela azul do shim e o que acontece se a
+        chave for perdida
+  - [x] Caminho recomendado (desativar Secure Boot no firmware) e avançado
+        (`sbsign`/`sign-file`, `/var/lib/shim-signed/mok/`) documentados
+  - [x] Documentado, não automatizado: guardar a chave MOK no build
+        transformaria um passo manual num risco de chave comprometida
+
+## 0.2.0 — Repositório e metapacotes (concluído)
+
+- [x] Repositório APT próprio (assinado) para os pacotes Roseus
+  - [x] Gerado por `reprepro` em `docs/apt/`, servido pelo Pages em
+        `https://roseus.stella404.tech/apt`
+  - [x] Chave offline ed25519 (`59059ED0…`); privada fora do git
+  - [x] by-hash e `Valid-Until` via hook (o reprepro não emite os dois)
+  - [x] `scripts/repo-publish.sh` valida com o apt num sandbox sem root
+- [x] Metapacotes `roseus-desktop`, `roseus-dev`, `roseus-installer`
+  - [x] Gerados por `scripts/build-metapackages.sh`, determinísticos
+  - [x] `calamares`/`live-*` em `Recommends`: em `Depends` o `try_remove` do
+        Calamares cascatearia e o `autoremove` purgaria kernel e GRUB
+- [x] Migrar listas de pacotes para dependências dos metapacotes
+- [ ] Release automatizada com zsync e checksums no CI
+  - [x] `.zsync` por parte, gerado no workflow; `paths-ignore` no repo
+  - [x] Publicação do repo **manual por decisão** (chave privada não vai ao
+        CI); documentado em `docs/ARCHITECTURE.md`
+  - [x] Limitação documentada: o `zsync` 0.6.2 do trixie não linka TLS e o
+        GitHub só serve HTTPS, então o `.zsync` só serve a clientes com TLS
+- [ ] Página de download e notas de release
+  - [x] Seção de download corrigida (tamanho e hash da 0.1.2, etapa de zsync)
+  - [ ] Ordem de instalação do repo e política de retenção na página
+
+## 0.1.2 — Rosalia (concluído)
 
 - [x] Troca do cliente de email padrão: Thunderbird sai, Flectar Mail (Rust,
       Slint, Blitz, sem WebView) entra via `.deb` em `overlay/packages.chroot/`
@@ -34,37 +111,6 @@
   - [x] CI falha se o app não estiver no manifesto da imagem
   - [x] Verificado no manifesto de `v0.1.1`: `roseus-calculator 51.1.0`
         presente, `gnome-calculator` ausente
-
-## 0.2.0 — Repositório e metapacotes (atual)
-
-- [x] Repositório APT próprio (assinado) para os pacotes Roseus
-  - [x] Gerado por `reprepro` em `docs/apt/`, servido pelo Pages em
-        `https://roseus.stella404.tech/apt`
-  - [x] Chave offline ed25519 (`59059ED0…`); privada fora do git
-  - [x] by-hash e `Valid-Until` via hook (o reprepro não emite os dois)
-  - [x] `scripts/repo-publish.sh` valida com o apt num sandbox sem root
-- [x] Metapacotes `roseus-desktop`, `roseus-dev`, `roseus-installer`
-  - [x] Gerados por `scripts/build-metapackages.sh`, determinísticos
-  - [x] `calamares`/`live-*` em `Recommends`: em `Depends` o `try_remove` do
-        Calamares cascatearia e o `autoremove` purgaria kernel e GRUB
-- [x] Migrar listas de pacotes para dependências dos metapacotes
-- [ ] Release automatizada com zsync e checksums no CI
-  - [x] `.zsync` por parte, gerado no workflow; `paths-ignore` no repo
-  - [x] Publicação do repo **manual por decisão** (chave privada não vai ao
-        CI); documentado em `docs/ARCHITECTURE.md`
-  - [x] Limitação documentada: o `zsync` 0.6.2 do trixie não linka TLS e o
-        GitHub só serve HTTPS, então o `.zsync` só serve a clientes com TLS
-- [ ] Página de download e notas de release
-  - [x] Seção de download corrigida (tamanho e hash da 0.1.2, etapa de zsync)
-  - [ ] Ordem de instalação do repo e política de retenção na página
-
-## 0.3.0 — Experiência de primeiro boot
-
-- [ ] Aplicativo `roseus-welcome` (boas-vindas, drivers, atalhos)
-- [ ] Tema Cinnamon e ícones próprios
-- [ ] Slideshow do instalador com capturas reais
-- [ ] Integração com Flatpak e loja de aplicativos
-- [ ] Documentação de Secure Boot e MOK
 
 ## 0.4.0 — Outras arquiteturas
 
@@ -147,3 +193,14 @@ rascunho não passa mais. A v0.1.1 foi publicada manualmente e a API responde
 O ISO nunca foi bootado. Toda a verificação acima é estática — arquivo, vírgula
 de boot, manifesto de pacotes, checksums. Nenhum teste de instalação ou de
 primeiro boot em hardware ou QEMU foi feito.
+
+**A 0.3.0 não muda isso.** O que ela entrega — tema, ícones, welcome, slideshow
+e Flatpak — foi validado por `verify.sh` e por inspeção dos arquivos, não por um
+boot real: a ISO 0.3.0 ainda não foi construída. Um tema que carrega no
+`cinnamon-settings` e um app que abre numa sessão Xephyr de teste provam que o
+CSS e o binário estão corretos, não que eles sobrevivem ao squashfs e ao
+primeiro login.
+
+O boot automatizado em QEMU headless é item da 0.4.0. Até lá, o primeiro boot
+da 0.3.0 precisa ser feito à mão, com `./scripts/test-qemu.sh`, antes de
+anunciar a release.

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Boas-vindas à Roseus
+Name[pt_BR]=Boas-vindas à Roseus
+Comment=Apresentação da Roseus Linux na sessão ao vivo
+Comment[pt_BR]=Apresentação da Roseus Linux na sessão ao vivo
+Exec=roseus-welcome
+Icon=org.roseus.Welcome
+Terminal=false
+Categories=System;
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Phase=Desktop
+X-GNOME-Autostart-Delay=3
+OnlyShowIn=X-Cinnamon;

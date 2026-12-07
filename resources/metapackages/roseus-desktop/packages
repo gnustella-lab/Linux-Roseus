@@ -61,6 +61,11 @@ fonts-noto-color-emoji
 fonts-liberation2
 fonts-dejavu-core
 fonts-firacode
+# O tema Roseus e o dconf apontam a UI para Cantarell 10. Sem o pacote, o
+# fontconfig cai no Noto Sans e a metrica do desktop muda (menus mais largos,
+# altura de linha diferente). O Cinnamon nao depende de fonts-cantarell, entao
+# ele tem de estar aqui explicitamente.
+fonts-cantarell
 locales
 console-setup
 keyboard-configuration
@@ -72,8 +77,20 @@ simple-scan
 ufw
 gufw
 timeshift
+# Loja de aplicativos. O gnome-software 48 exige um dos plugins (-deb ou
+# -flatpak) como dependencia dura; o plugin flatpak satisfaz e e o que da
+# sentido ao flatpak que vem logo abaixo. O plugin fwupd aparece na aba
+# "Atualizacoes" e cobre firmware, que e o unico caminho de update de BIOS
+# oferecido pela distro fora do apt.
 flatpak
+gnome-software
+gnome-software-plugin-flatpak
+gnome-software-plugin-fwupd
 gparted
 synaptic
 roseus-calculator
 flectar-mail
+# O app de boas-vindas da distro. Entra em Depends como os outros dois apps
+# proprios: o repositorio local do live-build e publicado antes da instalacao,
+# entao o apt resolve o nome no mesmo passo do metapacote.
+roseus-welcome

@@ -1,0 +1,123 @@
+# Ícones da Roseus
+
+O tema de ícones `Roseus` é **derivado** do `mint-y-icons` 1.8.3-1 (o pacote
+que o Debian trixie oferece) e mora em
+`overlay/includes.chroot/usr/share/icons/Roseus/`.
+
+Nada aqui é editado à mão: a árvore é gerada por `generate.py` a partir do
+`.deb` da base. O que está versionado no repositório é o gerador, os SVGs dos
+ícones próprios (`src/`) e a árvore gerada (necessária para o build da ISO).
+
+## Como regenerar
+
+A base é grande (~70 MB de `.deb`, ~126 MB extraídos) e **não** é versionada.
+Baixe uma vez:
+
+```sh
+mkdir -p /tmp/roseus-icons && cd /tmp/roseus-icons
+curl -O https://deb.debian.org/debian/pool/main/m/mint-y-icons/mint-y-icons_1.8.3-1_all.deb
+dpkg-deb -x mint-y-icons_1.8.3-1_all.deb minty
+```
+
+Depois, da raiz do repositório:
+
+```sh
+/usr/bin/python3 resources/icons/generate.py \
+  --base-dir /tmp/roseus-icons/minty/usr/share/icons
+```
+
+O script é determinístico (sem rede, sem data, `mtime` fixo em
+`SOURCE_DATE_EPOCH`), roda em ~9 s e reescreve:
+
+- `overlay/includes.chroot/usr/share/icons/Roseus/` — a árvore completa;
+- `resources/icons/src/*.svg` — os 11 ícones próprios (fonte da verdade);
+- `overlay/includes.chroot/usr/share/icons/hicolor/scalable/apps/org.roseus.Welcome.svg`
+  não é tocado por este script: é uma cópia manual de `src/org.roseus.Welcome.svg`
+  feita porque o `.desktop` do `roseus-welcome` aponta direto para o hicolor.
+  Se você mudar o ícone, copie de novo:
+
+```sh
+cp resources/icons/src/org.roseus.Welcome.svg \
+   "overlay/includes.chroot/usr/share/icons/hicolor/scalable/apps/org.roseus.Welcome.svg"
+```
+
+Para conferir que a árvore está coerente:
+
+```sh
+gtk-update-icon-cache -f -t "overlay/includes.chroot/usr/share/icons/Roseus"
+bash scripts/checks/icons.sh
+```
+
+## O que o gerador faz
+
+1. **Base**: `places/` vem do `Mint-Y-Pink` (as pastas já nascem rosa); os
+   demais contextos vêm do `Mint-Y`. Symlinks internos são preservados
+   (é assim que o Mint-Y aponta `nemo.png` → `folder.png`, por exemplo).
+2. **Recoloração**: pixels de **acento** são convertidos para `ROSE #e978a0`.
+   - verde (matiz 58°–162°) em todos os contextos;
+   - azul de acento (192°–252°) **só** nos contextos de UI
+     (`places`, `actions`, `status`, `categories`, `devices`, `mimetypes`).
+     Em `apps/` o azul é preservado: ali ele costuma ser marca de terceiro
+     (Discord, Telegram, VS Code) e recolorir quebraria o ícone.
+   - A conversão ancora a **mediana** de V e S dos pixels mapeados no V/S do
+     ROSE. Isso dá matiz alvo com contraste ≥ 4.5:1 sobre `PLUM_DARK`
+     (`#1a0f16`) sem estourar para branco. Neutros (cinza/branco/preto) e o
+     canal alfa ficam intactos.
+3. **Recorte**: apps curados (Cinnamon, Nemo, configurações, apps do
+   metapacote, Firefox, LibreOffice, VLC…) em 16–256; contextos de UI em todos
+   os tamanhos que a base tem. O que não está na árvore é herdado —
+   `index.theme` declara `Inherits=Adwaita,hicolor`, então nenhum ícone fica
+   quebrado.
+4. **Ícones próprios**: desenhados como SVG vetorial com `viewBox 0 0 48 48`
+   e rasterizados com `rsvg-convert` nos tamanhos fixos (para menus que só
+   olham PNG). A rosa geométrica é a mesma de `scripts/gen-assets.py`
+   (`draw_rose_filled`: `r = R · escala · |cos(5θ/2)|`, quatro camadas
+   encolhendo 22% e indo de `ROSE_DEEP` a `ROSE_LIGHT`).
+
+## Escolha da variante de recoloração (métrica, não olho)
+
+Testamos 36 combinações de gama/ganho/offset/saturação medindo, nos ícones de
+48 px com acento, (a) distância média de matiz até o alvo, (b) contraste WCAG
+contra `#1a0f16`, (c) fração de pixels que viraram cinza. A abordagem de
+**ancoragem por mediana** (a que ficou) foi a única que fecha as três:
+
+| abordagem | Δmatiz | contraste médio | contraste mínimo | acinzentados |
+| --- | --- | --- | --- | --- |
+| rotação de matiz pura (matriz RGB) | 0,3° | 3,5:1 | 1,5:1 | 0% |
+| gama+ganho fixos (melhor dos 36) | 6,4° | 6,3:1 | 3,2:1 | 0,4% |
+| **ancoragem por mediana (atual)** | **0,1°** | **6,8:1** | **6,8:1** | **0%** |
+
+A rotação pura acerta o matiz mas escurece demais (o verde do Mint-Y é claro;
+girar para 339° o leva a um vinho de contraste 3,5:1). Gama/ganho fixos não
+servem para todos os ícones porque cada um tem um V/S de partida. Ancorar na
+mediana normaliza cada ícone antes de girar: todos chegam ao mesmo matiz com o
+mesmo brilho do `ROSE`, e o mínimo de 6,8:1 vem de o ícone mais escuro
+recolorido ser exatamente `#e978a0`.
+
+## Ícones próprios
+
+| arquivo | contexto | por quê |
+| --- | --- | --- |
+| `org.roseus.Welcome` | apps | app de boas-vindas; o `.desktop` usa `Icon=org.roseus.Welcome` |
+| `org.roseus.Calculator` | apps | calculadora da distro (`Icon=@app_id@` no `.desktop`) |
+| `com.flectar.mail` | apps | cliente de email empacotado em `packages.chroot` |
+| `helium` | apps | navegador; cobre o PNG do `hicolor` com a paleta da distro |
+| `roseus-logo` | apps | marca, usado no `about` e no menu |
+| `distributor-logo` | apps | logo da distro (Calamares, greeter, `lsb_release`) |
+| `start-here` | places | botão/menu do Cinnamon |
+| `folder` | places | pasta genérica |
+| `user-home` | places | atalho da pasta pessoal |
+| `computer` | devices | "Computador" no Nemo |
+| `network-workgroup` | places | "Rede" no Nemo |
+
+Todos usam só a paleta oficial (`PLUM_DARK`, `PLUM`, `ROSE_DEEP`, `ROSE`,
+`ROSE_LIGHT`, `CREAM`) mais interpolações lineares entre elas nos gradientes.
+
+## Licença
+
+A base `mint-y-icons` é **GPL-3+** (código) e **CC-BY-SA-4** (os ícones, de
+Alexey Varfolomeev e Sam Hewitt) — ver `usr/share/doc/mint-y-icons/copyright`
+no `.deb`. A árvore derivada mantém essas licenças: os PNGs recoloridos e os
+symlinks copiados são obra derivada do Mint-Y, e os 11 SVGs próprios são
+licenciados sob os mesmos termos para que o pacote inteiro possa ser
+distribuído sem ambiguidade.

@@ -1,0 +1,67 @@
+#!/bin/sh
+# Habilita o repositorio Flathub no sistema, antes de qualquer usuario existir.
+#
+# Roda dentro do chroot do live-build (root), na etapa hooks/normal. O remote e
+# criado com --system de proposito: um remote por usuario so apareceria depois
+# do primeiro login, e a loja (gnome-software) abriria vazia no primeiro boot.
+# Com --system o Flathub ja esta listado para todo usuario que o Calamares criar.
+#
+# O arquivo .flatpakrepo vem do overlay (etc/flatpak/remotes.d/) e e a copia
+# oficial de https://dl.flathub.org/repo/flathub.flatpakrepo, com a GPGKey
+# dentro. Ler o arquivo local evita depender de rede no build e garante que a
+# chave importada e a mesma que foi revisada no repositorio.
+#
+# NAO pre-baixamos o runtime org.gnome.Platform aqui. Ele pesa ~1 GB e o build
+# roda em CI com disco e tempo contados; embutir o runtime dobraria o tamanho da
+# ISO para adiantar algo que o primeiro uso resolve sozinho. O gnome-software
+# baixa o branch que o app pede (org.gnome.Platform //48, o do GNOME 48, que e a
+# versao do gnome-software no trixie) na primeira instalacao, com o remote ja
+# registrado. Pre-baixar exigiria `flatpak install --system org.gnome.Platform`,
+# que depende de rede, de ~1 GB livres e escolhe um branch que muda a cada
+# release do GNOME: nada disso cabe num hook de imagem.
+#
+# O hook nao roda `flatpak install`, `flatpak uninstall` nem `flatpak repair`:
+# nada disso e necessario para registrar um remote e todos mexem em estado que
+# ainda nao existe no chroot.
+set -e
+
+REMOTE_NAME=flathub
+REMOTE_FILE=/etc/flatpak/remotes.d/flathub.flatpakrepo
+
+if ! command -v flatpak >/dev/null 2>&1; then
+	echo "erro: flatpak nao esta instalado no chroot; Flathub nao sera habilitado" >&2
+	exit 1
+fi
+
+if [ ! -s "$REMOTE_FILE" ]; then
+	echo "erro: $REMOTE_FILE ausente ou vazio; Flathub nao sera habilitado" >&2
+	exit 1
+fi
+
+# /var/lib/flatpak e onde o flatpak guarda o repo system-wide e as chaves
+# importadas. O diretorio de remotes.d pode nao existir se o pacote flatpak do
+# trixie mudar de layout; criar os dois e barato e idempotente.
+mkdir -p /var/lib/flatpak
+mkdir -p /etc/flatpak/remotes.d
+
+# --if-not-exists torna o hook reexecutavel: um rebuild sobre o mesmo chroot nao
+# falha com "remote flathub already exists".
+flatpak remote-add --if-not-exists --system "$REMOTE_NAME" "file://$REMOTE_FILE"
+
+# Falhar aqui e obrigatorio: se o remote nao ficou registrado, a imagem sai com
+# a loja instalada e sem nenhuma fonte de apps, e o erro so apareceria no
+# primeiro boot do usuario. Melhor quebrar o build. Ancorar no inicio da linha e
+# exigir espaco/tab depois do nome impede que "flathub-beta" passe no lugar do
+# flathub. So usa grep -E, que e dependencia de base; awk nao e garantido num
+# chroot minimo.
+if ! flatpak remote-list --system | grep -qE "^${REMOTE_NAME}([[:space:]]|$)"; then
+	echo "erro: $REMOTE_NAME nao aparece em 'flatpak remote-list --system'" >&2
+	exit 1
+fi
+
+# Nao deixar cache dentro da imagem. O hook 9990 ja limpa /var/tmp inteiro, mas
+# a limpeza fica aqui tambem para o caso de o 9940 ser rodado isolado.
+rm -rf /var/tmp/flatpak-cache*
+rm -rf /root/.cache/flatpak
+
+echo "flatpak: remote $REMOTE_NAME registrado no sistema"

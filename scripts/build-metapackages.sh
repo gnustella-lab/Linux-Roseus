@@ -250,9 +250,9 @@ audit_lists() {
 		} | tr ',' '\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -v '^$' | sort -u >"$STAGE/audit-${pkg}.deb.txt"
 		# Os apps fora do Debian entram em roseus-desktop por desenho.
 		if [ "$pkg" = "roseus-desktop" ]; then
-			printf '%s\n' roseus-calculator flectar-mail >>"$tmp_list"
-			sort -u -o "$tmp_list" "$tmp_list"
-		fi
+				printf '%s\n' roseus-calculator flectar-mail roseus-welcome >>"$tmp_list"
+				sort -u -o "$tmp_list" "$tmp_list"
+			fi
 		if ! diff -u --label "lista ${list_name}" --label "Depends $pkg" \
 			"$tmp_list" "$STAGE/audit-${pkg}.deb.txt" >"$STAGE/audit-${pkg}.diff"; then
 			echo "erro: $pkg divergiu de $list_name:" >&2

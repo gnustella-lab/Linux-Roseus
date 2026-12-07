@@ -29,6 +29,55 @@ fi
 # sempre custa milissegundos e evita um build com metapacote velho.
 ./scripts/build-metapackages.sh
 
+# O .deb do roseus-welcome tambem tem de existir antes do auto/config: o
+# metapacote roseus-desktop depende dele e o live-build publica
+# overlay/packages.chroot como repositorio local no mesmo passo em que instala o
+# metapacote. Sem isto a imagem sai sem o app de boas-vindas.
+#
+# Diferente dos metapacotes, compilar Rust leva minutos: so roda quando o .deb
+# esta ausente ou mais velho que a fonte em resources/welcome/. A comparacao e
+# por mtime do arquivo mais novo da arvore, sem hash -- suficiente para o caso
+# "editei o fonte e rodei de novo" e barato o bastante para rodar sempre.
+#
+# Falha aqui e fatal de proposito: sem o .deb o apt do chroot nao resolve
+# roseus-welcome e o lb build para (ou, pior, sai com a imagem sem o app).
+WELCOME_DEB="$ROOT/overlay/packages.chroot/roseus-welcome_${VERSION}_amd64.deb"
+WELCOME_SRC="$ROOT/resources/welcome"
+needs_welcome=1
+if [ -f "$WELCOME_DEB" ]; then
+	needs_welcome=0
+	if [ -d "$WELCOME_SRC" ]; then
+		newest_src="$(find "$WELCOME_SRC" \
+			\( -name target -o -name .git \) -prune -o \
+			-type f -newer "$WELCOME_DEB" -print -quit)"
+		if [ -n "$newest_src" ]; then
+			needs_welcome=1
+			echo "welcome: $newest_src e mais novo que o .deb"
+		fi
+	fi
+else
+	echo "welcome: .deb ausente ($WELCOME_DEB)"
+fi
+if [ "$needs_welcome" -eq 1 ]; then
+	if [ ! -x "$ROOT/scripts/build-welcome-deb.sh" ]; then
+		echo "erro: scripts/build-welcome-deb.sh nao existe ou nao e executavel." >&2
+		echo "ele gera $WELCOME_DEB, de que o metapacote roseus-desktop depende." >&2
+		echo "sem esse .deb a imagem sai sem o roseus-welcome." >&2
+		exit 1
+	fi
+	echo "==> gerando o .deb do roseus-welcome"
+	if ! "$ROOT/scripts/build-welcome-deb.sh"; then
+		echo "erro: scripts/build-welcome-deb.sh falhou." >&2
+		echo "o roseus-welcome e o app de primeiro boot; a imagem nao pode sair sem ele." >&2
+		exit 1
+	fi
+	if [ ! -f "$WELCOME_DEB" ]; then
+		echo "erro: o script do welcome terminou mas $WELCOME_DEB nao existe." >&2
+		echo "confira o nome/versao que scripts/build-welcome-deb.sh grava." >&2
+		exit 1
+	fi
+fi
+
 ./auto/config
 lb build
 

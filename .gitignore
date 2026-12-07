@@ -28,3 +28,13 @@
 # O gerado em tempo de publicacao (com o caminho absoluto do hook).
 /apt/conf/distributions
 /apt/conf/distributions.gerado
+
+# A saida de compilacao do roseus-welcome. O binario NAO e versionado: ele entra
+# na imagem pelo .deb de overlay/packages.chroot/, que e reconstruivel a partir
+# de resources/welcome/ com ./scripts/build-welcome-deb.sh. Commitar target/
+# seriam centenas de MB de dependencias que o CI recompila em ~2 min.
+/resources/welcome/target/
+
+# Cache do Python dos geradores (tema, icones, slides).
+__pycache__/
+*.pyc
