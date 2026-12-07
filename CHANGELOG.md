@@ -77,11 +77,17 @@ escrito em Rust e uma loja de aplicativos funcionando no primeiro login.
     `--burn-captions` existe só para prévia e produziria texto duplicado.
   - `show.qml` mantém `slideshowAPI: 1` (Calamares 3.3.14), usa `DejaVu Sans`
     (que está na imagem) e uma legenda por slide.
-  - **Estado desta entrega:** os geradores e o `show.qml` estão prontos, mas as
-    capturas de origem ainda não foram feitas — o gerador roda com
-    `--allow-missing` e desenha um painel "Captura pendente" em vez de simular
-    uma interface que não existe. Recapturar em Xephyr e rodar o gerador de novo
-    é o que falta para os slides serem o que o nome promete.
+  - **As cinco capturas são reais**, feitas de uma sessão Cinnamon em Xephyr com
+    o tema e o icon theme Roseus ativos: desktop, menu de aplicativos,
+    `roseus-welcome`, Temas e Nemo. Ficam em `resources/slideshow/src/`, com um
+    `README.md` que registra o procedimento — em especial o isolamento do
+    `dconf`, que numa das tentativas escreveu no banco do usuário real e trocou
+    o tema do desktop do mantenedor.
+  - **A moldura diz o que a captura é:** tela inteira (desktop, menu, Nemo) leva
+    só a borda; janela de app (welcome, Temas) leva barra de título. Vestir um
+    desktop com barra de janela, como fazia a primeira versão, sugeria um
+    "Nemo" que ocupava a tela toda com o painel do Cinnamon dentro — que não
+    existe.
 - **Flatpak com Flathub registrado no sistema.** O
   `flathub.flatpakrepo` oficial é copiado para
   `overlay/includes.chroot/etc/flatpak/remotes.d/flathub.flatpakrepo`, e o hook

@@ -75,6 +75,8 @@ SLIDES = [
         "title": "Área de trabalho",
         "caption": "Cinnamon com o tema Roseus: papel de parede, painel e ícones próprios.",
         "window": "nemo — Área de trabalho",
+        # Captura de tela inteira: nao levar barra de titulo.
+        "fullscreen": True,
     },
     {
         "file": "slide-02.png",
@@ -82,6 +84,8 @@ SLIDES = [
         "title": "Menu de aplicativos",
         "caption": "O menu do Cinnamon com os ícones do tema e os aplicativos do dia a dia.",
         "window": "cinnamon — Menu",
+        # O menu abre a partir do painel: e uma tela, nao uma janela.
+        "fullscreen": True,
     },
     {
         "file": "slide-03.png",
@@ -103,6 +107,8 @@ SLIDES = [
         "title": "Arquivos",
         "caption": "O Nemo na pasta pessoal, com as pastas e os ícones do tema Roseus.",
         "window": "nemo — /home/roseus",
+        # O Nemo ja esta desenhado DENTRO da captura do desktop.
+        "fullscreen": True,
     },
 ]
 
@@ -171,6 +177,26 @@ def fit_shot(path: Path) -> Image.Image:
     return shot
 
 
+def frame_fullscreen(shot: Image.Image) -> Image.Image:
+    """Moldura fina para uma captura de TELA INTEIRA (desktop).
+
+    O slide 01 mostra o desktop com o painel do Cinnamon; vestir isso com uma
+    barra de titulo de janela (como o `window_frame` faz) mente sobre o que a
+    captura e: um desktop nao mora dentro de uma janela do Nemo. Aqui e so uma
+    borda de 2px, sem barra de titulo e sem botoes.
+    """
+    frame_w = SHOT_W + PAD * 2
+    frame_h = SHOT_H + PAD * 2
+    frame = Image.new("RGBA", (frame_w, frame_h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(frame)
+    draw.rounded_rectangle([0, 0, frame_w - 1, frame_h - 1], radius=12, fill=PLUM_DARK + (255,))
+    draw.rounded_rectangle(
+        [0, 0, frame_w - 1, frame_h - 1], radius=12, outline=ROSE_DEEP + (255,), width=2
+    )
+    frame.paste(shot, (PAD, PAD))
+    return frame
+
+
 def window_frame(shot: Image.Image, label: str) -> Image.Image:
     """Moldura de janela: borda, barra de titulo com botoes e a captura."""
     frame_w = SHOT_W + PAD * 2
@@ -218,10 +244,15 @@ def compose(slide: dict, shot: Image.Image, index: int, burn_captions: bool) -> 
     counter = f"{index + 1:02d} / {len(SLIDES):02d}"
     draw.text((WIDTH - 96 - draw.textlength(counter, font=counter_font), 46), counter, font=counter_font, fill=ROSE)
 
-    # Janela com a captura, centralizada.
-    frame = window_frame(shot, slide["window"])
+    # Janela com a captura, centralizada. O slide marcado com
+    # "fullscreen": True e uma captura de tela inteira (desktop) e recebe so a
+    # borda; os outros sao janelas de app e levam barra de titulo.
+    if slide.get("fullscreen"):
+        frame = frame_fullscreen(shot)
+    else:
+        frame = window_frame(shot, slide["window"])
     fx = (WIDTH - frame.width) // 2
-    fy = 88
+    fy = 88 if not slide.get("fullscreen") else 92
 
     shadow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     ImageDraw.Draw(shadow).rounded_rectangle(

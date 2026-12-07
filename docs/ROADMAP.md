@@ -27,15 +27,18 @@ com Flathub no primeiro login.
   - [x] dconf aponta `org.cinnamon.theme`, `gtk-theme`, `icon-theme` e
         `wm.preferences theme` para o Roseus
   - [x] Cache de ícones no hook de build e no `postinst` do pacote
-- [x] Slideshow do instalador (pipeline pronto; capturas pendentes)
+- [x] Slideshow do instalador com capturas reais
   - [x] `slide-01.png` … `slide-05.png` (1280×720) gerados por
         `scripts/gen-slideshow.py` a partir de `resources/slideshow/src/`
-  - [x] Fundo, moldura de janela e cabeçalho reusam as funções de
-        `gen-assets.py`; a saída é determinística
+  - [x] Fundo, moldura e cabeçalho reusam as funções de `gen-assets.py`; a
+        saída é determinística
   - [x] `show.qml` mantém `slideshowAPI: 1`, usa `DejaVu Sans` e traz legenda
         por slide (a legenda não é queimada no PNG)
-  - [ ] Capturar as cinco telas em Xephyr — hoje o gerador roda com
-        `--allow-missing` e os slides mostram "Captura pendente"
+  - [x] As cinco telas capturadas de uma sessão Cinnamon real em Xephyr, com
+        tema e icon theme Roseus ativos: desktop, menu, welcome, Temas e Nemo
+  - [x] Slides de tela inteira (desktop, menu, Nemo) levam só a borda; janelas
+        de app (welcome, Temas) levam barra de título — a moldura diz o que a
+        captura é
 - [x] Integração com Flatpak e loja de aplicativos
   - [x] `flathub.flatpakrepo` oficial em `/etc/flatpak/remotes.d/`
   - [x] Hook `9940` registra o Flathub **no sistema**, antes de existir usuário
