@@ -4,6 +4,38 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.3.2] - 2026-12-07
+
+A 0.3.1 foi construída antes de o CI saber provar que o tema de ícones chega à
+imagem. O conteúdo dela está correto — o squashfs foi inspecionado à mão e o
+desenho do Fluent com a cor da distro está lá. Mas o build daquela tag podia
+passar verde com a imagem sem tema, e isso é o tipo de garantia que precisa
+estar no build, não no trabalho de quem confere depois.
+
+### Alterado
+
+- **O build agora reprova se o icon theme não chegar ao squashfs.** O passo
+  "Conferir o conteudo da imagem" extrai `live/filesystem.squashfs` do ISO e
+  confere quatro coisas: mais de 1000 arquivos em `usr/share/icons/Roseus`,
+  `index.theme` com `Name=Roseus`, `places/48/folder.svg` presente, e esse SVG
+  com `fill="#e978a0"`. A última é a que distingue a camada Fluent da base: o
+  PNG antigo do mint-y também era rosa, então cor sozinha não serve de prova.
+
+  Um comentário no workflow afirmava que isso era impossível porque "o squashfs
+  dentro do ISO é opaco ao 7z". Estava errado: o 7z abre SquashFS. Enquanto a
+  frase ficou de pé, nenhuma etapa olhava o que realmente foi para a imagem.
+
+### Corrigido
+
+- A primeira versão dessa checagem reprovou o build dizendo que
+  `places/48/folder.svg` estava ausente — com o arquivo presente. Era
+  `7z l ... | grep -q` sob `set -o pipefail`: o `grep -q` sai no primeiro match,
+  o 7z leva SIGPIPE e morre com 141, e o `pipefail` promove isso a falha do
+  pipeline. A listagem passou a ser feita uma vez para um arquivo, e as buscas
+  leem o arquivo.
+
+Nenhuma mudança na imagem em si: os pacotes são os mesmos da 0.3.1.
+
 ## [0.3.1] - 2026-12-07
 
 ### Adicionado

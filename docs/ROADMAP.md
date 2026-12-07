@@ -1,6 +1,12 @@
 # Roadmap
 
-## 0.3.0 — Experiência de primeiro boot (atual)
+## 0.3.2 — Centifolia (atual)
+
+Correção de processo sobre a 0.3.1, sem mudança na imagem: o build passou a
+provar que o icon theme chega ao squashfs, em vez de depender de inspeção
+manual. Detalhes no CHANGELOG.
+
+## 0.3.0 — Experiência de primeiro boot
 
 Marco "Centifolia": identidade visual própria, app de boas-vindas em Rust e loja
 com Flathub no primeiro login.
