@@ -40,7 +40,11 @@ ARCH=amd64
 EPOCH="${SOURCE_DATE_EPOCH:-1577836800}"
 export SOURCE_DATE_EPOCH="$EPOCH"
 
-TOOLCHAIN="${ROSEUS_WELCOME_TOOLCHAIN-+1.85.1}"
+# Toolchain: por padrao usamos o cargo do sistema, sem `+toolchain`. No trixie
+# ele e o rustc 1.85.1 do apt, que NAO e rustup e por isso nao aceita
+# `cargo +1.85.1` (falha com "Cargo does not handle +toolchain directives").
+# Quem tem rustup e quer fixar a versao exporta ROSEUS_WELCOME_TOOLCHAIN.
+TOOLCHAIN="${ROSEUS_WELCOME_TOOLCHAIN:-}"
 
 SKIP_BUILD=0
 CHECK_ONLY=0
