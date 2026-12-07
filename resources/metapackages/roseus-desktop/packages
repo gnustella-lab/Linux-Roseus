@@ -1,0 +1,79 @@
+# Pacotes do metapacote roseus-desktop.
+#
+# Esta lista é a fonte da verdade do metapacote: o script
+# scripts/build-metapackages.sh lê os nomes daqui, na ordem, e monta o campo
+# Depends do control. Um pacote por linha; linhas em branco e comentários são
+# ignorados. Sintaxe aceita: só o nome do pacote (nada de versão ou arquitetura),
+# porque o metapacote acompanha o que o trixie oferece.
+#
+# Equivale ao conteúdo de overlay/package-lists/00-roseus-desktop.list.chroot,
+# mais os dois apps que a distro empacota fora do Debian:
+#   roseus-calculator  overlay/packages.chroot/ (build-calculator-deb.sh)
+#   flectar-mail       overlay/packages.chroot/ (fetch-flectar-mail.sh)
+#
+# Os dois entram em Depends porque o repositório local do live-build é
+# publicado antes de qualquer instalação (lb_chroot_archives roda antes de
+# lb_chroot_install-packages), então o apt resolve os nomes no mesmo passo em
+# que instala o metapacote. São os apps que definem a distro: sem eles a imagem
+# sai sem calculadora e sem cliente de email.
+
+cinnamon
+cinnamon-common
+cinnamon-control-center
+cinnamon-settings-daemon
+cinnamon-session
+nemo
+nemo-fileroller
+lightdm
+slick-greeter
+xorg
+xserver-xorg
+xinit
+x11-xserver-utils
+xdg-user-dirs
+xdg-utils
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+network-manager
+network-manager-gnome
+polkitd
+pkexec
+mate-polkit
+dconf-cli
+gnome-keyring
+gnome-terminal
+gnome-system-monitor
+gnome-disk-utility
+baobab
+file-roller
+evince
+eog
+pipewire
+pipewire-pulse
+wireplumber
+pavucontrol
+alsa-utils
+bluetooth
+bluez
+blueman
+fonts-noto
+fonts-noto-color-emoji
+fonts-liberation2
+fonts-dejavu-core
+fonts-firacode
+locales
+console-setup
+keyboard-configuration
+tzdata
+cups
+printer-driver-all
+system-config-printer
+simple-scan
+ufw
+gufw
+timeshift
+flatpak
+gparted
+synaptic
+roseus-calculator
+flectar-mail

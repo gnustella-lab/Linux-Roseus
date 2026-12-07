@@ -16,6 +16,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
+  <!-- A etapa do zsync e mais longa que as duas de juncao e ocupa a largura
+       toda do grid de .steps; a regra fica aqui para nao alterar styles.css. -->
+  <style>.offer .steps > li.is-wide { grid-column: 1 / -1; }</style>
   <script src="assets/main.js" defer></script>
 </head>
 <body>
@@ -145,11 +148,11 @@
         <p class="lead">A ISO tem 3,4 GiB em duas partes: o GitHub limita cada arquivo a 2 GiB.</p>
         <div class="offer">
           <p class="offer-name num">roseus-0.1.2-amd64.iso</p>
-          <p class="offer-meta">Debian 13 trixie, amd64. 3.696.902.144 bytes</p>
+          <p class="offer-meta">Debian 13 trixie, amd64. 3.646.717.952 bytes</p>
           <a class="text-link" href="https://github.com/gnustella-lab/Linux-Roseus/releases/tag/v0.1.2">Abrir release no GitHub</a>
           <div class="artifacts">
             <a href="https://github.com/gnustella-lab/Linux-Roseus/releases/download/v0.1.2/roseus-0.1.2-amd64.iso.part00"><span>Parte 00 da ISO</span><span class="artifact-side"><span class="num">1,8 GB</span><span>Baixar</span></span></a>
-            <a href="https://github.com/gnustella-lab/Linux-Roseus/releases/download/v0.1.2/roseus-0.1.2-amd64.iso.part01"><span>Parte 01 da ISO</span><span class="artifact-side"><span class="num">1,8 GB</span><span>Baixar</span></span></a>
+            <a href="https://github.com/gnustella-lab/Linux-Roseus/releases/download/v0.1.2/roseus-0.1.2-amd64.iso.part01"><span>Parte 01 da ISO</span><span class="artifact-side"><span class="num">1,76 GB</span><span>Baixar</span></span></a>
             <a href="https://github.com/gnustella-lab/Linux-Roseus/releases/download/v0.1.2/roseus-0.1.2-amd64.iso.sha256"><span>Checksum SHA256</span><span class="artifact-side"><span class="num">89 B</span><span>Baixar</span></span></a>
           </div>
           <ol class="steps">
@@ -168,8 +171,25 @@ sha256sum -c roseus-0.1.2-amd64.iso.sha256</code></pre>
                 <pre><code>copy /b roseus-0.1.2-amd64.iso.part00+roseus-0.1.2-amd64.iso.part01 roseus-0.1.2-amd64.iso</code></pre>
               </div>
             </li>
+            <li class="is-wide">
+              <h3>Atualize de uma versão anterior com zsync</h3>
+              <p class="note">O <code>.zsync</code> descreve o arquivo em blocos. O cliente lê a cópia antiga que você já tem, compara bloco a bloco e baixa só o que mudou; no fim confere o SHA-1 e só entrega o arquivo se ele bater. O ganho depende de quanto a imagem mudou: uma remasterização que mexe no squashfs inteiro economiza pouco, e não há número garantido.</p>
+              <p class="note">Um <code>.zsync</code> cobre <strong>um arquivo</strong>, servido com suporte a <code>Range</code>. Como a release publica a ISO em partes, cada parte ganha o seu próprio <code>.zsync</code>: é assim que a atualização incremental funciona sem precisar de um espelho do arquivo inteiro.</p>
+              <p class="note"><strong>Limitação do cliente:</strong> o <code>zsync</code> 0.6.2 do Debian trixie só fala HTTP — o binário não linka nenhuma biblioteca TLS e não faz túnel <code>CONNECT</code>. Contra uma URL <code>https://</code> ele falha com <code>failed to retrieve</code>, e o GitHub só serve assets por HTTPS. Na prática, os <code>.zsync</code> da release só são aproveitados por um cliente zsync com TLS (versões mais novas linkam OpenSSL) ou por um espelho HTTP do projeto. No trixie, com o pacote <code>zsync</code> da própria Debian, baixe as partes normalmente.</p>
+              <div class="code-block">
+                <div class="code-head"><span>Terminal</span><button class="copy-btn" type="button">Copiar</button></div>
+                <pre><code># para cada parte: baixe o .zsync novo e reuse a parte antiga
+zsync -i roseus-0.1.2-amd64.iso.part00 roseus-0.2.0-amd64.iso.part00.zsync
+zsync -i roseus-0.1.2-amd64.iso.part01 roseus-0.2.0-amd64.iso.part01.zsync
+
+# no fim, junte e confira como sempre
+cat roseus-0.2.0-amd64.iso.part* &gt; roseus-0.2.0-amd64.iso
+sha256sum -c roseus-0.2.0-amd64.iso.sha256</code></pre>
+              </div>
+              <p class="note">A 0.1.2 saiu sem <code>.zsync</code>: os arquivos passam a acompanhar cada parte a partir da 0.2.0. O <code>.sha256</code> continua sendo a verificação final da mídia gravada; o zsync garante o download, não o pendrive.</p>
+            </li>
           </ol>
-          <p class="checksum num">SHA256 b045e8ed9bac45f59d8c2b100e0820e406d8f5bab519a41fc859fd3feb00a687</p>
+          <p class="checksum num">SHA256 970686404032c993c0e0434d01162dba1e708a8c0f7748244fed97b0a61d851a</p>
           <p class="note">Grave a ISO com <code>dd</code>, balenaEtcher ou Rufus em modo DD. No primeiro boot: usuário <code>roseus</code>, senha <code>live</code>, <code>sudo</code> sem senha. Instalador em Install Roseus.</p>
           <p class="note">A mídia live usa GRUB assinado pela Debian. No sistema instalado, desative o Secure Boot no firmware para dar boot. <a href="https://github.com/gnustella-lab/Linux-Roseus/releases/tag/v0.1.2">Veja as limitações conhecidas na release</a>.</p>
         </div>

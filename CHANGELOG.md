@@ -4,6 +4,40 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.2.0] - 2026-12-06
+
+Marco "Repositório e metapacotes": a distro passa a ter os três metapacotes e um
+repositório APT próprio, assinado, publicado pelo GitHub Pages.
+
+### Adicionado
+
+- **Repositório APT assinado** em `docs/apt/`, servido em
+  `https://roseus.stella404.tech/apt` pelo Pages que já publica a landing.
+  Suite `roseus`, componente `main`, arch `amd64`, gerado por `reprepro` e
+  assinado por `apt/hooks/sign.sh` (chave offline ed25519,
+  fingerprint `59059ED0…`).
+- **`scripts/repo-publish.sh`** publica todo o `overlay/packages.chroot/`,
+  exporta o keyring público e valida a árvore com o apt num sandbox sem root.
+  Testado: o apt resolve `roseus-desktop`, `roseus-dev` e `roseus-installer`
+  em 0.1.2 a partir do `InRelease` assinado.
+- **by-hash e `Valid-Until`** via hook de assinatura. O reprepro não emite
+  nenhum dos dois, e os dois são necessários: o Pages responde
+  `cache-control: max-age=600` (sem by-hash o apt recusa com
+  `Hash Sum incorreto`), e sem `Valid-Until` um `InRelease` vazado vale para
+  sempre. O hook usa `LC_ALL=C` porque nome de mês localizado derruba o repo.
+- **`docs/.nojekyll`** — sem ele o Pages roda Jekyll e descarta caminhos com
+  `_` ou `.`.
+- **`overlay/archives/roseus.list` + `roseus.key`** levam o repositório à
+  imagem e ao sistema instalado, com `signed-by` casando com
+  `/etc/apt/trusted.gpg.d/roseus.key.asc`.
+- `paths-ignore: ["docs/apt/**"]` no trigger de push: publicar o repo não
+  rebuilda a ISO (20-25 min de runner por nada).
+
+### Corrigido
+
+- O workflow instalava as dependências sem `reprepro` e `zsync`, então o CI não
+  conseguiria publicar o repo nem gerar os `.zsync`.
+
 ## [0.1.2] - 2026-12-06
 
 Release de correção: troca o cliente de email padrão do Thunderbird por um app

@@ -91,6 +91,58 @@ release publica `flectar-mail_0.1.0.beta.1_amd64.deb`, o CI gera
 
 O app é Rust com UI Slint e renderiza HTML com Blitz, sem WebView.
 
+### Repositório APT
+
+`docs/apt/` é um repositório APT assinado, servido pelo GitHub Pages que já
+publica a landing em `https://roseus.stella404.tech`. Suite única `roseus`,
+componente `main`, arch `amd64`.
+
+```sh
+export GNUPGHOME="$HOME/.gnupg-roseus-archive"
+export ROSEUS_SIGN_KEY=59059ED0B14311617C52D9BD93C70133829DD6B8
+./scripts/repo-publish.sh
+```
+
+O script publica todo o `overlay/packages.chroot/` (nunca um subconjunto: o
+`roseus-desktop` depende de `roseus-calculator` e `flectar-mail`, então um
+índice parcial deixa a instalação irresolvível), exporta o keyring público e
+valida a árvore com o próprio apt num sandbox sem root.
+
+Quatro detalhes que não são opcionais:
+
+- **`docs/.nojekyll`** — sem ele o Pages roda Jekyll na árvore e descarta
+  caminhos com `_` ou `.`.
+- **by-hash** — o Pages responde `cache-control: max-age=600`; sem by-hash um
+  cliente com `InRelease` em cache busca o `Packages` novo e o apt recusa com
+  `Hash Sum incorreto`. O hook `apt/hooks/sign.sh` gera os arquivos e poda os
+  com mais de 24 h (o reprepro não apaga o que não gerencia).
+- **`Valid-Until` com `LC_ALL=C`** — em locale pt_BR o campo sai
+  `seg, 21 dez 2026` e o apt recusa o repositório inteiro com "fornece apenas
+  informações fracas de segurança".
+- **`apt/db/` fora do git** — é reconstruível a partir do `pool/`.
+
+O repositório entra na imagem por `overlay/archives/roseus.list` + `roseus.key`
+(sufixo `.list`, não `.list.chroot`: só o `.list` permanece no sistema
+instalado). O `verify.sh` exige a chave PGP, o `signed-by` casando com
+`roseus.key.asc`, a versão dos metapacotes igual ao `VERSION` e a presença do
+`InRelease`.
+
+No cliente instalado:
+
+```sh
+sudo install -d -m 755 /etc/apt/keyrings
+sudo curl -fsSL https://roseus.stella404.tech/apt/roseus-archive-keyring.gpg \
+  -o /etc/apt/keyrings/roseus-archive-keyring.gpg
+echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/roseus-archive-keyring.gpg] https://roseus.stella404.tech/apt roseus main' \
+  | sudo tee /etc/apt/sources.list.d/roseus.list
+sudo apt update && sudo apt install roseus-desktop
+```
+
+A chave privada fica em `~/.gnupg-roseus-archive` (chmod 700) na máquina do
+mantenedor e **nunca** entra no repositório. O backup
+`~/roseus-archive-secret.asc` precisa estar fora da máquina: sem ele, perder o
+chaveiro significa nunca mais publicar atualização para quem já instalou.
+
 Três arquivos decidem o comportamento:
 
 - `/etc/xdg/mimeapps.list` — `x-scheme-handler/mailto` aponta para

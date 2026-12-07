@@ -23,6 +23,12 @@ if [ ! -f "$ROOT/overlay/includes.chroot/usr/share/calamares/branding/roseus/log
 	python3 scripts/gen-assets.py
 fi
 
+# Os metapacotes são gerados, não versionados (ver resources/metapackages/).
+# auto/config copia overlay/packages.chroot para config/ antes do lb build, então
+# eles precisam existir aqui. O script é determinístico e não usa rede: rodar
+# sempre custa milissegundos e evita um build com metapacote velho.
+./scripts/build-metapackages.sh
+
 ./auto/config
 lb build
 
@@ -47,4 +53,25 @@ rm -f "$ROOT"/*.contents "$ROOT"/*.files "$ROOT"/*.packages "$ROOT"/*.log
 	sha256sum "$(basename "$OUT")" > "$(basename "$OUT").sha256"
 )
 
+# O .zsync permite que quem ja tem uma versao anterior baixe so os blocos que
+# mudaram. E opcional: sem zsyncmake o build segue, so avisa.
+#
+# Um .zsync cobre UM arquivo inteiro. O ISO inteiro so e util para quem
+# espelha o arquivo completo; como a release publica o ISO em partes de
+# 1800M, o .zsync que o usuario final aproveita e o de cada parte — esse e
+# gerado no workflow, depois do split, com scripts/make-zsync.sh.
+# ROSEUS_ZSYNC_URL_BASE define o prefixo das URLs gravadas no .zsync.
+# Nada disso pode derrubar o build: make-zsync.sh sempre sai com 0.
+zsync_args=()
+if [ -n "${ROSEUS_ZSYNC_URL_BASE:-}" ]; then
+	zsync_args=(--url-base "$ROSEUS_ZSYNC_URL_BASE")
+elif [ -n "${ROSEUS_ZSYNC_URL:-}" ]; then
+	zsync_args=("$ROSEUS_ZSYNC_URL")
+fi
+"$ROOT/scripts/make-zsync.sh" ${zsync_args[@]+"${zsync_args[@]}"} "$OUT" || true
+
 printf 'ISO: %s\nSHA256: %s\n' "$OUT" "${OUT}.sha256"
+if [ -f "${OUT}.zsync" ]; then
+	printf 'ZSYNC: %s\n' "${OUT}.zsync"
+fi
+

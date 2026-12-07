@@ -1,0 +1,27 @@
+# Pacotes do metapacote roseus-installer que só existem na sessão live.
+#
+# Este arquivo é o campo Recommends. O apt instala Recommends por padrão e
+# auto/config passa --apt-recommends true, então a imagem live recebe estes
+# cinco pacotes exatamente como recebia pela lista 20-roseus-live.list.chroot.
+#
+# Eles NÃO podem estar em Depends. O `try_remove` do módulo `packages` do
+# Calamares (overlay/includes.chroot/etc/calamares/modules/packages.conf) tenta
+# removê-los do sistema instalado, e o apt responde removendo também o pacote
+# que depende deles — este metapacote. Pior: o PMApt.remove roda `autoremove`
+# logo depois, e o autoremove purga tudo que entrou só como dependência do
+# metapacote: kernel, GRUB, parted, cryptsetup. A máquina instalada fica sem
+# bootloader, e o `try_remove` engole qualquer erro com um aviso, então o
+# Calamares termina "com sucesso".
+#
+# Em Recommends a remoção atinge só o calamares/live-*; o metapacote continua
+# instalado com um Recommends não satisfeito, que o apt permite, e o autoremove
+# não tem o que purgar. Verificado com repositório sintético e apt simulado.
+#
+# Se algum dia auto/config passar a usar --apt-recommends false, estes nomes
+# precisam voltar a uma package-list explícita (ou o instalador some da ISO).
+
+calamares
+live-boot
+live-config
+live-config-systemd
+live-tools

@@ -2,12 +2,15 @@ VERSION := $(shell cat VERSION)
 ISO := dist/roseus-$(VERSION)-amd64.iso
 PYTHON ?= python3
 
-.PHONY: all assets config build verify test clean distclean help calculator flectar
+.PHONY: all assets config build verify test clean distclean help calculator flectar metapackages
 
 all: build
 
 assets:
 	$(PYTHON) scripts/gen-assets.py
+
+metapackages:
+	./scripts/build-metapackages.sh
 
 calculator:
 	./scripts/build-calculator-deb.sh
@@ -15,7 +18,10 @@ calculator:
 flectar:
 	./scripts/fetch-flectar-mail.sh
 
-config:
+# auto/config copia overlay/packages.chroot para config/. As listas migradas
+# vão depender dos metapacotes, então eles precisam existir antes da cópia —
+# sem isso `make config && lb build` falharia com "pacote não encontrado".
+config: metapackages
 	./auto/config
 
 build:
@@ -36,6 +42,7 @@ distclean: clean
 help:
 	@printf '%s\n' \
 		'make assets    Gera wallpaper, logos e branding' \
+		'make metapackages Gera os metapacotes roseus-desktop/dev/installer' \
 		'make calculator Gera o .deb do Roseus Calculator para a imagem' \
 		'make flectar   Baixa o .deb do Flectar Mail (cliente de email)' \
 		'make config    Configura o live-build e aplica o overlay' \

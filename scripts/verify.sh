@@ -56,6 +56,34 @@ else
 	fail=1
 fi
 
+# Os metapacotes sao gerados por scripts/build-metapackages.sh e ignorados pelo
+# git, entao precisam existir em disco antes do lb build. Sem esta checagem um
+# deles ausente so apareceria como falha de dependencia no meio do lb build.
+for meta in desktop dev installer; do
+	meta_debs=(overlay/packages.chroot/"roseus-${meta}"_*_all.deb)
+	if [ ${#meta_debs[@]} -eq 1 ]; then
+		if [ "$(dpkg-deb -f "${meta_debs[0]}" Package 2>/dev/null)" = "roseus-${meta}" ]; then
+			printf 'ok    %s (metapacote)\n' "${meta_debs[0]}"
+		else
+			printf 'FALHA %s (control ilegivel ou pacote errado)\n' "${meta_debs[0]}"
+			fail=1
+		fi
+	else
+		printf 'FALHA overlay/packages.chroot/roseus-%s_*_all.deb (%d arquivos; esperado 1)\n' \
+			"$meta" "${#meta_debs[@]}"
+		fail=1
+	fi
+done
+
+# Valida a estrutura dos metapacotes sem rede e sem escrever nada. Pega lista
+# malformada antes de o lb build reclamar.
+if ./scripts/build-metapackages.sh --check >/dev/null 2>&1; then
+	printf 'ok    metapacotes consistentes com resources/metapackages/\n'
+else
+	printf 'FALHA metapacote invalido (rode ./scripts/build-metapackages.sh --check)\n'
+	fail=1
+fi
+
 # O Thunderbird foi substituido pelo Flectar Mail. Se ele voltar para uma lista
 # de pacotes, a imagem passa a ter dois clientes e o padrao fica ambiguo.
 if grep -rqE '^thunderbird(-l10n-[a-z-]+)?$' overlay/package-lists/; then
@@ -93,6 +121,56 @@ if grep -q 'update-desktop-database' \
 else
 	printf 'FALHA hook do email nao roda update-desktop-database\n'
 	fail=1
+fi
+
+# O repositorio APT entra na imagem por overlay/archives e permanece no
+# sistema instalado. O keyring tem de ser armored para o live-build copiar
+# como .asc, e o signed-by tem de casar com esse nome.
+if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' overlay/archives/roseus.key 2>/dev/null; then
+	printf 'ok    overlay/archives/roseus.key (chave pgp)\n'
+else
+	printf 'FALHA overlay/archives/roseus.key (chave pgp ausente)\n'
+	fail=1
+fi
+if grep -q 'signed-by=/etc/apt/trusted.gpg.d/roseus.key.asc' \
+	overlay/archives/roseus.list 2>/dev/null; then
+	printf 'ok    overlay/archives/roseus.list (signed-by casa com a chave)\n'
+else
+	printf 'FALHA overlay/archives/roseus.list nao aponta para roseus.key.asc\n'
+	fail=1
+fi
+
+# A versao do metapacote no .deb tem de casar com VERSION: o apt nao rebaixa,
+# entao publicar o repo antes do bump deixa o sistema instalado para sempre
+# atras, sem mensagem de erro.
+ver="$(cat VERSION 2>/dev/null || true)"
+for meta in desktop dev installer; do
+	meta_deb=$(ls overlay/packages.chroot/roseus-${meta}_*_all.deb 2>/dev/null | head -1)
+	[ -n "$meta_deb" ] || continue
+	deb_ver="$(dpkg-deb -f "$meta_deb" Version 2>/dev/null || true)"
+	if [ "$deb_ver" = "$ver" ]; then
+		printf 'ok    roseus-%s %s == VERSION\n' "$meta" "$deb_ver"
+	else
+		printf 'FALHA roseus-%s: .deb em %s, VERSION em %s\n' "$meta" "$deb_ver" "$ver"
+		fail=1
+	fi
+done
+
+# Se o repo ja foi publicado, exige .nojekyll e a arvore assinada. Sem
+# .nojekyll o Pages roda Jekyll e descarta caminhos com _ ou .
+if [ -d docs/apt ]; then
+	if [ -f docs/.nojekyll ]; then
+		printf 'ok    docs/.nojekyll presente\n'
+	else
+		printf 'FALHA docs/apt existe mas docs/.nojekyll nao (Pages rodaria Jekyll)\n'
+		fail=1
+	fi
+	if [ -f docs/apt/dists/roseus/InRelease ]; then
+		printf 'ok    docs/apt/dists/roseus/InRelease presente\n'
+	else
+		printf 'FALHA docs/apt sem InRelease assinado\n'
+		fail=1
+	fi
 fi
 
 if grep -q 'packages.chroot' auto/config; then

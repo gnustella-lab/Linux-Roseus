@@ -1,31 +1,7 @@
-calamares
-live-boot
-live-config
-live-config-systemd
-live-tools
-sudo
-rsync
-squashfs-tools
-parted
-gdisk
-dosfstools
-mtools
-e2fsprogs
-xfsprogs
-btrfs-progs
-f2fs-tools
-cryptsetup
-cryptsetup-initramfs
-lvm2
-mdadm
-initramfs-tools
-linux-image-amd64
-linux-headers-amd64
-grub-common
-grub2-common
-grub-pc-bin
-grub-efi-amd64-bin
-grub-efi-amd64-signed
-shim-signed
-efibootmgr
-os-prober
+# Agregado em roseus-installer (resources/metapackages/roseus-installer/packages
+# e .../recommends). A fonte da verdade dos nomes agora e o metapacote; esta
+# lista so o instala. Os cinco pacotes de sessao live (calamares, live-boot,
+# live-config, live-config-systemd, live-tools) vem por Recommends do
+# metapacote, que o --apt-recommends true da auto/config instala na imagem.
+# --audit-lists compara os dois e falha se divergirem.
+roseus-installer

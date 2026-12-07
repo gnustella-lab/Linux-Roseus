@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    # Publicar o repositorio APT mexe so em docs/apt/ e nao muda a imagem.
+    # Sem isto cada publicacao de repo gasta 20-25 min de runner num ISO
+    # identico. paths-ignore nao e avaliado em push de tag, entao o release
+    # continua disparando normalmente.
+    paths-ignore:
+      - "docs/apt/**"
   pull_request:
   workflow_dispatch:
 
@@ -51,7 +57,7 @@ jobs:
             live-build debootstrap cpio apt-utils bzip2 file xorriso squashfs-tools mtools dosfstools \
             syslinux syslinux-common syslinux-utils isolinux \
             grub-common grub-pc-bin grub-efi-amd64-bin \
-            gnupg debian-archive-keyring rsync wget python3-yaml python3-pil p7zip-full gh
+            gnupg debian-archive-keyring rsync wget python3-yaml python3-pil p7zip-full gh zsync reprepro
 
       - name: Verificar configuracao
         run: bash scripts/verify.sh
@@ -76,6 +82,18 @@ jobs:
             echo "FALHA: roseus-calculator nao esta na imagem" >&2
             exit 1
           fi
+
+          # Os metapacotes agregam as listas 00/10/20. Se um deles nao chegar ao
+          # squashfs, a migracao das listas quebrou em silencio.
+          for meta in desktop dev installer; do
+            if grep -q "^roseus-${meta}" /tmp/image-packages.txt; then
+              echo "ok: roseus-${meta} esta na imagem"
+              grep "^roseus-${meta}" /tmp/image-packages.txt
+            else
+              echo "FALHA: roseus-${meta} nao esta na imagem" >&2
+              exit 1
+            fi
+          done
 
           if grep -q '^gnome-calculator' /tmp/image-packages.txt; then
             echo "FALHA: gnome-calculator tambem esta na imagem" >&2

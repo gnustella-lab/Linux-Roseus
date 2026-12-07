@@ -1,0 +1,24 @@
+Origin: Roseus
+Label: Roseus Linux
+Suite: roseus
+Codename: roseus
+Architectures: amd64
+Components: main
+Description: Roseus Linux - repositorio oficial de pacotes
+# A assinatura e delegada a um hook porque o reprepro nao emite
+# Acquire-By-Hash nem Valid-Until, e ambos sao necessarios:
+#
+#   by-hash: o GitHub Pages responde cache-control: max-age=600. Sem by-hash,
+#            um cliente com InRelease em cache busca o Packages novo e recebe
+#            "Hash Sum incorreto" (apt update sai 100).
+#   Valid-Until: sem o campo, um InRelease vazado continua valido para sempre.
+#
+# O hook escreve os dois campos no Release e so entao assina. Recebe
+# Release.new, InRelease.new e Release.gpg.new; o reprepro renomeia depois.
+#
+# NAO coloque caminho relativo em SignWith:. O reprepro resolve o comando a
+# partir do cwd do processo, que difere entre `includedeb` e `export`, e um
+# relativo quebra em um dos dois. O scripts/repo-publish.sh substitui o
+# placeholder abaixo pelo caminho absoluto de apt/conf/sign.sh antes de rodar.
+# Este arquivo versionado guarda o placeholder.
+SignWith: ! @ROSEUS_SIGN_HOOK@

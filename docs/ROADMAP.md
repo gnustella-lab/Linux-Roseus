@@ -35,13 +35,27 @@
   - [x] Verificado no manifesto de `v0.1.1`: `roseus-calculator 51.1.0`
         presente, `gnome-calculator` ausente
 
-## 0.2.0 — Repositório e metapacotes
+## 0.2.0 — Repositório e metapacotes (atual)
 
-- [ ] Repositório APT próprio (assinado) para os pacotes Roseus
-- [ ] Metapacotes `roseus-desktop`, `roseus-dev`, `roseus-installer`
-- [ ] Migrar listas de pacotes para dependências dos metapacotes
+- [x] Repositório APT próprio (assinado) para os pacotes Roseus
+  - [x] Gerado por `reprepro` em `docs/apt/`, servido pelo Pages em
+        `https://roseus.stella404.tech/apt`
+  - [x] Chave offline ed25519 (`59059ED0…`); privada fora do git
+  - [x] by-hash e `Valid-Until` via hook (o reprepro não emite os dois)
+  - [x] `scripts/repo-publish.sh` valida com o apt num sandbox sem root
+- [x] Metapacotes `roseus-desktop`, `roseus-dev`, `roseus-installer`
+  - [x] Gerados por `scripts/build-metapackages.sh`, determinísticos
+  - [x] `calamares`/`live-*` em `Recommends`: em `Depends` o `try_remove` do
+        Calamares cascatearia e o `autoremove` purgaria kernel e GRUB
+- [x] Migrar listas de pacotes para dependências dos metapacotes
 - [ ] Release automatizada com zsync e checksums no CI
+  - [x] `.zsync` por parte, gerado no workflow; `paths-ignore` no repo
+  - [ ] Publicação automática do repo pelo CI (depende de secret GPG)
+  - [x] Limitação documentada: o `zsync` 0.6.2 do trixie não linka TLS e o
+        GitHub só serve HTTPS, então o `.zsync` só serve a clientes com TLS
 - [ ] Página de download e notas de release
+  - [x] Seção de download corrigida (tamanho e hash da 0.1.2, etapa de zsync)
+  - [ ] Ordem de instalação do repo e política de retenção na página
 
 ## 0.3.0 — Experiência de primeiro boot
 

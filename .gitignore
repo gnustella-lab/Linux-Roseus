@@ -11,3 +11,20 @@
 /*.files
 /*.packages
 /*.log
+
+# Os metapacotes são GERADOS por scripts/build-metapackages.sh a partir de
+# resources/metapackages/ e reconstruídos byte a byte iguais. Não são
+# versionados: commitar o .deb esconderia o Depends num binário. scripts/build.sh
+# roda o gerador antes de auto/config, então o CI também os produz.
+/overlay/packages.chroot/roseus-desktop_*.deb
+/overlay/packages.chroot/roseus-dev_*.deb
+/overlay/packages.chroot/roseus-installer_*.deb
+
+# O banco do reprepro e reconstruivel a partir do pool/; nao vai para o git.
+/apt/db/
+# conf/sign.sh e um wrapper gerado a cada publicacao.
+/apt/conf/sign.sh
+
+# O gerado em tempo de publicacao (com o caminho absoluto do hook).
+/apt/conf/distributions
+/apt/conf/distributions.gerado

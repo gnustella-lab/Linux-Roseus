@@ -1,0 +1,99 @@
+# Pacotes do metapacote roseus-dev.
+#
+# Fonte da verdade do campo Depends; o script scripts/build-metapackages.sh lê
+# esta lista, na ordem, e gera o control. Um pacote por linha, só o nome.
+#
+# Equivale a overlay/package-lists/10-roseus-dev.list.chroot, sem diferenças de
+# conteúdo: todo nome desta lista existe no Debian trixie e nenhum é específico
+# de live, então o metapacote é instalável em cima de um Debian comum e entrega
+# a mesma toolchain da imagem.
+#
+# rsync também está em roseus-installer porque aparece nas duas listas de
+# origem. Sobreposição entre metapacotes é normal nos task packages do Debian e
+# evita que roseus-installer precise arrastar a toolchain inteira.
+
+build-essential
+git
+git-lfs
+gh
+curl
+wget
+ca-certificates
+gnupg
+openssh-client
+rsync
+vim
+neovim
+tmux
+zsh
+htop
+btop
+jq
+ripgrep
+fd-find
+fzf
+tree
+unzip
+zip
+xz-utils
+zstd
+p7zip-full
+file
+less
+lsof
+strace
+ltrace
+gdb
+valgrind
+shellcheck
+make
+cmake
+ninja-build
+meson
+pkg-config
+autoconf
+automake
+libtool
+clang
+lld
+llvm
+python3
+python3-pip
+python3-venv
+python3-dev
+pipx
+nodejs
+npm
+golang
+rustc
+cargo
+default-jdk
+maven
+gradle
+sqlite3
+postgresql-client
+mariadb-client
+redis-tools
+httpie
+docker.io
+docker-compose
+podman
+buildah
+skopeo
+qemu-system-x86
+qemu-utils
+libvirt-daemon-system
+virt-manager
+virtinst
+bind9-dnsutils
+net-tools
+iproute2
+iputils-ping
+traceroute
+socat
+netcat-openbsd
+tcpdump
+nmap
+moreutils
+direnv
+git-crypt
