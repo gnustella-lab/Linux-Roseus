@@ -230,19 +230,60 @@ jobs:
             fi
           done
 
-          # O que NAO da para verificar aqui, e por que:
-          #   - tema Roseus, icon theme Roseus, slideshow do Calamares e
-          #     docs/SECURE-BOOT.md sao ARQUIVOS, nao pacotes. O manifesto
-          #     live/filesystem.packages lista so pacotes instalados pelo dpkg;
-          #     arquivo de overlay nunca aparece nele. O squashfs tambem nao e
-          #     listavel pelo 7z (so o ISO, e o squashfs dentro dele e opaco).
-          #     Esses arquivos sao verificados estaticamente em
-          #     scripts/verify.sh (bloco 0.3.0) e nos fragmentos
-          #     scripts/checks/{theme,icons,slideshow,secureboot}.sh, que rodam
-          #     no passo "Verificar configuracao". Aqui so os pacotes.
-          #   - flathub.flatpakrepo e arquivo; o hook 9940 que o registra roda
-          #     no chroot e nao deixa rastro no manifesto. Verificado no
-          #     fragmento scripts/checks/flatpak.sh.
+          # ------------------------------------------------------------------
+          # Icon theme Roseus dentro do squashfs.
+          #
+          # O comentario que ficava aqui dizia que "o squashfs nao e listavel
+          # pelo 7z, so o ISO, e o squashfs dentro dele e opaco". Isso estava
+          # errado: o 7z 23.01 abre SquashFS e lista/extrai arquivo por
+          # arquivo. Enquanto a afirmacao ficou de pe, nada provava que o tema
+          # chegava a imagem — so o verify estatico, que olha a arvore do
+          # repositorio, nao o que foi para o chroot.
+          #
+          # A prova que importa e o CONTEUDO: um icone do Fluent tem de estar
+          # no formato novo (SVG com fill da distro). Se o live-build copiar o
+          # overlay errado, ou o generate-fluent.py nao rodar antes do build,
+          # o arquivo ou existe como PNG antigo ou nao existe — nos dois casos
+          # a imagem sai com o tema incompleto e o build passava verde.
+          # ------------------------------------------------------------------
+          echo "== icon theme Roseus no squashfs =="
+          7z e -so "$iso" live/filesystem.squashfs > /tmp/fs.squashfs
+          echo "squashfs: $(stat -c%s /tmp/fs.squashfs) bytes"
+
+          total_icons=$(7z l /tmp/fs.squashfs 2>/dev/null | grep -c 'icons/Roseus/')
+          echo "arquivos em usr/share/icons/Roseus: ${total_icons:-0}"
+          if [ "${total_icons:-0}" -lt 1000 ]; then
+            echo "FALHA: o tema Roseus chegou a imagem com ${total_icons:-0} arquivos (esperado >1000)" >&2
+            exit 1
+          fi
+          echo "ok: tema Roseus presente na imagem"
+
+          # o index.theme tem de ser o do tema (nome e heranca)
+          if 7z e -so /tmp/fs.squashfs usr/share/icons/Roseus/index.theme 2>/dev/null | grep -q '^Name=Roseus'; then
+            echo "ok: index.theme da Roseus na imagem"
+          else
+            echo "FALHA: index.theme do tema Roseus ausente ou errado no squashfs" >&2
+            exit 1
+          fi
+
+          # a camada Fluent: o desenho tem de ser o SVG colorido, nao o PNG
+          # antigo do mint-y (que era rosa tambem, mas em PNG e de outra forma,
+          # entao a cor sozinha nao distingue — o formato e o `fill` distinguem)
+          amostra="usr/share/icons/Roseus/places/48/folder.svg"
+          if ! 7z l /tmp/fs.squashfs 2>/dev/null | grep -q 'places/48/folder\.svg'; then
+            echo "FALHA: places/48/folder.svg ausente — a camada Fluent nao entrou na imagem" >&2
+            exit 1
+          fi
+          conteudo=$(7z e -so /tmp/fs.squashfs "$amostra" 2>/dev/null)
+          case "$conteudo" in
+            *'fill="#e978a0"'*)
+              echo "ok: icone Fluent com a cor da distro dentro da imagem" ;;
+            *)
+              echo "FALHA: $amostra nao tem fill=\"#e978a0\"; a cor da distro nao foi aplicada" >&2
+              printf '%s' "$conteudo" | head -c 120 >&2; echo >&2
+              exit 1 ;;
+          esac
+
 
       - name: Publicar artefatos
         uses: actions/upload-artifact@v4
