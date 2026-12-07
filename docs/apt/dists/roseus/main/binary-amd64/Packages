@@ -44,7 +44,7 @@ Description: Roseus Calculator - calculadora científica em Rust
  Shell e do Cinnamon.
 
 Package: roseus-desktop
-Version: 0.2.0
+Version: 0.3.0
 Architecture: all
 Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
 Depends: cinnamon, cinnamon-common, cinnamon-control-center,
@@ -55,19 +55,21 @@ Depends: cinnamon, cinnamon-common, cinnamon-control-center,
  gnome-terminal, gnome-system-monitor, gnome-disk-utility, baobab, file-roller,
  evince, eog, pipewire, pipewire-pulse, wireplumber, pavucontrol, alsa-utils,
  bluetooth, bluez, blueman, fonts-noto, fonts-noto-color-emoji,
- fonts-liberation2, fonts-dejavu-core, fonts-firacode, locales, console-setup,
- keyboard-configuration, tzdata, cups, printer-driver-all,
- system-config-printer, simple-scan, ufw, gufw, timeshift, flatpak, gparted,
- synaptic, roseus-calculator, flectar-mail
+ fonts-liberation2, fonts-dejavu-core, fonts-firacode, fonts-cantarell,
+ locales, console-setup, keyboard-configuration, tzdata, cups,
+ printer-driver-all, system-config-printer, simple-scan, ufw, gufw, timeshift,
+ flatpak, gnome-software, gnome-software-plugin-flatpak,
+ gnome-software-plugin-fwupd, gparted, synaptic, roseus-calculator,
+ flectar-mail, roseus-welcome
 Homepage: https://roseus.stella404.tech/
 Installed-Size: 20
 Priority: optional
 Section: metapackages
-Filename: pool/main/r/roseus-desktop/roseus-desktop_0.2.0_all.deb
-Size: 2568
-SHA256: 599f9a6b12a10f3bb80028c26b4aa0418faabc92dc8aefa3ea3eed94282a04be
-SHA1: 6fdcc24158342341449f1bb0a18851f6a02a687b
-MD5sum: 20fc442f4b9a1079b0b3a8308e70dc39
+Filename: pool/main/r/roseus-desktop/roseus-desktop_0.3.0_all.deb
+Size: 2604
+SHA256: 44c0763d843d2a33fa71fdf2e5b23b80d0d78aa6499b72a4bc6129e45c127df1
+SHA1: 1c19d911a387182ae74d213ea1a5dfcb73cfacdd
+MD5sum: 1d4370e2272d8331a5faa777db8754a2
 Description: Roseus Linux - ambiente desktop Cinnamon e aplicativos base
  Instala o ambiente grafico da Roseus Linux: Cinnamon, LightDM com o
  greeter da distro, sessao Xorg, rede, audio (PipeWire), impressao, fontes,
@@ -81,7 +83,7 @@ Description: Roseus Linux - ambiente desktop Cinnamon e aplicativos base
  roseus-installer e roseus-dev para isso.
 
 Package: roseus-dev
-Version: 0.2.0
+Version: 0.3.0
 Architecture: all
 Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
 Depends: build-essential, git, git-lfs, gh, curl, wget, ca-certificates, gnupg,
@@ -99,11 +101,11 @@ Homepage: https://roseus.stella404.tech/
 Installed-Size: 20
 Priority: optional
 Section: metapackages
-Filename: pool/main/r/roseus-dev/roseus-dev_0.2.0_all.deb
+Filename: pool/main/r/roseus-dev/roseus-dev_0.3.0_all.deb
 Size: 2500
-SHA256: 9d8fe4dbb31220ed6fadd903458726e19585cf5c19635e7c9a51db3566183c20
-SHA1: 69275a4027e11c90b539fbd9508ab5a726ca99b0
-MD5sum: 0648e27a07006ed886e9446d8f53fdfc
+SHA256: 5a574a67c4c41bf0929e37de26461e7582abd615d2125a6da827ac8e73e9f1bd
+SHA1: 2e7892dabb2fe642e90a52515b57e0c97549fe55
+MD5sum: a56cb271a3456bf3688ea5c8d9b6b324
 Description: Roseus Linux - toolchain de desenvolvimento e virtualizacao
  Toolchain completa da Roseus Linux: compiladores (gcc, clang, rustc,
  golang, JDK), interpretadores, editores, utilitarios de terminal, containers
@@ -114,7 +116,7 @@ Description: Roseus Linux - toolchain de desenvolvimento e virtualizacao
  live.
 
 Package: roseus-installer
-Version: 0.2.0
+Version: 0.3.0
 Architecture: all
 Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
 Depends: sudo, rsync, squashfs-tools, parted, gdisk, dosfstools, mtools,
@@ -127,11 +129,11 @@ Homepage: https://roseus.stella404.tech/
 Installed-Size: 20
 Priority: optional
 Section: metapackages
-Filename: pool/main/r/roseus-installer/roseus-installer_0.2.0_all.deb
+Filename: pool/main/r/roseus-installer/roseus-installer_0.3.0_all.deb
 Size: 2380
-SHA256: 5fea49eda72de91f96513e5341d66a0356c853e4619f3a3113abed89e59d963b
-SHA1: 7008bd0db5e80e79df3688b6887ea81fc6abdabb
-MD5sum: f7e9aa6107b73963cd87ccb795e04b76
+SHA256: fd8255a397f5bc67309072ae543b4c603677d369b45042e9d321aa99e252797e
+SHA1: e7bd0149bcec95afd144f9e3929ae09fe57842fa
+MD5sum: a96037577dac9482b6df698c8686ef2f
 Description: Roseus Linux - ferramentas de instalacao, disco e boot
  Ferramentas que a Roseus Linux usa para instalar e para dar boot:
  particionamento (parted, gdisk, dosfstools, mtools), sistemas de arquivos
@@ -144,4 +146,33 @@ Description: Roseus Linux - ferramentas de instalacao, disco e boot
  instalado e, se estivessem em Depends, o apt removeria este metapacote junto e
  o autoremove seguinte purgaria kernel e GRUB. Como o build usa
  --apt-recommends true, a imagem live os recebe igual.
+
+Package: roseus-welcome
+Version: 0.3.0
+Architecture: amd64
+Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
+Installed-Size: 584
+Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4)
+Recommends: gnome-software, pkexec | policykit-1, pciutils
+Suggests: calamares, dkms, fwupd
+Homepage: https://roseus.stella404.tech/
+Priority: optional
+Section: gnome
+Filename: pool/main/r/roseus-welcome/roseus-welcome_0.3.0_amd64.deb
+Size: 254006
+SHA256: 4224f6bf3303fb1c283e3484e8265a252b79db677f0f0c9b2c5f4caf615bdf9d
+SHA1: ade92f0264b9a6a83329d158651b933b53fc6b01
+MD5sum: c0d541b29abf401a1d58e5f3b9b661a4
+Description: Boas-vindas a Roseus Linux
+ Aplicativo de boas-vindas da Roseus Linux. Mostra a versao da distro (lida
+ de /usr/lib/os-release), o estado dos drivers de video e rede da maquina,
+ os atalhos do Cinnamon e os links do projeto, com um botao que abre o
+ instalador.
+ .
+ O diagnostico de drivers e somente leitura: lspci -k, dkms status e
+ fwupdmgr get-devices rodam como o usuario, sem sudo e sem pkexec. Nada e
+ instalado e nenhuma senha e pedida ao abrir a janela.
+ .
+ Inclui autostart em /etc/xdg/autostart para a sessao ao vivo. No sistema
+ instalado o Calamares remove esse arquivo, entao a janela nao reaparece.
 
