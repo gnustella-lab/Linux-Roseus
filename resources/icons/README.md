@@ -8,6 +8,41 @@ Nada aqui é editado à mão: a árvore é gerada por `generate.py` a partir do
 `.deb` da base. O que está versionado no repositório é o gerador, os SVGs dos
 ícones próprios (`src/`) e a árvore gerada (necessária para o build da ISO).
 
+## A camada Fluent
+
+Por cima da base, `generate-fluent.py` reescreve os ícones mais visíveis
+(pastas, unidades, avisos, sessão, categorias do menu) com o desenho do
+[Fluent System Icons](https://github.com/microsoft/fluentui-system-icons).
+
+O Fluent é MIT e o pacote npm `@fluentui/svg-icons` é versionado em
+`vendor/fluent-svg-icons/` — o build não depende de rede nem de conta em
+serviço nenhum. A camada roda **depois** do `generate.py`:
+
+```sh
+/usr/bin/python3 resources/icons/generate.py --base /tmp/roseus-icons/minty
+/usr/bin/python3 resources/icons/generate-fluent.py        # aplica o Fluent
+/usr/bin/python3 resources/icons/generate-fluent.py --check # valida sem escrever
+```
+
+Duas decisões que não são óbvias:
+
+- **cor.** Os SVGs do Fluent não declaram `fill`, então renderizam preto — que
+  some no painel escuro e não é a identidade da distro. O gerador injeta
+  `fill="#e978a0"` na raiz do SVG (os paths herdam). Os `-symbolic` ficam em
+  `currentColor` para o GTK tingir conforme o estado e o tema claro/escuro.
+- **tamanho.** O Fluent desenha em 16/20/24/28/32/48. Cada tamanho do tema usa
+  o nativo mais próximo (22→20, 64 e 96→48) em vez de reaproveitar o 24: um
+  ícone de 48px desenhado em 24 sai com traço grosso demais, e o de 16 sai fino.
+
+`--check` falha em duas condições que passariam despercebidas na tela: um nome
+no `fluent-map.py` que o tema não tem (mapa inventado) e um alvo que o pacote
+Fluent não tem (mapa velho). Nenhum dos dois quebra o build por si só — os dois
+deixam ícones sem substituição, em silêncio.
+
+O `vendor/fluent-svg-icons/` tem 87 MB dos 21.847 SVGs. É o preço de um build
+reproduzível sem rede; se o tamanho do repositório incomodar, o caminho é
+vendorizar só os ~1.500 arquivos que o mapa alcança.
+
 ## Como regenerar
 
 A base é grande (~70 MB de `.deb`, ~126 MB extraídos) e **não** é versionada.

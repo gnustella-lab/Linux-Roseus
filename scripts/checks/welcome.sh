@@ -10,7 +10,11 @@
 set -uo pipefail
 
 fail=0
-DEB="overlay/packages.chroot/roseus-welcome_0.3.0_amd64.deb"
+# A versao sai do VERSION, nao de um literal: com o nome fixo, subir a versao
+# da distro fazia este check procurar um .deb que ja nao existe e falhar por
+# motivo errado — o pacote certo estava la, com outro nome.
+VER="$(cat VERSION)"
+DEB="overlay/packages.chroot/roseus-welcome_${VER}_amd64.deb"
 
 if [ ! -s "$DEB" ]; then
 	printf 'FALHA %s (ausente; rode scripts/build-welcome-deb.sh)\n' "$DEB"
@@ -18,11 +22,11 @@ if [ ! -s "$DEB" ]; then
 fi
 printf 'ok    %s\n' "$DEB"
 
-# control: nome, versao e arch sao a interface fixa da 0.3.0. O dpkg-deb -f
+# control: nome, versao e arch sao a interface do pacote. O dpkg-deb -f
 # imprime "Campo: valor", entao comparar o valor exige cortar o prefixo.
 got="$(dpkg-deb -f "$DEB" Package Version Architecture 2>/dev/null | awk '{print $2}' | tr '\n' ' ')"
-if [ "$got" = "roseus-welcome 0.3.0 amd64 " ]; then
-	printf 'ok    %s (control: roseus-welcome 0.3.0 amd64)\n' "$DEB"
+if [ "$got" = "roseus-welcome ${VER} amd64 " ]; then
+	printf 'ok    %s (control: roseus-welcome %s amd64)\n' "$DEB" "$VER"
 else
 	printf 'FALHA %s (control inesperado: %s)\n' "$DEB" "$got"
 	fail=1

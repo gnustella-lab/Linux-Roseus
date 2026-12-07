@@ -116,6 +116,25 @@ else
 	erro "$SRC tem $qtd_src SVGs; esperados ao menos 11"
 fi
 
+# a camada Fluent: o mapa nao pode citar nome que o tema nao tem, nem alvo que
+# o pacote Fluent nao tem. As duas coisas deixam icones sem substituicao em
+# silencio, entao o check roda aqui e nao so na maquina de quem gerou.
+FLUENT_GEN="resources/icons/generate-fluent.py"
+FLUENT_VENDOR="vendor/fluent-svg-icons/icons"
+if /usr/bin/python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read())" "$FLUENT_GEN" 2>/dev/null; then
+	if [ -d "$FLUENT_VENDOR" ]; then
+		if saida=$(/usr/bin/python3 "$FLUENT_GEN" --check 2>&1); then
+			printf 'ok    %s (%s)\n' "$FLUENT_GEN" "$(printf '%s' "$saida" | tail -1)"
+		else
+			erro "$FLUENT_GEN --check: $(printf '%s' "$saida" | tail -3 | tr '\n' ' ')"
+		fi
+	else
+		printf 'ok    %s (vendor/ do Fluent ausente: camada nao aplicavel)\n' "$FLUENT_GEN"
+	fi
+else
+	erro "$FLUENT_GEN (ausente ou com erro de sintaxe)"
+fi
+
 # nenhum symlink quebrado: link morto = icone que o GTK ignora em silencio
 quebrados=$(find "$ICONS" -xtype l 2>/dev/null | wc -l)
 if [ "$quebrados" -eq 0 ]; then

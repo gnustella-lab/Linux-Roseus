@@ -4,6 +4,35 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.3.1] - 2026-12-07
+
+### Adicionado
+
+- **Camada Fluent no tema de ícones.** Os ícones que o usuário mais vê —
+  pastas, unidades, avisos, sessão, categorias do menu — passam a usar o
+  desenho do **Fluent System Icons** (MIT, da Microsoft), no tamanho nativo
+  de 24px e com o traço recolorido para o rosa da distro (`#e978a0`). Os
+  simbólicos ficam em `currentColor`, então o painel escuro os tinge sozinho.
+  O tema continua herdando de `Adwaita,hicolor` para tudo que não cobre.
+
+  A camada é gerada por `resources/icons/generate-fluent.py` a partir de
+  `vendor/fluent-svg-icons/` (21.847 SVGs, versionados com a licença MIT):
+  o build não depende de rede nem de login. `--check` valida que todo nome do
+  mapa existe no tema e que todo alvo existe no pacote — as duas formas de
+  erro que passariam despercebidas numa folha de contato.
+
+  Nada no produto menciona a origem Windows do desenho: o tema se chama
+  `Roseus`, o `Comment` do `index.theme` fala em Fluent, e o crédito MIT está
+  em `vendor/fluent-svg-icons/LICENSE`.
+
+### Corrigido
+
+- `resources/icons/contact-sheet.py`, a ferramenta que compara antes/depois
+  do tema, passava o tamanho do render como segundo argumento posicional de
+  `acha()` — que espera o diretório de tamanho. O resultado era procurar
+  `places/30/` e desenhar a metade "depois" sempre vazia, dando a impressão
+  falsa de que os ícones não tinham sido gerados.
+
 ## [0.3.0] - 2026-12-07
 
 Marco "Experiência de primeiro boot": a distro deixa de ser só uma seleção de
