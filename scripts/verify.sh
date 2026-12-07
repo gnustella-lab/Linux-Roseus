@@ -57,8 +57,16 @@ else
 fi
 
 # Os metapacotes sao gerados por scripts/build-metapackages.sh e ignorados pelo
-# git, entao precisam existir em disco antes do lb build. Sem esta checagem um
-# deles ausente so apareceria como falha de dependencia no meio do lb build.
+# git, entao precisam existir em disco antes do lb build. Gerar aqui (e barato e
+# deterministico) em vez de exigir que o chamador rode na ordem certa: o
+# workflow roda este verify ANTES do build.sh, que e quem os geraria.
+if ./scripts/build-metapackages.sh >/dev/null 2>&1; then
+	printf 'ok    metapacotes gerados\n'
+else
+	printf 'FALHA scripts/build-metapackages.sh (nao gerou os .deb)\n'
+	fail=1
+fi
+
 for meta in desktop dev installer; do
 	meta_debs=(overlay/packages.chroot/"roseus-${meta}"_*_all.deb)
 	if [ ${#meta_debs[@]} -eq 1 ]; then
