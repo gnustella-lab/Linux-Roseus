@@ -42,11 +42,15 @@ Divididos por domínio em `overlay/package-lists/`:
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `00-roseus-desktop.list.chroot` | Cinnamon, LightDM, áudio, rede, impressão, utilitários |
-| `10-roseus-dev.list.chroot` | compiladores, runtimes, containers, virtualização, CLI |
-| `20-roseus-live.list.chroot` | suporte a live, Calamares, GRUB, LUKS/LVM, kernel |
-| `30-roseus-firmware.list.chroot` | firmware não-livre e microcode |
-| `40-roseus-apps.list.chroot` | Helium, LibreOffice, VLC |
+| `00-roseus-desktop.list.chroot` | instala o metapacote `roseus-desktop` (Cinnamon, LightDM, áudio, rede, impressão, utilitários) |
+| `10-roseus-dev.list.chroot` | instala o metapacote `roseus-dev` (compiladores, runtimes, containers, virtualização, CLI) |
+| `20-roseus-live.list.chroot` | instala o metapacote `roseus-installer` (live, Calamares, GRUB, LUKS/LVM, kernel) |
+| `30-roseus-firmware.list.chroot` | firmware não-livre e microcode (nominal, sem metapacote) |
+| `40-roseus-apps.list.chroot` | Helium, Flectar Mail, LibreOffice, VLC e mpv (nominal, sem metapacote) |
+
+As três primeiras listas têm uma linha só: o conteúdo real está em
+`resources/metapackages/<pacote>/packages`, e `scripts/build-metapackages.sh`
+gera o `.deb` que a lista instala.
 
 Além das listas, `overlay/packages.chroot/` guarda `.deb` locais que o
 `live-build` instala no chroot como um repositório `file:` próprio (origin
@@ -303,7 +307,7 @@ Decisões deliberadas:
 
 ## Identidade
 
-A versão fica em dois arquivos: `VERSION` (0.1.2) e `CODENAME` (Rosalia). O
+A versão fica em dois arquivos: `VERSION` (0.2.0) e `CODENAME` (Rosalia). O
 `auto/config` injeta os valores nos templates `*.in`:
 
 - `/usr/lib/os-release` e `/etc/lsb-release`;

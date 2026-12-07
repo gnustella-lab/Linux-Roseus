@@ -2,20 +2,47 @@
 
 ## Pacotes
 
-Adicione uma linha por pacote em uma das listas em `overlay/package-lists/`:
+O desktop, a toolchain e o sistema live vêm de **metapacotes**, não de listas
+nominais. Para adicionar um pacote a uma dessas áreas, edite a lista do
+metapacote e regenere:
 
 ```
-# overlay/package-lists/40-roseus-apps.list.chroot
+# resources/metapackages/roseus-dev/packages
 gimp
-inkscape
 ```
+
+```sh
+make metapackages
+```
+
+`scripts/build-metapackages.sh` monta o `.deb` a partir dessa lista,
+determinístico, e o live-build o instala via `overlay/packages.chroot/`. O
+`verify.sh` gera os metapacotes sozinho antes de checá-los, então não há ordem
+de chamada a respeitar.
+
+As listas em `overlay/package-lists/` que correspondem a um metapacote têm uma
+linha só (`roseus-desktop`, `roseus-dev`, `roseus-installer`): elas instalam o
+metapacote, não nomes soltos. Editar essas listas para adicionar um pacote não
+funciona como esperado — o conteúdo real está em `resources/metapackages/`.
+
+Duas listas continuam nominais, porque não têm metapacote por decisão do
+roadmap:
+
+- `30-roseus-firmware.list.chroot` — firmware não-livre e microcode;
+- `40-roseus-apps.list.chroot` — Helium, Flectar Mail, LibreOffice, VLC e mpv.
 
 Regras:
 
 - o arquivo precisa terminar em `.list.chroot`;
-- use nomes exatos do Debian trixie;
+- use nomes exatos do Debian trixie. `./scripts/build-metapackages.sh
+  --verify-index <dir>` falha se um nome não existir no índice;
 - para remover algo do sistema instalado, use `overlay/includes.chroot/etc/calamares/modules/packages.conf`;
-- pacotes só do live (instalador, live-boot) ficam em `20-roseus-live.list.chroot`.
+- `./scripts/build-metapackages.sh --audit-lists` compara o metapacote com a
+  lista antiga e aponta divergência;
+- pacotes de sessão live (calamares, live-boot) ficam em `Recommends` do
+  `roseus-installer`, não em `Depends`: o `try_remove` do Calamares os remove no
+  sistema instalado, e em `Depends` o `autoremove` seguinte purgaria kernel e
+  GRUB junto.
 
 ## Repositórios de terceiros
 
@@ -38,6 +65,18 @@ deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/helium.key.asc] https://pkg.hel
 # overlay/package-lists/40-roseus-apps.list.chroot
 helium-bin
 ```
+
+O repositório da própria distro usa o mesmo mecanismo, com a diferença de que a
+árvore é gerada por `reprepro` e servida pelo GitHub Pages:
+
+```
+# overlay/archives/roseus.list
+deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/roseus.key.asc] https://roseus.stella404.tech/apt roseus main
+```
+
+`overlay/archives/roseus.key` é `gpg --armor --export <fingerprint>`. Para
+publicar ou atualizar a árvore, veja `scripts/repo-publish.sh` e a seção
+"Repositório APT" em [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Navegador padrão
 
@@ -90,7 +129,8 @@ Mantenha `set -e` para que uma falha interrompa o build. Hooks só do live usam
 
 Para trocar Cinnamon por outro desktop:
 
-1. substitua os pacotes em `00-roseus-desktop.list.chroot`;
+1. substitua os pacotes em `resources/metapackages/roseus-desktop/packages`
+   (a lista `00-roseus-desktop.list.chroot` só instala o metapacote);
 2. ajuste `overlay/includes.chroot/etc/lightdm/lightdm.conf.d/60-roseus.conf`
    (`user-session=...`);
 3. ajuste `displaymanager.conf` do Calamares (`defaultDesktopEnvironment` com o

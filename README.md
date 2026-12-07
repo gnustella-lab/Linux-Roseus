@@ -6,7 +6,7 @@ Uma distribuição Linux baseada no Debian trixie, com Cinnamon e uma toolchain 
 desenvolvimento pronta para usar. O objetivo é simples: instalar, abrir o terminal e
 programar sem passar uma tarde configurando ambiente.
 
-**Versão:** 0.1.2 (Rosalia) · **Base:** Debian 13 trixie · **Arquitetura:** amd64
+**Versão:** 0.2.0 (Rosalia) · **Base:** Debian 13 trixie · **Arquitetura:** amd64
 
 ## Rust em primeiro lugar
 
@@ -28,7 +28,7 @@ que a stack Rust entrega de forma mensurável.
 
 ## O que vem na imagem
 
-- Debian trixie com kernel, firmware não-livre e microcode (Intel/AMD).
+- Debian trixie com kernel 6.12, firmware não-livre e microcode (Intel/AMD).
 - Cinnamon + LightDM (slick-greeter) com identidade visual própria.
 - Calamares como instalador gráfico, com branding Roseus.
 - Helium como navegador padrão, além de Flectar Mail, LibreOffice, VLC e mpv.
@@ -36,6 +36,9 @@ que a stack Rust entrega de forma mensurável.
   Slint e renderização de HTML própria (Blitz), sem WebView. No lugar do
   Thunderbird, que não faz parte da imagem.
 - Roseus Calculator como calculadora padrão (substitui o gnome-calculator).
+- Três metapacotes agregam as listas: `roseus-desktop`, `roseus-dev` e
+  `roseus-installer`. São gerados por `scripts/build-metapackages.sh` a partir de
+  `resources/metapackages/` e instalados pelo repositório local do live-build.
 - Toolchain: GCC/Clang/LLVM, Python, Node.js, Go, Rust, Java, CMake/Meson,
   Docker, Podman, Buildah, Skopeo, QEMU e libvirt.
 - Ferramentas de terminal: git, neovim, tmux, ripgrep, fd, fzf, btop, jq e afins.
@@ -45,6 +48,30 @@ que a stack Rust entrega de forma mensurável.
 - pt_BR, teclado ABNT2 e fuso America/Sao_Paulo por padrão.
 - ISO híbrida: inicia em BIOS e UEFI, inclusive a partir de pendrive.
 
+## Instalar pelo repositório
+
+Em uma Roseus já instalada, o repositório está configurado e assinado. Para
+adicioná-lo a outro sistema Debian:
+
+```sh
+sudo install -d -m 755 /etc/apt/keyrings
+sudo curl -fsSL https://roseus.stella404.tech/apt/roseus-archive-keyring.gpg \
+  -o /etc/apt/keyrings/roseus-archive-keyring.gpg
+
+echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/roseus-archive-keyring.gpg] https://roseus.stella404.tech/apt roseus main' \
+  | sudo tee /etc/apt/sources.list.d/roseus.list
+
+sudo apt update && sudo apt install roseus-desktop
+```
+
+Confira a impressão digital antes de confiar — o `curl` da chave é o único passo
+sem assinatura:
+
+```sh
+gpg --show-keys --with-fingerprint /etc/apt/keyrings/roseus-archive-keyring.gpg
+# 5905 9ED0 B143 1161 7C52 D9BD 93C7 0133 829D D6B8
+```
+
 ## Estrutura
 
 ```
@@ -53,25 +80,41 @@ que a stack Rust entrega de forma mensurável.
 ├── VERSION / CODENAME       versão e codinome da distro
 ├── Makefile                 atalhos de build, verificação e teste
 ├── docker/Dockerfile        ambiente Debian trixie para build reproduzível
+├── apt/
+│   ├── conf/distributions.in  template do repositório (o gerado é ignorado)
+│   └── hooks/sign.sh        assina e acrescenta by-hash e Valid-Until
+├── resources/
+│   └── metapackages/        listas que geram roseus-desktop/dev/installer
 ├── scripts/
-│   ├── build.sh             executa lb build e empacota o ISO em dist/
+│   ├── build.sh             gera metapacotes, roda lb build e empacota o ISO
+│   ├── build-metapackages.sh  gera os três metapacotes (determinístico)
+│   ├── repo-publish.sh      publica e assina o repositório em docs/apt/
+│   ├── fetch-flectar-mail.sh  baixa o .deb do Flectar (release ou CI)
+│   ├── build-calculator-deb.sh  compila o Roseus Calculator e gera o .deb
+│   ├── make-zsync.sh        gera .zsync de um arquivo, se zsyncmake existir
 │   ├── docker-build.sh      build completo dentro de container
 │   ├── gen-assets.py        gera wallpaper, logos e imagens do Calamares
 │   ├── test-qemu.sh         inicializa o ISO no QEMU
-│   └── verify.sh            valida scripts, assets e YAML
+│   └── verify.sh            valida scripts, assets, chaves e YAML
 ├── overlay/
-│   ├── package-lists/       listas de pacotes por domínio
+│   ├── package-lists/       listas por domínio (as três primeiras delegam
+│   │                        aos metapacotes)
+│   ├── packages.chroot/     .deb locais: calculator, Flectar e metapacotes
+│   ├── archives/            repositórios externos (Helium, Roseus)
 │   ├── hooks/normal/        hooks executados no chroot
 │   └── includes.chroot/     arquivos copiados para o rootfs
 │       ├── etc/calamares/   settings e módulos do instalador
 │       ├── etc/lightdm/     autologin/sessão e greeter
 │       ├── etc/dconf/       wallpaper padrão do Cinnamon
 │       └── usr/share/       branding, wallpapers e launcher do instalador
-└── docs/                    arquitetura, build, customização e roadmap
+└── docs/                    site (GitHub Pages), arquitetura e roadmap
+    └── apt/                 repositório APT publicado e assinado
 ```
 
 O diretório `config/` é gerado pelo `lb config` e está no `.gitignore`. A fonte da
 verdade é `overlay/`; assim um `lb clean --all` nunca apaga a customização da distro.
+Os metapacotes e o `docs/apt/` também são gerados, mas o segundo é versionado
+porque é o que o Pages publica.
 
 ## Build
 
@@ -84,8 +127,9 @@ O caminho recomendado é container, porque `live-build` precisa rodar em Debian:
 Isso gera:
 
 ```
-dist/roseus-0.1.2-amd64.iso
-dist/roseus-0.1.2-amd64.iso.sha256
+dist/roseus-0.2.0-amd64.iso
+dist/roseus-0.2.0-amd64.iso.sha256
+dist/roseus-0.2.0-amd64.iso.zsync   (se zsyncmake estiver instalado)
 ```
 
 No host é preciso ter Docker ou Podman. O script aceita `CONTAINER_ENGINE=podman`.
@@ -96,7 +140,7 @@ Build nativo em um Debian trixie:
 sudo apt install live-build debootstrap cpio apt-utils bzip2 file xorriso \
   squashfs-tools mtools dosfstools syslinux syslinux-common syslinux-utils \
   isolinux grub-common grub-pc-bin grub-efi-amd64-bin gnupg \
-  debian-archive-keyring ca-certificates rsync
+  debian-archive-keyring ca-certificates rsync zsync
 make assets
 sudo ./scripts/build.sh
 ```
@@ -122,21 +166,46 @@ em `/var/log/calamares.log`.
 | Comando | O que faz |
 | --- | --- |
 | `make assets` | Regenera wallpaper, logos e imagens do instalador |
+| `make metapackages` | Gera os três metapacotes em `overlay/packages.chroot/` |
 | `make calculator` | Compila o Roseus Calculator e gera o `.deb` da imagem |
-| `make config` | Roda `lb config` e aplica o overlay |
+| `make flectar` | Baixa o `.deb` do Flectar Mail (release ou artefato do CI) |
+| `make config` | Gera os metapacotes, roda `lb config` e aplica o overlay |
 | `make build` | Gera o ISO (precisa de root) |
-| `make verify` | Valida scripts, assets e YAML |
+| `make verify` | Valida scripts, assets, metapacotes, chaves e YAML |
 | `make test` | Inicializa o ISO existente no QEMU |
 | `make clean` | Remove artefatos de build |
 
+Publicar o repositório (fora do `make`, porque exige a chave GPG):
+
+```sh
+sudo apt install reprepro
+export GNUPGHOME="$HOME/.gnupg-roseus-archive"
+export ROSEUS_SIGN_KEY=<fingerprint>
+./scripts/repo-publish.sh
+```
+
+O `reprepro` só é necessário para publicar o repositório: gerar a ISO não
+depende dele.
+
 ## Customização rápida
 
-- **Pacotes:** adicione linhas em `overlay/package-lists/*.list.chroot`.
+- **Pacotes do desktop, do dev ou do sistema live:** edite
+  `resources/metapackages/roseus-{desktop,dev,installer}/packages` e rode
+  `make metapackages`. As listas em `overlay/package-lists/` só instalam o
+  metapacote correspondente; `./scripts/build-metapackages.sh --audit-lists`
+  acusa divergência entre os dois.
+- **Firmware e aplicativos:** esses dois não têm metapacote; adicione em
+  `overlay/package-lists/30-roseus-firmware.list.chroot` ou `40-roseus-apps`.
 - **Arquivos:** coloque no caminho correspondente em `overlay/includes.chroot/`.
-- **Scripts de build:** use `overlay/hooks/normal/*.hook.chroot`.
+- **Scripts de build:** use `overlay/hooks/normal/*.hook.chroot`. Não rode
+  `update-desktop-database`: o `desktop-file-utils` já tem trigger dpkg para o
+  cache de aplicativos, e o `verify.sh` reprova hook que faça isso.
 - **Instalador:** `overlay/includes.chroot/etc/calamares/`.
 - **Marca:** edite `scripts/gen-assets.py` e `branding.desc.in`, depois `make assets`.
-- **Versão:** altere `VERSION` e `CODENAME`; o build propaga para os-release e Calamares.
+- **Versão:** altere `VERSION` e `CODENAME`; o build propaga para os-release,
+  Calamares e a versão dos metapacotes. Depois de bumpar, publique o repositório
+  **antes** de anunciar a release: o apt não rebaixa, então um repo atrasado
+  deixa o sistema instalado sem atualização e sem mensagem de erro.
 
 Detalhes em [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md).
 
