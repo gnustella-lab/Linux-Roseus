@@ -1200,12 +1200,51 @@ DEFINE_REMAP = {
 
 GTK3_BASE_RESOURCE = "/org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css"
 
+# Raiz do repositorio, derivada da localizacao DESTE arquivo (scripts/..).
+# Nao use os.getcwd(): o script tem de achar a base do Adwaita mesmo quando
+# chamado de outro diretorio (o verify e o CI chamam de formas diferentes).
+SCRIPT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# O CSS base do Adwaita fica VERSIONADO em resources/theme/base/, e nao e lido
+# do gresource da libgtk-3 em tempo de build.
+#
+# Motivo: o container do CI instala libgtk-4-dev (para o roseus-welcome), nao
+# libgtk-3-dev — logo nao existe /usr/lib/x86_64-linux-gnu/libgtk-3.so.0 la, e
+# o `gresource extract` morria com FileNotFoundError. O verify roda o gerador
+# para conferir que o CSS commitado esta em sincronia, entao isso quebrava o
+# build inteiro por uma dependencia que so existia na maquina do mantenedor.
+#
+# O arquivo versionado e o Adwaita dark cru (LGPL, do proprio GTK), sem
+# alteracao: a derivacao acontece toda em Python depois dele. Para atualizar,
+# rode `gresource extract` num host com GTK3 e substitua o arquivo.
+GTK3_BASE_FILE = os.path.join(
+    SCRIPT_ROOT,
+    "resources",
+    "theme",
+    "base",
+    "gtk3-adwaita-dark.css",
+)
+
 
 def read_adwaita_gtk3():
-    """Le o Adwaita dark de dentro da libgtk-3 (fonte da derivacao)."""
+    """Le o CSS base do Adwaita dark, do arquivo versionado.
+
+    Cai no gresource da libgtk-3 apenas se o arquivo nao existir, para nao
+    quebrar quem tem o GTK3 instalado e ainda nao regenerou a base.
+    """
+    if os.path.exists(GTK3_BASE_FILE):
+        with open(GTK3_BASE_FILE, encoding="utf-8") as handle:
+            return handle.read()
+
     lib = "/usr/lib/x86_64-linux-gnu/libgtk-3.so.0"
     if not os.path.exists(lib):
-        sys.exit("libgtk-3.so.0 nao encontrada: rode este script num host com GTK3")
+        sys.exit(
+            "resources/theme/base/gtk3-adwaita-dark.css nao existe e a libgtk-3.so.0\n"
+            "tambem nao: rode `gresource extract <libgtk-3.so.0> "
+            + GTK3_BASE_RESOURCE
+            + " > resources/theme/base/gtk3-adwaita-dark.css`\n"
+            "num host com GTK3 instalado."
+        )
     out = subprocess.run(
         ["gresource", "extract", lib, GTK3_BASE_RESOURCE],
         capture_output=True,
