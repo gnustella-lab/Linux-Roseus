@@ -33,6 +33,13 @@ repositório APT próprio, assinado, publicado pelo GitHub Pages.
 - `paths-ignore: ["docs/apt/**"]` no trigger de push: publicar o repo não
   rebuilda a ISO (20-25 min de runner por nada).
 
+### Notas
+
+- **A publicação do repositório é manual, por decisão.** A chave privada não vai
+  para o GitHub: `./scripts/repo-publish.sh` roda na máquina do mantenedor e o
+  que é commitado já está assinado. O CI não tem secret de GPG e não publica o
+  repo. Ver `docs/ARCHITECTURE.md`.
+
 ### Corrigido
 
 - O workflow instalava as dependências sem `reprepro` e `zsync`, então o CI não

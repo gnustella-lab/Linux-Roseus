@@ -50,7 +50,8 @@
 - [x] Migrar listas de pacotes para dependências dos metapacotes
 - [ ] Release automatizada com zsync e checksums no CI
   - [x] `.zsync` por parte, gerado no workflow; `paths-ignore` no repo
-  - [ ] Publicação automática do repo pelo CI (depende de secret GPG)
+  - [x] Publicação do repo **manual por decisão** (chave privada não vai ao
+        CI); documentado em `docs/ARCHITECTURE.md`
   - [x] Limitação documentada: o `zsync` 0.6.2 do trixie não linka TLS e o
         GitHub só serve HTTPS, então o `.zsync` só serve a clientes com TLS
 - [ ] Página de download e notas de release

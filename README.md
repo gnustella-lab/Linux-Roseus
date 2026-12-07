@@ -39,6 +39,9 @@ que a stack Rust entrega de forma mensurável.
 - Toolchain: GCC/Clang/LLVM, Python, Node.js, Go, Rust, Java, CMake/Meson,
   Docker, Podman, Buildah, Skopeo, QEMU e libvirt.
 - Ferramentas de terminal: git, neovim, tmux, ripgrep, fd, fzf, btop, jq e afins.
+- Repositório APT próprio, assinado, em `https://roseus.stella404.tech/apt`.
+  Um `apt upgrade` no sistema instalado recebe as atualizações da distro sem
+  reinstalar a ISO. Publicado pelo mantenedor com `./scripts/repo-publish.sh`.
 - pt_BR, teclado ABNT2 e fuso America/Sao_Paulo por padrão.
 - ISO híbrida: inicia em BIOS e UEFI, inclusive a partir de pendrive.
 

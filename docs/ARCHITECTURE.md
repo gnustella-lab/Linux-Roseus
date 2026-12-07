@@ -143,6 +143,34 @@ mantenedor e **nunca** entra no repositório. O backup
 `~/roseus-archive-secret.asc` precisa estar fora da máquina: sem ele, perder o
 chaveiro significa nunca mais publicar atualização para quem já instalou.
 
+#### A publicação é manual, de propósito
+
+O CI **não** publica o repositório e não tem nenhum secret de GPG. A árvore é
+gerada e assinada na máquina do mantenedor, e o que vai para o git já está
+assinado. Rodar `./scripts/repo-publish.sh` e commitar `docs/apt/` é o último
+passo de um release, depois do bump de `VERSION`.
+
+Isso é uma escolha, não uma lacuna. Com cinco pacotes e um publish por release,
+um job de CI só trocaria um comando local por: a chave privada guardada no
+GitHub, qualquer admin do repositório capaz de assinar em nome do projeto, e um
+workflow malicioso aprovado por engano com o mesmo poder. O ganho não paga o
+risco.
+
+Duas consequências práticas:
+
+- **Ordem importa.** Publique depois do bump: o apt não rebaixa, então um repo
+  com versão menor que a da ISO deixa o metapacote do sistema instalado travado
+  para sempre, sem mensagem de erro. O `verify.sh` falha se o `.deb` do
+  metapacote divergir do `VERSION`.
+- **O Pages tem cache de 10 minutos.** Depois do push, espere antes de anunciar
+  a release; o by-hash cobre a janela para quem já tem o índice antigo.
+
+Se um dia a publicação precisar ser automática, o caminho é um secret
+`ROSEUS_GPG_KEY` (a chave armored) mais `ROSEUS_GPG_FPR` numa variable, com o
+job protegido por `environment:` exigindo aprovação — para que assinar não seja
+silencioso.
+
+
 Três arquivos decidem o comportamento:
 
 - `/etc/xdg/mimeapps.list` — `x-scheme-handler/mailto` aponta para
