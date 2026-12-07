@@ -44,8 +44,13 @@ if [ ! -x "$APP_SRC/tools/mkdeb.py" ] && [ ! -f "$APP_SRC/tools/mkdeb.py" ]; the
 fi
 
 echo "==> empacotando .deb"
+# A versao do PACOTE sai do VERSION da distro, com epoch: o repo APT publicou
+# roseus-calculator_51.1.0 no passado, e "0.3.2" sozinho ordena abaixo de
+# "51.1.0" para o dpkg — sem o epoch, o apt veria downgrade e recusaria. O
+# numero de exibicao no app (env! CARGO_PKG_VERSION) e 0.3.2 sem epoch.
+VER="$(cat "$ROOT/VERSION")"
 rm -f "$DEST"/roseus-calculator_*.deb
-python3 "$APP_SRC/tools/mkdeb.py" --out "$DEST"
+python3 "$APP_SRC/tools/mkdeb.py" --out "$DEST" --version "1:${VER}"
 
 echo
 echo "pacote pronto em $DEST:"
