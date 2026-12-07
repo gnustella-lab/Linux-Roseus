@@ -291,6 +291,20 @@ jobs:
           sha_name="${iso_name}.sha256"
           test -f "$sha_name" || { echo "checksum ausente: $sha_name" >&2; exit 1; }
 
+          # O .sha256 vem do `lb binary_checksums`, que roda antes do ISO ser
+          # montado. Nada garantia que ele descrevia o arquivo publicado: um
+          # checksum velho ou desalinhado ia para a release sem ninguem notar,
+          # e quem baixasse veria "FAILED" ao conferir. Aqui o hash e conferido
+          # no proprio arquivo antes de qualquer upload.
+          echo "== conferindo o checksum contra o ISO publicado =="
+          cat "$sha_name"
+          if ! sha256sum -c "$sha_name"; then
+            echo "FALHA: o hash do ISO nao bate com $sha_name" >&2
+            echo "  esperado pelo arquivo: $(cut -d' ' -f1 "$sha_name")" >&2
+            echo "  hash real do ISO:      $(sha256sum "$iso_name" | cut -d' ' -f1)" >&2
+            exit 1
+          fi
+
           # Notas: só a seção desta versão do CHANGELOG, não o arquivo inteiro.
           awk -v v="$version" '
             $0 ~ "^## \\[" v "\\]" { inside = 1 }
