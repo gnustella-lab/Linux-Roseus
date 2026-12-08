@@ -57,7 +57,12 @@ fi
 # escreve algo que o check reprova — e o check e o que vale.
 # `Cinnamon` fica de fora de proposito: e o nome da area de trabalho, o usuario
 # ve essa palavra na tela.
-proibidos='metapacote|squashfs|epoch|pipefail|SIGPIPE|dconf|crate|cargo|GTK4|libadwaita|meson|reprepro|Calamares|zsync|sha256|libparted|libapt|polkit'
+# GNOME e kernel entraram depois: o bot trocou "calculadora do GNOME" por
+# "calculadora padrao" e "kernel 6.12" por uma descricao do efeito, mas o check
+# nao pegava nenhuma das duas — a lista do SOUL era mais larga que a do script,
+# e a diferenca passou batida. Agora as duas listas sao a mesma, e o script e
+# quem manda.
+proibidos='metapacote|squashfs|epoch|pipefail|SIGPIPE|dconf|crate|cargo|GTK4|libadwaita|meson|reprepro|Calamares|zsync|sha256|libparted|libapt|polkit|GNOME|gnome|kernel|systemd|X11|Wayland|dpkg|APT|backport|upstream'
 achados=$(grep -inE "^[^#]*\b($proibidos)\b" "$POP" 2>/dev/null | head -5)
 if [ -n "$achados" ]; then
 	printf 'FALHA %s usa jargao que o publico do arquivo nao entende:\n' "$POP"
