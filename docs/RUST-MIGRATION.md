@@ -88,6 +88,28 @@ Em ordem de valor por esforço:
 4. **Backport do `rust-coreutils` 0.13** — só depois de auditoria, e com
    `rm`/`cp`/`mv` ainda em GNU.
 
+## Dívida conhecida: o calculator não compila no CI
+
+O `roseus-calculator` depende de `gtk4 0.11` e `libadwaita 0.9`, que exigem
+**rustc 1.92**. O trixie tem **1.85.1**. Consequência prática: o calculator não
+é compilado no workflow — o `.deb` versionado em `overlay/packages.chroot/` é a
+fonte, e o CI só confere que ele existe e casa com o `VERSION`.
+
+Os outros três apps (`welcome`, `monitor`, `disk`) compilam normalmente no CI
+porque usam `gtk4 0.10.3`, cujo piso é 1.85.
+
+Saídas, quando valer a pena:
+
+1. **Migrar o app para `gtk4 0.10`** — rebaixar ~15 crates e ajustar a API.
+   Trabalho no repo do calculator, não neste.
+2. **Compilar num container com Rust recente** — um step separado usando
+   `rust:1.92` e um sysroot trixie. Funciona, mas cria duas cadeias de build.
+3. **Esperar o trixie** — o Rust do stable sobe a cada release do Debian.
+
+Até lá, todo bump de versão exige reconstruir o `.deb` do calculator à mão num
+host com rustc ≥ 1.92, e `scripts/build-calculator-deb.sh` sincroniza a versão
+do `Cargo.toml` do app com o `VERSION` antes de empacotar.
+
 ## Como este documento é verificado
 
 O `roseus-monitor` tem quatro checagens no `verify.sh`, incluindo uma que falha

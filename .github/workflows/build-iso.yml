@@ -151,30 +151,34 @@ jobs:
                 overlay/packages.chroot/roseus-monitor_*.deb \
                 overlay/packages.chroot/roseus-disk_*.deb
 
-      - name: Gerar o .deb do calculator
-        env:
-          CARGO_BUILD_JOBS: "2"
+      - name: Conferir o .deb do calculator
         run: |
           set -euo pipefail
-          # O calculator vive em repositorio separado (roseus-calculator). O CI
-          # o clona no commit da branch main e compila aqui, em vez de confiar
-          # num .deb commitado no overlay: assim o binario que entra na imagem
-          # sai do codigo-fonte atual, e nao de um pacote que alguem esqueceu
-          # de reconstruir.
+          # O calculator NAO e compilado aqui: ele vive em outro repositorio e
+          # depende de gtk4 0.11 / libadwaita 0.9, que exigem rustc 1.92. O
+          # rustc do trixie e 1.85.1, entao compilar no container do build
+          # falha antes de qualquer coisa:
           #
-          # O .deb versionado no overlay continua sendo a fonte para quem builda
-          # sem rede; este step o substitui quando consegue clonar.
-          ROSEUS_CALCULATOR_SRC="$RUNNER_TEMP/roseus-calculator"
-          if ! git clone --depth 1 \
-              https://github.com/gnustella-lab/roseus-calculator.git \
-              "$ROSEUS_CALCULATOR_SRC"; then
-            echo "AVISO: nao consegui clonar o calculator; mantendo o .deb do overlay" >&2
-            ls -l overlay/packages.chroot/roseus-calculator_*.deb
-            exit 0
+          #   gtk4@0.11.5 requires rustc 1.92
+          #   pango-sys@0.22.11 requires rustc 1.92
+          #
+          # As opcoes eram: rebaixar ~15 crates do app (trabalho grande no repo
+          # do calculator, e o app foi escrito contra a API 0.11), ou compilar
+          # fora do trixie. Por enquanto o .deb versionado no overlay e a
+          # fonte, e o build confere que ele existe e casa com o VERSION.
+          #
+          # Isso e uma divida registrada em docs/RUST-MIGRATION.md: o dia em
+          # que o trixie tiver rustc 1.92 (ou o app migrar para gtk4 0.10),
+          # este step vira um build de verdade.
+          deb="overlay/packages.chroot/roseus-calculator_1:$(cat VERSION)_amd64.deb"
+          if [ ! -s "$deb" ]; then
+            echo "FALHA: $deb ausente." >&2
+            echo "Gere com ./scripts/build-calculator-deb.sh num host com rustc >= 1.92." >&2
+            ls -l overlay/packages.chroot/roseus-calculator_*.deb 2>/dev/null >&2 || true
+            exit 1
           fi
-          ROSEUS_CALCULATOR_SRC="$ROSEUS_CALCULATOR_SRC" \
-            ./scripts/build-calculator-deb.sh
-          ls -l overlay/packages.chroot/roseus-calculator_*.deb
+          dpkg-deb -f "$deb" Package Version Architecture
+          echo "ok: calculator versionado e coerente com o VERSION"
 
       - name: Verificar configuracao
         run: bash scripts/verify.sh
