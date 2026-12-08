@@ -58,7 +58,7 @@ jobs:
             syslinux syslinux-common syslinux-utils isolinux \
             grub-common grub-pc-bin grub-efi-amd64-bin \
             gnupg debian-archive-keyring rsync wget python3-yaml python3-pil p7zip-full gh zsync reprepro \
-            cargo rustc libgtk-4-dev libadwaita-1-dev pkg-config build-essential librsvg2-bin
+            cargo rustc libgtk-4-dev libadwaita-1-dev libgtksourceview-5-dev pkg-config build-essential librsvg2-bin
 
           # Toolchain Rust + headers GTK4/libadwaita: o roseus-welcome e
           # compilado de resources/welcome/ dentro do proprio job, entao o
@@ -150,6 +150,31 @@ jobs:
           ls -l overlay/packages.chroot/roseus-welcome_*.deb \
                 overlay/packages.chroot/roseus-monitor_*.deb \
                 overlay/packages.chroot/roseus-disk_*.deb
+
+      - name: Gerar o .deb do calculator
+        env:
+          CARGO_BUILD_JOBS: "2"
+        run: |
+          set -euo pipefail
+          # O calculator vive em repositorio separado (roseus-calculator). O CI
+          # o clona no commit da branch main e compila aqui, em vez de confiar
+          # num .deb commitado no overlay: assim o binario que entra na imagem
+          # sai do codigo-fonte atual, e nao de um pacote que alguem esqueceu
+          # de reconstruir.
+          #
+          # O .deb versionado no overlay continua sendo a fonte para quem builda
+          # sem rede; este step o substitui quando consegue clonar.
+          ROSEUS_CALCULATOR_SRC="$RUNNER_TEMP/roseus-calculator"
+          if ! git clone --depth 1 \
+              https://github.com/gnustella-lab/roseus-calculator.git \
+              "$ROSEUS_CALCULATOR_SRC"; then
+            echo "AVISO: nao consegui clonar o calculator; mantendo o .deb do overlay" >&2
+            ls -l overlay/packages.chroot/roseus-calculator_*.deb
+            exit 0
+          fi
+          ROSEUS_CALCULATOR_SRC="$ROSEUS_CALCULATOR_SRC" \
+            ./scripts/build-calculator-deb.sh
+          ls -l overlay/packages.chroot/roseus-calculator_*.deb
 
       - name: Verificar configuracao
         run: bash scripts/verify.sh

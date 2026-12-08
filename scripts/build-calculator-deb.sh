@@ -47,8 +47,25 @@ echo "==> empacotando .deb"
 # A versao do PACOTE sai do VERSION da distro, com epoch: o repo APT publicou
 # roseus-calculator_51.1.0 no passado, e "0.3.2" sozinho ordena abaixo de
 # "51.1.0" para o dpkg — sem o epoch, o apt veria downgrade e recusaria. O
-# numero de exibicao no app (env! CARGO_PKG_VERSION) e 0.3.2 sem epoch.
+# numero de exibicao no app (env! CARGO_PKG_VERSION) sai do Cargo.toml do app.
 VER="$(cat "$ROOT/VERSION")"
+
+# O numero que o app MOSTRA (dialogo "Sobre") vem de
+# env!("CARGO_PKG_VERSION") no Cargo.toml do repositorio do calculator. Se ele
+# divergir do VERSION, o pacote sai 0.3.5 e a janela diz 0.3.4 — a classe de
+# erro que so aparece quando o usuario abre o Sobre. Aqui o script sincroniza
+# o Cargo.toml e o Cargo.lock antes de compilar, e falha se nao conseguir.
+CALC_TOML="$APP_SRC/rust/Cargo.toml"
+CALC_LOCK="$APP_SRC/rust/Cargo.lock"
+if [ -f "$CALC_TOML" ]; then
+	atual="$(sed -n 's/^version = "\(.*\)"$/\1/p' "$CALC_TOML" | head -1)"
+	if [ "$atual" != "$VER" ]; then
+		echo "==> sincronizando a versao do app: $atual -> $VER"
+		sed -i "0,/^version = \"$atual\"$/s//version = \"$VER\"/" "$CALC_TOML"
+		[ -f "$CALC_LOCK" ] && sed -i "0,/^version = \"$atual\"$/s//version = \"$VER\"/" "$CALC_LOCK"
+	fi
+fi
+
 rm -f "$DEST"/roseus-calculator_*.deb
 python3 "$APP_SRC/tools/mkdeb.py" --out "$DEST" --version "1:${VER}"
 
