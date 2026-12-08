@@ -88,6 +88,29 @@ Em ordem de valor por esforço:
 4. **Backport do `rust-coreutils` 0.13** — só depois de auditoria, e com
    `rm`/`cp`/`mv` ainda em GNU.
 
+## Dívida conhecida: o calculator carrega código de outra versão
+
+**Estado em 0.3.4, sem rodeio:** o `.deb` publicado é rotulado `1:0.3.4` e
+contém o binário **0.3.3**. O binário em si é válido para o trixie (exige no
+máximo `GLIBC_2.39`, e o trixie tem 2.41) — o errado é o rótulo, não o código.
+
+Como aconteceu: o `mkdeb.py` empacota o que estiver em `target/release/` **sem
+verificar se o `cargo build` deu certo**. O build falhou (SDK do Flatpak
+atualizado para glibc 2.43) e o script carimbou a versão nova num binário
+velho. O CI só olhava o `control`.
+
+Agora o `.deb` carrega `usr/share/roseus-calculator/version` com a versão que o
+app **realmente** compilou, e o `verify.sh` compara com o `VERSION`. Enquanto o
+binário não for recompilado, o verify fica **vermelho de propósito** com:
+
+```
+FALHA calc: o app dentro do .deb declara 0.3.3, VERSION em 0.3.4
+```
+
+Não dá para ler a versão do ELF: o app compila com `strip = true` e o linker
+descarta a string de `env!("CARGO_PKG_VERSION")`. É por isso que existe um
+arquivo separado.
+
 ## Dívida conhecida: o calculator não compila no CI
 
 O `roseus-calculator` depende de `gtk4 0.11` e `libadwaita 0.9`, que exigem
