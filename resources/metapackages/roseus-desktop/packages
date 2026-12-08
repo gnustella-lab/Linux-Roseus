@@ -42,7 +42,7 @@ mate-polkit
 dconf-cli
 gnome-keyring
 gnome-terminal
-gnome-system-monitor
+roseus-monitor
 gnome-disk-utility
 baobab
 file-roller

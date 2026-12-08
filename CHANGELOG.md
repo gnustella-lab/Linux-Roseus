@@ -4,6 +4,41 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.3.3] - 2026-12-08
+
+Primeiro utilitário da distro reescrito em Rust, e o levantamento honesto do
+que mais dá para trocar.
+
+### Adicionado
+
+- **`roseus-monitor`**, monitor de recursos em Rust + GTK4/libadwaita.
+  Substitui o `gnome-system-monitor` no metapacote `roseus-desktop`: CPU, RAM,
+  swap, ocupação dos discos e os processos que mais consomem, atualizando a
+  cada 2 segundos. Lê `/proc` pela crate `sysinfo` em vez de reimplementar o
+  parser. O `.deb` é determinístico (dois builds, mesmo sha256).
+
+  O `verify.sh` ganhou quatro checagens para ele, inclusive uma que falha se o
+  metapacote voltar a listar o `gnome-system-monitor` — os dois instalados
+  abririam janelas diferentes para a mesma tarefa.
+
+### Documentado
+
+- `docs/RUST-MIGRATION.md` registra o inventário do que é viável, o que não é e
+  por quê. Em resumo: **não** trocamos coreutils. O `rust-coreutils` do trixie é
+  0.0.30 (2024) e o tracker do Debian lista 45 CVEs abertos nessa versão,
+  incluindo bypass de `rm --preserve-root` por symlink (CVE-2026-35349) e TOCTOU
+  em `install` (CVE-2026-35355). A versão corrigida (0.13.0) só existe em
+  testing. O Ubuntu manteve `cp`, `mv` e `rm` em GNU no 26.04 LTS pelo mesmo
+  motivo.
+
+### Corrigido
+
+- O primeiro bloco de verificação do monitor usava `dpkg-deb -c | grep -q`, que
+  sob `set -o pipefail` reprova com o arquivo presente: o `grep -q` sai no
+  primeiro match, o `dpkg-deb` leva SIGPIPE e morre com 141. É o mesmo falso
+  negativo que já tinha aparecido no check do squashfs. Agora a listagem vai
+  para um arquivo e a busca lê o arquivo.
+
 ## [0.3.2] - 2026-12-07
 
 A 0.3.1 foi construída antes de o CI saber provar que o tema de ícones chega à

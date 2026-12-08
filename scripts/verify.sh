@@ -327,6 +327,64 @@ else
 	fail=1
 fi
 
+# O roseus-monitor substitui o gnome-system-monitor no metapacote. Tres coisas
+# podem quebrar em silencio: o .deb sumir do overlay, a versao divergir do
+# VERSION, e o metapacote continuar puxando o gnome-system-monitor (que
+# instalaria os dois monitores, cada um com sua cara).
+monitor_debs=()
+for deb in overlay/packages.chroot/roseus-monitor_*.deb; do
+	[ -f "$deb" ] && monitor_debs+=("$deb")
+done
+if [ ${#monitor_debs[@]} -eq 1 ]; then
+	printf 'ok    %s (deb do roseus-monitor)\n' "${monitor_debs[0]}"
+	mon_pkg="$(dpkg-deb -f "${monitor_debs[0]}" Package 2>/dev/null || true)"
+	mon_ver="$(dpkg-deb -f "${monitor_debs[0]}" Version 2>/dev/null || true)"
+	if [ "$mon_pkg" = "roseus-monitor" ]; then
+		printf 'ok    roseus-monitor (control: Package)\n'
+	else
+		printf 'FALHA %s: control diz Package=%s, esperado roseus-monitor\n' \
+			"${monitor_debs[0]}" "${mon_pkg:-<vazio>}"
+		fail=1
+	fi
+	if [ -n "$mon_ver" ] && [ "$mon_ver" = "$ver" ]; then
+		printf 'ok    roseus-monitor %s == VERSION\n' "$mon_ver"
+	else
+		printf 'FALHA roseus-monitor: .deb em %s, VERSION em %s\n' \
+			"${mon_ver:-<ilegivel>}" "$ver"
+		fail=1
+	fi
+	# o binario tem de estar dentro do pacote, nao so o control.
+	# Lista UMA vez para arquivo e busca nele: `dpkg-deb -c | grep -q` sob
+	# `set -o pipefail` faz o dpkg-deb levar SIGPIPE (141) quando o grep sai no
+	# primeiro match, e a condicao fica falsa com o arquivo presente. Foi esse
+	# o falso negativo que este bloco produziu na primeira versao.
+	mon_list=$(mktemp)
+	dpkg-deb -c "${monitor_debs[0]}" >"$mon_list" 2>/dev/null || true
+	if grep -q '\./usr/bin/roseus-monitor$' "$mon_list"; then
+		printf 'ok    roseus-monitor (usr/bin/roseus-monitor no pacote)\n'
+	else
+		printf 'FALHA %s: /usr/bin/roseus-monitor ausente do pacote\n' "${monitor_debs[0]}"
+		fail=1
+	fi
+	rm -f "$mon_list"
+else
+	printf 'FALHA overlay/packages.chroot/roseus-monitor_*.deb (%d arquivos; esperado 1)\n' \
+		"${#monitor_debs[@]}"
+	fail=1
+fi
+
+# o metapacote nao pode puxar o gnome-system-monitor junto: os dois abririam
+# janelas diferentes para a mesma tarefa
+if grep -qx 'gnome-system-monitor' resources/metapackages/roseus-desktop/packages 2>/dev/null; then
+	printf 'FALHA resources/metapackages/roseus-desktop/packages ainda lista gnome-system-monitor\n'
+	fail=1
+elif grep -qx 'roseus-monitor' resources/metapackages/roseus-desktop/packages 2>/dev/null; then
+	printf 'ok    roseus-desktop lista roseus-monitor e nao o gnome-system-monitor\n'
+else
+	printf 'FALHA resources/metapackages/roseus-desktop/packages nao lista roseus-monitor\n'
+	fail=1
+fi
+
 # O .deb e gerado a partir de resources/welcome/. Sem o Cargo.toml versionado,
 # o .deb na imagem e um binario orfao: o CI nao tem o que compilar e ninguem
 # consegue reproduzir o que foi distribuido. Exige o BINARIO roseus-welcome,

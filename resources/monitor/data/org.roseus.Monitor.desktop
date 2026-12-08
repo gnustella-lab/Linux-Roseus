@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Monitor do Sistema
+Name[pt_BR]=Monitor do Sistema
+GenericName=Monitor de recursos
+GenericName[pt_BR]=Monitor de recursos
+Comment=CPU, memória, discos e processos em tempo real
+Comment[pt_BR]=CPU, memória, discos e processos em tempo real
+Exec=roseus-monitor
+Icon=org.roseus.Monitor
+Terminal=false
+Categories=System;Monitor;
+Keywords=roseus;monitor;cpu;memoria;memória;disco;processos;recursos;
+Keywords[pt_BR]=roseus;monitor;cpu;memoria;memória;disco;processos;recursos;
+StartupNotify=true
