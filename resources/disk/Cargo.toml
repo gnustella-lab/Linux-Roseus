@@ -1,0 +1,18 @@
+[package]
+name = "roseus-disk"
+version = "0.3.4"
+edition = "2021"
+rust-version = "1.85"
+description = "Uso de disco da Roseus Linux"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "roseus-disk"
+path = "src/main.rs"
+
+[dependencies]
+gtk = { package = "gtk4", version = "0.10.3", default-features = false, features = ["v4_10"] }
+adw = { package = "libadwaita", version = "0.8.1", default-features = false, features = ["v1_4"] }
+sysinfo = { version = "0.37", default-features = false, features = ["system", "disk"] }
+async-channel = "2"

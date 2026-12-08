@@ -29,9 +29,17 @@ shopt -s nullglob
 calc_debs=(overlay/packages.chroot/roseus-calculator_*.deb)
 if [ ${#calc_debs[@]} -eq 1 ]; then
 	printf 'ok    %s (deb do Roseus Calculator)\n' "${calc_debs[0]}"
-	if dpkg-deb -f "${calc_debs[0]}" Package Conflicts Provides 2>/dev/null | grep -q 'roseus-calculator'; then
+	# Nao encadeie `dpkg-deb | grep -q` sob pipefail: o grep sai no primeiro
+	# match, o dpkg-deb leva SIGPIPE e a condicao fica falsa com o pacote bom.
+	# Este bloco reprovou o calculator 0.3.4 dizendo "control ilegivel" com o
+	# control perfeitamente legivel.
+	calc_ctl=$(mktemp)
+	dpkg-deb -f "${calc_debs[0]}" Package Conflicts Provides >"$calc_ctl" 2>/dev/null || true
+	if grep -q 'roseus-calculator' "$calc_ctl"; then
+		rm -f "$calc_ctl"
 		printf 'ok    %s (control legivel)\n' "${calc_debs[0]}"
 	else
+		rm -f "$calc_ctl"
 		printf 'FALHA %s (control ilegivel)\n' "${calc_debs[0]}"
 		fail=1
 	fi
@@ -45,9 +53,14 @@ fi
 flectar_debs=(overlay/packages.chroot/flectar-mail_*.deb)
 if [ ${#flectar_debs[@]} -eq 1 ]; then
 	printf 'ok    %s (deb do Flectar Mail)\n' "${flectar_debs[0]}"
-	if dpkg-deb -f "${flectar_debs[0]}" Package Version 2>/dev/null | grep -qx 'Package: flectar-mail'; then
+	# mesmo motivo do bloco do calculator: dpkg-deb | grep -q sob pipefail
+	flec_ctl=$(mktemp)
+	dpkg-deb -f "${flectar_debs[0]}" Package Version >"$flec_ctl" 2>/dev/null || true
+	if grep -qx 'Package: flectar-mail' "$flec_ctl"; then
+		rm -f "$flec_ctl"
 		printf 'ok    %s (control legivel)\n' "${flectar_debs[0]}"
 	else
+		rm -f "$flec_ctl"
 		printf 'FALHA %s (control ilegivel ou pacote errado)\n' "${flectar_debs[0]}"
 		fail=1
 	fi
@@ -327,51 +340,75 @@ else
 	fail=1
 fi
 
-# O roseus-monitor substitui o gnome-system-monitor no metapacote. Tres coisas
-# podem quebrar em silencio: o .deb sumir do overlay, a versao divergir do
-# VERSION, e o metapacote continuar puxando o gnome-system-monitor (que
-# instalaria os dois monitores, cada um com sua cara).
-monitor_debs=()
-for deb in overlay/packages.chroot/roseus-monitor_*.deb; do
-	[ -f "$deb" ] && monitor_debs+=("$deb")
-done
-if [ ${#monitor_debs[@]} -eq 1 ]; then
-	printf 'ok    %s (deb do roseus-monitor)\n' "${monitor_debs[0]}"
-	mon_pkg="$(dpkg-deb -f "${monitor_debs[0]}" Package 2>/dev/null || true)"
-	mon_ver="$(dpkg-deb -f "${monitor_debs[0]}" Version 2>/dev/null || true)"
-	if [ "$mon_pkg" = "roseus-monitor" ]; then
-		printf 'ok    roseus-monitor (control: Package)\n'
+# Os apps Rust proprios que SUBSTITUEM um pacote do Debian entram como .deb
+# local e sao checados em bloco: para cada um, o .deb existe sozinho no
+# overlay, o control casa, a versao casa com o VERSION, o binario esta dentro
+# do pacote, e o metapacote lista o nosso em vez do que ele substitui.
+#
+# A tabela e "nosso_pacote:substituido". Acrescentar um app aqui e o que faz o
+# verify cobrir o substituto — o metapacote sozinho nao denuncia a troca
+# esquecida.
+apps_rust="roseus-monitor:gnome-system-monitor roseus-disk:baobab"
+for par in $apps_rust; do
+	nosso=${par%%:*}
+	subst=${par##*:}
+
+	debs=()
+	for deb in overlay/packages.chroot/"${nosso}"_*.deb; do
+		[ -f "$deb" ] && debs+=("$deb")
+	done
+	if [ ${#debs[@]} -ne 1 ]; then
+		printf 'FALHA overlay/packages.chroot/%s_*.deb (%d arquivos; esperado 1)\n' \
+			"$nosso" "${#debs[@]}"
+		fail=1
+		continue
+	fi
+	printf 'ok    %s (deb do %s)\n' "${debs[0]}" "$nosso"
+
+	pkg="$(dpkg-deb -f "${debs[0]}" Package 2>/dev/null || true)"
+	ver_deb="$(dpkg-deb -f "${debs[0]}" Version 2>/dev/null || true)"
+	if [ "$pkg" = "$nosso" ]; then
+		printf 'ok    %s (control: Package)\n' "$nosso"
 	else
-		printf 'FALHA %s: control diz Package=%s, esperado roseus-monitor\n' \
-			"${monitor_debs[0]}" "${mon_pkg:-<vazio>}"
+		printf 'FALHA %s: control diz Package=%s, esperado %s\n' \
+			"${debs[0]}" "${pkg:-<vazio>}" "$nosso"
 		fail=1
 	fi
-	if [ -n "$mon_ver" ] && [ "$mon_ver" = "$ver" ]; then
-		printf 'ok    roseus-monitor %s == VERSION\n' "$mon_ver"
+	if [ -n "$ver_deb" ] && [ "$ver_deb" = "$ver" ]; then
+		printf 'ok    %s %s == VERSION\n' "$nosso" "$ver_deb"
 	else
-		printf 'FALHA roseus-monitor: .deb em %s, VERSION em %s\n' \
-			"${mon_ver:-<ilegivel>}" "$ver"
+		printf 'FALHA %s: .deb em %s, VERSION em %s\n' \
+			"$nosso" "${ver_deb:-<ilegivel>}" "$ver"
 		fail=1
 	fi
+
 	# o binario tem de estar dentro do pacote, nao so o control.
 	# Lista UMA vez para arquivo e busca nele: `dpkg-deb -c | grep -q` sob
 	# `set -o pipefail` faz o dpkg-deb levar SIGPIPE (141) quando o grep sai no
 	# primeiro match, e a condicao fica falsa com o arquivo presente. Foi esse
 	# o falso negativo que este bloco produziu na primeira versao.
-	mon_list=$(mktemp)
-	dpkg-deb -c "${monitor_debs[0]}" >"$mon_list" 2>/dev/null || true
-	if grep -q '\./usr/bin/roseus-monitor$' "$mon_list"; then
-		printf 'ok    roseus-monitor (usr/bin/roseus-monitor no pacote)\n'
+	lista=$(mktemp)
+	dpkg-deb -c "${debs[0]}" >"$lista" 2>/dev/null || true
+	if grep -q "\./usr/bin/${nosso}\$" "$lista"; then
+		printf 'ok    %s (usr/bin/%s no pacote)\n' "$nosso" "$nosso"
 	else
-		printf 'FALHA %s: /usr/bin/roseus-monitor ausente do pacote\n' "${monitor_debs[0]}"
+		printf 'FALHA %s: /usr/bin/%s ausente do pacote\n' "${debs[0]}" "$nosso"
 		fail=1
 	fi
-	rm -f "$mon_list"
-else
-	printf 'FALHA overlay/packages.chroot/roseus-monitor_*.deb (%d arquivos; esperado 1)\n' \
-		"${#monitor_debs[@]}"
-	fail=1
-fi
+	rm -f "$lista"
+
+	# o metapacote nao pode puxar o pacote do Debian junto: os dois instalados
+	# abririam janelas diferentes para a mesma tarefa
+	if grep -qx "$subst" resources/metapackages/roseus-desktop/packages 2>/dev/null; then
+		printf 'FALHA resources/metapackages/roseus-desktop/packages ainda lista %s\n' "$subst"
+		fail=1
+	elif grep -qx "$nosso" resources/metapackages/roseus-desktop/packages 2>/dev/null; then
+		printf 'ok    roseus-desktop lista %s e nao o %s\n' "$nosso" "$subst"
+	else
+		printf 'FALHA resources/metapackages/roseus-desktop/packages nao lista %s\n' "$nosso"
+		fail=1
+	fi
+done
 
 # o metapacote nao pode puxar o gnome-system-monitor junto: os dois abririam
 # janelas diferentes para a mesma tarefa

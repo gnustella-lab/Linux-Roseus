@@ -55,7 +55,7 @@ compatibilidade de terminal são as mesmas.
 | Hoje | Complexidade | Observação |
 |---|---|---|
 | `gnome-system-monitor` | **feito: `roseus-monitor`** | 0.3.3. ~250 linhas, `sysinfo` + GTK4. |
-| `baobab` (uso de disco) | média | Precisa de varredura paralela de árvore e treemap. Já existe `dua` (Rust, CLI); a GUI seria nossa. |
+| `baobab` (uso de disco) | **feito: `roseus-disk`** | 0.3.3. Varredura em thread com cancelamento, dedupe de hardlink (bate com `du -sb`). Sem treemap: lista ordenada por tamanho. |
 | `file-roller` (arquivos) | alta | Formatos, senhas, arrastar-e-soltar, integração com Nemo. Não é um fim de semana. |
 | `gufw` (firewall) | baixa | É uma GUI sobre `ufw`; o custo é o polkit, não a lógica. |
 | `blueman` (bluetooth) | média | Depende de D-Bus do BlueZ; reescrever a GUI é possível, o daemon não. |
@@ -81,9 +81,10 @@ problema.
 Em ordem de valor por esforço:
 
 1. **Ptyxis** como terminal padrão (troca de pacote, não escrita).
-2. **`roseus-disk`** — uso de disco, treemap simples, reusa a base do monitor.
-3. **`roseus-firewall`** — GUI sobre `ufw`, com polkit. Alto valor para quem sai
+2. **`roseus-firewall`** — GUI sobre `ufw`, com polkit. Alto valor para quem sai
    do Mint esperando o `gufw`.
+3. **Treemap no `roseus-disk`** — a lista ordenada responde "qual pasta está
+   grande"; o treemap responde "onde dentro dela". É incremento, não reescrita.
 4. **Backport do `rust-coreutils` 0.13** — só depois de auditoria, e com
    `rm`/`cp`/`mv` ainda em GNU.
 

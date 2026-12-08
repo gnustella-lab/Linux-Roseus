@@ -3,6 +3,23 @@
 O que muda para quem usa a distro. Para o registro tecnico completo, veja o
 [CHANGELOG](https://github.com/gnustella-lab/Roseus-Linux/blob/main/CHANGELOG.md).
 
+## 0.3.4 — 8 de dezembro de 2026
+
+**Em uma frase:** você ganha o Uso de Disco, um programa da Roseus que mostra o que está ocupando espaço na sua máquina, pasta por pasta.
+
+### O que você vai notar
+- O Uso de Disco mostra quanto está ocupado em cada disco ligado ao computador, de forma fácil de comparar.
+- Escolhendo uma pasta, ele lista as pastas e os arquivos que mais ocupam espaço dentro dela, até quatro níveis abaixo.
+- Uma varredura demorada pode ser interrompida a qualquer momento, sem fechar o programa e sem esperar até o fim.
+- A janela continua respondendo enquanto ele procura: dá para mexer nela, rolar a lista e cancelar sem travar.
+- As contas batem com as do sistema. Um mesmo arquivo não é contado duas vezes, então o total que você vê é o espaço que você realmente vai liberar.
+- Ele entra no lugar do analisador de disco antigo, e não junto: não ficam dois programas abrindo janelas diferentes para a mesma tarefa.
+- Pastas que ele não tem permissão de ler são puladas e o restante é somado normalmente. Ele não para no meio por causa disso.
+
+### Para quem gosta de detalhes
+- Atalhos para pastas são contados como atalho, não seguidos: um atalho apontando para o disco inteiro não vira uma varredura sem fim.
+- É o segundo utilitário próprio da distro, junto com o monitor do sistema. A montagem automática agora compila os três programas da Roseus antes de conferir a imagem, e a conferência passa a cobrar a troca do programa antigo pelo novo em cada caso.
+
 ## 0.3.3 — 8 de dezembro de 2026
 
 **Em uma frase:** você ganha um monitor do sistema feito pela Roseus, que mostra numa janela só o que está pesando na sua máquina.

@@ -91,29 +91,31 @@ jobs:
       # O build do roseus-welcome e Rust + gtk4-rs: centenas de crates e varios
       # minutos de compilacao a cada run. Sem cache, todo push paga isso de novo.
       #
-      # O cache e de ~/.cargo e de resources/welcome/target, que ficam fora do
-      # repositorio — por isso funciona mesmo com o checkout manual por SHA-256
-      # (actions/checkout nao e usado aqui, mas actions/cache nao depende dele:
-      # so de caminhos no disco do runner).
+      # O cache e de ~/.cargo e dos tres target/ (welcome, monitor, disk), que
+      # ficam fora do repositorio — por isso funciona mesmo com o checkout
+      # manual por SHA-256 (actions/checkout nao e usado aqui, mas
+      # actions/cache nao depende dele: so de caminhos no disco do runner).
       #
-      # Chave por hashFiles('resources/welcome/Cargo.lock'): enquanto as versoes
-      # das crates nao mudam, o cache vale; um `cargo update` muda o lock e
-      # invalida o cache sozinho. A chave de restore e o prefixo, entao um lock
-      # novo ainda aproveita o registry baixado e recompila so o diff.
+      # Chave por hashFiles dos tres Cargo.lock: enquanto as versoes das crates
+      # nao mudam, o cache vale; um `cargo update` muda o lock e invalida o
+      # cache sozinho. A chave de restore e o prefixo, entao um lock novo ainda
+      # aproveita o registry baixado e recompila so o diff.
       #
-      # Sem `restore-keys` para target/ separado: se o lock mudou, os artefatos
-      # antigos nao servem e o cargo os descarta; manter tudo numa chave evita
-      # um target/ com metade das crates de uma versao e metade de outra.
-      - name: Cache do cargo e do build do welcome
+      # Os tres target/ juntos numa chave: sao crates quase identicas (gtk4,
+      # adwaita, sysinfo) e separar por app faria baixar e compilar a mesma
+      # arvore de dependencias tres vezes.
+      - name: Cache do cargo e do build dos apps Rust
         uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             resources/welcome/target
-          key: cargo-welcome-${{ runner.os }}-${{ hashFiles('resources/welcome/Cargo.lock', 'resources/welcome/Cargo.toml') }}
+            resources/monitor/target
+            resources/disk/target
+          key: cargo-apps-${{ runner.os }}-${{ hashFiles('resources/welcome/Cargo.lock', 'resources/monitor/Cargo.lock', 'resources/disk/Cargo.lock') }}
           restore-keys: |
-            cargo-welcome-${{ runner.os }}-
+            cargo-apps-${{ runner.os }}-
 
       # O .deb do welcome tem de existir antes do verify: e ele que o
       # overlay/packages.chroot/ leva para o chroot, e o verify falha se faltar
@@ -124,23 +126,27 @@ jobs:
       # Sem sudo: o job roda em container com o usuario root. `make welcome`
       # existe no Makefile e ja valida que o .deb saiu; o script por tras e
       # scripts/build-welcome-deb.sh.
-      - name: Gerar o .deb do welcome
+      - name: Gerar os .deb dos apps Rust
         env:
           # O gtk4-rs satura os nucleos disponiveis e passar disso troca CPU por
           # memoria; 2 e o que o runner hospedado tem de garantido.
           CARGO_BUILD_JOBS: "2"
         run: |
           set -euo pipefail
-          if [ -x scripts/build-welcome-deb.sh ]; then
-            ./scripts/build-welcome-deb.sh
-          elif grep -qE '^welcome:' Makefile; then
-            make welcome
-          else
-            echo "FALHA: nem scripts/build-welcome-deb.sh nem o alvo 'welcome' do Makefile existem" >&2
-            echo "o .deb do roseus-welcome nao pode ser gerado; o verify falharia logo abaixo" >&2
-            exit 1
-          fi
-          ls -l overlay/packages.chroot/roseus-welcome_*.deb
+          # Compilar aqui, e nao versionar binario: o .deb que entra na imagem
+          # sai do commit que esta sendo construido. Sem isto, um binario velho
+          # commitado viajaria calado para dentro da ISO.
+          app=""
+          for app in welcome monitor disk; do
+            script="scripts/build-${app}-deb.sh"
+            if [ ! -x "$script" ]; then
+              echo "FALHA: $script ausente ou sem permissao de execucao" >&2
+              exit 1
+            fi
+            echo "==> $app"
+            "./$script"
+          done
+          ls -l overlay/packages.chroot/roseus-{welcome,monitor,disk}_*.deb
 
       - name: Verificar configuracao
         run: bash scripts/verify.sh

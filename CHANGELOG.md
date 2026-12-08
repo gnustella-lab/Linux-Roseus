@@ -4,6 +4,36 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.3.4] - 2026-12-08
+
+Segundo utilitário em Rust, e o CI passa a compilar os três apps próprios.
+
+### Adicionado
+
+- **`roseus-disk`**, analisador de uso de disco em Rust + GTK4/libadwaita.
+  Substitui o `baobab` no metapacote `roseus-desktop`: ocupação de cada disco
+  montado e, para a pasta escolhida, as maiores pastas e arquivos até 4 níveis,
+  com varredura cancelável.
+
+  Duas decisões que valem registro. A varredura roda em thread e manda dados
+  por canal — widgets GTK não são `Send`, então capturá-los no closure da
+  thread não compila; a UI é tocada só na main loop. E a soma deduplica
+  hardlink por inode: o cargo cria hardlink do binário para `target/release/` e
+  para `target/release/build/…/out/`, e somar os dois contava o mesmo arquivo
+  duas vezes — 24 MB de diferença num `target/` de Rust. Agora bate **byte a
+  byte** com o `du -sb`.
+
+### Alterado
+
+- **O CI compila os três apps Rust** (`welcome`, `monitor`, `disk`) antes do
+  verify, em vez de só o welcome. O cache de `target/` passou a cobrir os três,
+  com a chave nos três `Cargo.lock`.
+
+- **O verify trata os apps que substituem pacote do Debian em bloco**, por uma
+  tabela `nosso:substituído` (`roseus-monitor:gnome-system-monitor`,
+  `roseus-disk:baobab`). Acrescentar um app à tabela é o que faz o verify
+  cobrir o substituto; o metapacote sozinho não denuncia a troca esquecida.
+
 ## [0.3.3] - 2026-12-08
 
 Primeiro utilitário da distro reescrito em Rust, e o levantamento honesto do

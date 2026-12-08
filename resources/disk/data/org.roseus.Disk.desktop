@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Uso de Disco
+Name[pt_BR]=Uso de Disco
+GenericName=Analisador de disco
+GenericName[pt_BR]=Analisador de disco
+Comment=Descubra o que está ocupando espaço no seu disco
+Comment[pt_BR]=Descubra o que está ocupando espaço no seu disco
+Exec=roseus-disk
+Icon=org.roseus.Disk
+Terminal=false
+Categories=System;Filesystem;
+Keywords=roseus;disco;espaco;espaço;uso;armazenamento;pasta;grande;
+Keywords[pt_BR]=roseus;disco;espaco;espaço;uso;armazenamento;pasta;grande;
+StartupNotify=true
