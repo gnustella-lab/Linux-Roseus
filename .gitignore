@@ -29,11 +29,11 @@
 /apt/conf/distributions
 /apt/conf/distributions.gerado
 
-# A saida de compilacao do roseus-welcome. O binario NAO e versionado: ele entra
-# na imagem pelo .deb de overlay/packages.chroot/, que e reconstruivel a partir
-# de resources/welcome/ com ./scripts/build-welcome-deb.sh. Commitar target/
+# A saida de compilacao dos apps Rust (welcome, monitor, disk). O binario NAO e
+# versionado: ele entra na imagem pelo .deb de overlay/packages.chroot/, que e
+# reconstruivel a partir de resources/<app>/ com scripts/build-<app>-deb.sh.
 # seriam centenas de MB de dependencias que o CI recompila em ~2 min.
-/resources/welcome/target/
+/resources/*/target/
 
 # Cache do Python dos geradores (tema, icones, slides).
 __pycache__/
