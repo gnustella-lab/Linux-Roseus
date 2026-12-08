@@ -249,6 +249,7 @@ Detalhes em [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md).
 
 - [Site do projeto](https://roseus.stella404.tech/)
 - [Changelog](CHANGELOG.md)
+- [Novidades (para quem usa a distro)](docs/NOVIDADES.md)
 - [Arquitetura](docs/ARCHITECTURE.md)
 - [Build e testes](docs/BUILDING.md)
 - [Customização](docs/CUSTOMIZING.md)

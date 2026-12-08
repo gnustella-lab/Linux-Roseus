@@ -1,0 +1,111 @@
+# Novidades do Roseus Linux
+
+O que muda para quem usa a distro. Para o registro tecnico completo, veja o
+[CHANGELOG](https://github.com/gnustella-lab/Roseus-Linux/blob/main/CHANGELOG.md).
+
+## 0.3.3 — 8 de dezembro de 2026
+
+**Em uma frase:** você ganha um monitor do sistema feito pela Roseus, que mostra numa janela só o que está pesando na sua máquina.
+
+### O que você vai notar
+- O Monitor do Sistema abre com o desenho da Roseus e mostra, de uma vez, o uso do processador, da memória, do espaço em disco e a lista dos programas que mais consomem naquele momento.
+- Ele se atualiza sozinho a cada dois segundos. Você não precisa clicar em nada para o número mudar.
+- O monitor antigo saiu de cena. Não ficam duas janelas diferentes para a mesma tarefa.
+
+### Para quem gosta de detalhes
+- É o primeiro utilitário da distro escrito em Rust. Antes dele, só a janela de boas-vindas era programa próprio.
+- Os comandos básicos do sistema — copiar, mover e apagar arquivos — continuam os mesmos do Debian. A troca pela versão alternativa foi estudada e descartada: na versão disponível hoje há falhas de segurança conhecidas nesses comandos, inclusive uma que permite apagar o sistema inteiro por um link de pasta preparado antes.
+
+## 0.3.2 — 7 de dezembro de 2026
+
+**Em uma frase:** nada muda no que você vê — esta versão só ensina o processo de montagem da imagem a conferir sozinho se os ícones novos entraram.
+
+### Sem mudanças visíveis
+- Os programas e a aparência são exatamente os mesmos da 0.3.1.
+- O que muda fica por dentro: a montagem da imagem passa a reprovar sozinha se o tema de ícones não chegar até o arquivo final, em vez de depender de alguém conferir depois.
+
+## 0.3.1 — 7 de dezembro de 2026
+
+**Em uma frase:** pastas, discos, avisos e menus ganham ícones novos, desenhados para combinar com o rosa da Roseus.
+
+### O que você vai notar
+- Os ícones que você mais vê — pastas, unidades, avisos, sessão e as categorias do menu — têm desenho novo, mais limpo e nítido.
+- O traço dos desenhos usa o rosa da distro e continua legível no painel escuro: os símbolos se ajustam sozinhos à cor do fundo.
+- Nada muda nos seus arquivos, nos programas que você já usa nem no lugar onde as coisas ficam.
+
+### Para quem gosta de detalhes
+- Os desenhos vêm de um conjunto aberto, com licença que permite usar e modificar. O crédito aos autores está guardado junto com os arquivos originais.
+- Nenhuma tela do sistema exibe a origem dos desenhos: o tema aparece como "Roseus" em todos os lugares.
+
+## 0.3.0 — 7 de dezembro de 2026
+
+**Em uma frase:** a Roseus deixa de ser só um conjunto de programas com nome novo e passa a ter cara própria, boas-vindas na primeira inicialização e loja de aplicativos pronta.
+
+### O que você vai notar
+- Ao iniciar pelo pendrive aparece a janela "Boas-vindas à Roseus", com cinco áreas: Início, Drivers, Aplicativos, Atalhos e Sobre. Ela diz o que já está instalado, o que falta de driver e onde ficam os atalhos.
+- Essa janela não pede a sua senha ao abrir. A senha só é pedida se você mesmo clicar para instalar ou resolver alguma coisa.
+- Ela aparece uma vez, no pendrive. No sistema já instalado não abre sozinha: fica no menu, para quando você quiser consultar.
+- A distro ganhou visual próprio: janelas, menus, botões e ícones no rosa da Roseus, iguais no sistema inteiro.
+- A loja de aplicativos já vem instalada, com o catálogo do Flathub pronto. Dá para instalar programas que não estão nos repositórios oficiais sem configurar nada antes.
+- O botão "Aplicativos" das boas-vindas abre a loja que o sistema já tem, em vez de uma lista própria que ficaria desatualizada.
+- O instalador passa a mostrar telas de verdade da Roseus enquanto você instala: o desktop, o menu, a janela de boas-vindas, os temas e o gerenciador de arquivos.
+
+### Para quem gosta de detalhes
+- O catálogo do Flathub fica configurado para o sistema inteiro, não por usuário. Assim a loja já abre com ele na primeira vez, sem depender de login.
+- Sobre inicialização segura: o pendrive inicia com ela ligada, o sistema instalado no disco não. Se o seu computador exige, o recomendado continua sendo desligá-la na configuração do computador antes de instalar; o passo a passo, com a alternativa avançada, está na documentação da distro.
+- Esta versão foi conferida arquivo por arquivo e pelo verificador do projeto. O teste de inicialização em máquina virtual ficou para a próxima.
+
+## 0.2.0 — 6 de dezembro de 2026
+
+**Em uma frase:** os programas da Roseus passam a se instalar e se atualizar pelo próprio gerenciador do sistema, com conferência de origem antes de qualquer coisa entrar.
+
+### O que você vai notar
+- Os programas da Roseus agora vêm por um canal de atualização próprio, já configurado na imagem e no sistema instalado. Você não precisa cadastrar nada à mão.
+- Eles vêm em três conjuntos prontos: área de trabalho completa, ferramentas de desenvolvimento e instalador.
+- Antes de instalar, o sistema confere se o pacote veio mesmo da Roseus e se chegou inteiro. Se não estiver tudo certo, ele recusa.
+
+### Para quem gosta de detalhes
+- A conferência usa uma assinatura digital: só entra o que foi assinado com a chave da distro.
+- A publicação do canal é feita à mão pelo mantenedor, numa máquina que tem essa chave. O processo automático do GitHub não tem a chave e por isso não publica nada sozinho.
+
+## 0.1.2 — 6 de dezembro de 2026
+
+**Em uma frase:** o programa de email da Roseus passa a ser o Flectar Mail, no lugar do Thunderbird.
+
+### O que você vai notar
+- O Flectar Mail abre no lugar do Thunderbird: janela própria, sem motor de navegador embutido.
+- Clicar num endereço de email em qualquer programa abre o Flectar Mail.
+- O atalho de calendário do menu deixou de apontar para um programa que nem estava instalado — agora ele abre o Flectar Mail.
+- O Thunderbird não vem mais instalado.
+
+### Para quem gosta de detalhes
+- O Flectar Mail não está nos repositórios do Debian: vai junto com a imagem, pelo mesmo caminho da calculadora da Roseus.
+
+## 0.1.1 — 5 de dezembro de 2026
+
+**Em uma frase:** a Roseus passa a vir com calculadora, e as versões passam a ser construídas e publicadas automaticamente.
+
+### O que você vai notar
+- A calculadora padrão agora é a Roseus Calculator: ela abre pelo atalho do teclado e aparece nos favoritos do menu.
+- A 0.1.0 saía sem calculadora nenhuma. Esta versão corrige isso.
+- As versões passam a ser construídas e publicadas sozinhas, sem ninguém montar a imagem na mão.
+- O arquivo da imagem é publicado em partes, porque o GitHub não aceita um arquivo desse tamanho de uma vez. Você baixa todas as partes e junta.
+
+### Para quem gosta de detalhes
+- A Roseus Calculator se apresenta ao sistema como a calculadora padrão, então programas que procuram a calculadora antiga continuam encontrando uma.
+
+## 0.1.0 — 3 de dezembro de 2026
+
+**Em uma frase:** a primeira versão da Roseus: Debian 13 com a área de trabalho Cinnamon, em português e pronta para usar depois de instalar.
+
+### O que você vai notar
+- Base Debian 13, com a área de trabalho Cinnamon e a identidade visual da Roseus.
+- Tudo em português do Brasil, com teclado ABNT2 e horário de São Paulo já configurados. Você não precisa ajustar nada disso na mão.
+- O navegador é o Helium, já instalado.
+- Para o dia a dia vêm o LibreOffice, o VLC, um leitor de vídeo mais leve e o programa de email Thunderbird.
+- O instalador permite criptografar o disco, escolher formatos como LVM e btrfs e apagar os programas do modo de teste do sistema instalado.
+- Para quem programa vêm Python, Node.js, Go, Java, Docker, Podman, QEMU e máquinas virtuais, além dos compiladores.
+- A imagem inicia tanto em computadores antigos quanto nos novos, e o pendrive funciona com a inicialização segura ligada.
+
+### Para quem gosta de detalhes
+- Vão junto os arquivos de apoio para aparelhos de rede e vídeo que dependem de componentes fechados, e as correções de processador da Intel e da AMD.
