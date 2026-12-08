@@ -43,6 +43,32 @@ if [ ${#calc_debs[@]} -eq 1 ]; then
 		printf 'FALHA %s (control ilegivel)\n' "${calc_debs[0]}"
 		fail=1
 	fi
+
+	# A versao que o APP compilou, nao a que o control declara.
+	# O binario sai com `strip = true` e o linker descarta a string de
+	# env!("CARGO_PKG_VERSION"), entao o .deb carrega um marcador em
+	# usr/share/roseus-calculator/version. Foi assim que um pacote rotulado
+	# 1:0.3.4 com codigo 0.3.3 dentro passou por todo mundo.
+	calc_ext=$(mktemp -d)
+	dpkg-deb -x "${calc_debs[0]}" "$calc_ext" 2>/dev/null || true
+	calc_marker="$calc_ext/usr/share/roseus-calculator/version"
+	# $ver so e definida mais abaixo neste script; aqui lemos o VERSION direto
+	calc_ver_esperada="$(cat VERSION 2>/dev/null | tr -d '[:space:]')"
+	if [ -s "$calc_marker" ]; then
+		calc_app_ver="$(tr -d '[:space:]' < "$calc_marker")"
+		if [ "$calc_app_ver" = "$calc_ver_esperada" ]; then
+			printf 'ok    calc: o app declara %s == VERSION\n' "$calc_app_ver"
+		else
+			printf 'FALHA calc: o app dentro do .deb declara %s, VERSION em %s\n' \
+				"$calc_app_ver" "$calc_ver_esperada"
+			fail=1
+		fi
+	else
+		printf 'FALHA %s: sem usr/share/roseus-calculator/version (regenere o .deb)\n' \
+			"${calc_debs[0]}"
+		fail=1
+	fi
+	rm -rf "$calc_ext"
 else
 	printf 'FALHA overlay/packages.chroot/roseus-calculator_*.deb (%d arquivos; esperado 1)\n' "${#calc_debs[@]}"
 	fail=1

@@ -156,20 +156,17 @@ jobs:
           set -euo pipefail
           # O calculator NAO e compilado aqui: ele vive em outro repositorio e
           # depende de gtk4 0.11 / libadwaita 0.9, que exigem rustc 1.92. O
-          # rustc do trixie e 1.85.1, entao compilar no container do build
-          # falha antes de qualquer coisa:
+          # rustc do trixie e 1.85.1.
           #
-          #   gtk4@0.11.5 requires rustc 1.92
-          #   pango-sys@0.22.11 requires rustc 1.92
+          # Is concentrando aqui a checagem que faltava: o pacote pode ter o
+          # control em 1:0.3.4 e o BINARIO em 0.3.3 dentro. Aconteceu de
+          # verdade — o mkdeb.py empacotou o binario de um build anterior
+          # (que falhou) e o .deb saiu com nome novo e codigo velho. O verify
+          # so olhava o control.
           #
-          # As opcoes eram: rebaixar ~15 crates do app (trabalho grande no repo
-          # do calculator, e o app foi escrito contra a API 0.11), ou compilar
-          # fora do trixie. Por enquanto o .deb versionado no overlay e a
-          # fonte, e o build confere que ele existe e casa com o VERSION.
-          #
-          # Isso e uma divida registrada em docs/RUST-MIGRATION.md: o dia em
-          # que o trixie tiver rustc 1.92 (ou o app migrar para gtk4 0.10),
-          # este step vira um build de verdade.
+          # A versao que o app exibe vem de env!("CARGO_PKG_VERSION"), entao ela
+          # esta no binario como string. Procuramos a string do VERSION dentro
+          # de /usr/bin/roseus-calculator extraido.
           deb="overlay/packages.chroot/roseus-calculator_1:$(cat VERSION)_amd64.deb"
           if [ ! -s "$deb" ]; then
             echo "FALHA: $deb ausente." >&2
@@ -177,8 +174,35 @@ jobs:
             ls -l overlay/packages.chroot/roseus-calculator_*.deb 2>/dev/null >&2 || true
             exit 1
           fi
+          ver="$(cat VERSION)"
           dpkg-deb -f "$deb" Package Version Architecture
-          echo "ok: calculator versionado e coerente com o VERSION"
+
+          ext=$(mktemp -d)
+          dpkg-deb -x "$deb" "$ext"
+          if [ ! -x "$ext/usr/bin/roseus-calculator" ]; then
+            echo "FALHA: $deb nao tem usr/bin/roseus-calculator" >&2
+            rm -rf "$ext"; exit 1
+          fi
+          # A versao vem de usr/share/roseus-calculator/version, e nao de
+          # `strings` no binario: o app compila com `strip = true` e o linker
+          # descarta a string de env!("CARGO_PKG_VERSION"). Procurar no ELF
+          # reprovaria ate um pacote bom — e foi o que aconteceu antes de eu
+          # descobrir o strip.
+          marker="$ext/usr/share/roseus-calculator/version"
+          if [ ! -s "$marker" ]; then
+            echo "FALHA: $deb nao tem usr/share/roseus-calculator/version" >&2
+            echo "  Esse arquivo e a unica prova legivel da versao que o app compilou." >&2
+            echo "  Regenere com ./scripts/build-calculator-deb.sh." >&2
+            rm -rf "$ext"; exit 1
+          fi
+          app_ver="$(tr -d '[:space:]' < "$marker")"
+          if [ "$app_ver" != "$ver" ]; then
+            echo "FALHA: o app dentro de $deb declara $app_ver, mas o VERSION e $ver" >&2
+            echo "  O control diz 1:$ver com codigo de outra versao dentro." >&2
+            rm -rf "$ext"; exit 1
+          fi
+          rm -rf "$ext"
+          echo "ok: calculator versionado, e o app declara $ver"
 
       - name: Verificar configuracao
         run: bash scripts/verify.sh

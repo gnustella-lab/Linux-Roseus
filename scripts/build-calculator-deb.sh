@@ -69,6 +69,29 @@ fi
 rm -f "$DEST"/roseus-calculator_*.deb
 python3 "$APP_SRC/tools/mkdeb.py" --out "$DEST" --version "1:${VER}"
 
+# Prova de versao legivel por fora do binario.
+#
+# O binario e compilado com `strip = true` (perfil release do Cargo.toml do
+# app), e o linker descarta a string de `env!("CARGO_PKG_VERSION")`: nao da
+# para saber a versao do app inspecionando o ELF. Isso ja produziu um .deb
+# rotulado 1:0.3.4 carregando o binario de 0.3.3 — o control dizia uma coisa e
+# o codigo era outra, e nada no build percebia.
+#
+# Este arquivo viaja dentro do .deb ao lado do binario, com a versao que o
+# app REALMENTE compilou. O CI e o verify o leem.
+DEB_SAIDA="$(ls -1 "$DEST"/roseus-calculator_*.deb | head -1)"
+APP_VER="$(sed -n 's/^version = "\(.*\)"$/\1/p' "$CALC_TOML" | head -1)"
+
+# injeta o arquivo no .deb reconstruindo-o
+STAGE2="$(mktemp -d)"
+trap 'rm -rf "$STAGE2"' EXIT
+dpkg-deb -R "$DEB_SAIDA" "$STAGE2/pkg"
+mkdir -p "$STAGE2/pkg/usr/share/roseus-calculator"
+printf '%s\n' "$APP_VER" > "$STAGE2/pkg/usr/share/roseus-calculator/version"
+rm -f "$DEB_SAIDA"
+dpkg-deb --root-owner-group -Zxz --build "$STAGE2/pkg" "$DEB_SAIDA" >/dev/null
+echo "versao embutida em usr/share/roseus-calculator/version: $APP_VER"
+
 echo
 echo "pacote pronto em $DEST:"
 ls -1 "$DEST"/roseus-calculator_*.deb
