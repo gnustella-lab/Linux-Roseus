@@ -1,10 +1,10 @@
 [org/cinnamon/desktop/background]
-picture-uri='file:///usr/share/backgrounds/roseus/roseus-wallpaper.png'
+picture-uri='file:///usr/share/backgrounds/roseus/roseus-seda.png'
 picture-options='zoom'
-primary-color='#130a1d'
+primary-color='#e6ccda'
 
 [org/cinnamon/desktop/screensaver]
-picture-uri='file:///usr/share/backgrounds/roseus/roseus-wallpaper.png'
+picture-uri='file:///usr/share/backgrounds/roseus/roseus-seda.png'
 picture-options='zoom'
 
 [org/cinnamon/desktop/applications/calculator]

@@ -264,7 +264,7 @@ def main() -> None:
     wallpaper.save(BACKGROUNDS / "roseus-wallpaper.png", optimize=True)
     wallpaper.save(BRANDING / "wallpaper.png", optimize=True)
 
-    # A mesma arte do desktop, nas resolucoes que o GRUB e o syslinux esperam,
+    # Arte de boot nas resolucoes que o GRUB e o syslinux esperam,
     # e uma copia em /boot/grub para o GRUB do sistema instalado.
     make_wallpaper((800, 600)).save(GRUB_PC / "splash.png", optimize=True)
     make_wallpaper((640, 480)).save(SYSLINUX_COMMON / "splash.png", optimize=True)
