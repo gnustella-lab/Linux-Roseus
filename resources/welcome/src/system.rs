@@ -102,7 +102,7 @@ impl Probe {
     pub fn render(&self) -> String {
         if self.missing {
             return format!(
-                "$ {}\n(não instalado neste sistema — comando ausente no PATH)",
+                "$ {}\n(não instalado neste sistema: comando ausente no PATH)",
                 self.cmd
             );
         }
@@ -368,7 +368,7 @@ pub fn driver_report() -> DriverReport {
     if fwupd_available {
         hints.push(
             "Atualizações de firmware são aplicadas pelo app 'Atualizações' (fwupd) ou por \
-             `fwupdmgr update` no terminal — os dois pedem autorização na hora."
+             `fwupdmgr update` no terminal; os dois pedem autorização na hora."
                 .to_string(),
         );
     }

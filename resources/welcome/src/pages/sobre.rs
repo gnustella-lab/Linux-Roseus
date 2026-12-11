@@ -32,7 +32,7 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     col.append(&name);
 
     let tag = gtk::Label::new(Some(
-        "Debian trixie com Cinnamon, curadoria e identidade própria.",
+        "Debian trixie com Cinnamon, tema e aplicativos próprios.",
     ));
     tag.add_css_class("about-tag");
     tag.set_xalign(0.0);
@@ -104,9 +104,9 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
         concat!("roseus-welcome ", env!("CARGO_PKG_VERSION"), " (amd64)"),
     ));
     det.add(&action_row(
-        "Compilado com",
+        "Em execução",
         &format!(
-            "Rust · GTK {}.{}.{} · libadwaita {}.{}",
+            "GTK {}.{}.{} · libadwaita {}.{}",
             gtk::major_version(),
             gtk::minor_version(),
             gtk::micro_version(),
@@ -114,17 +114,10 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
             adw::minor_version()
         ),
     ));
-    let base = ctx
-        .os
-        .as_ref()
-        .map(|os| {
-            // O PRETTY_NAME já traz o codinome entre parênteses; concatenar
-            // outro parêntese aqui gera "(Centifolia) (compatível com X)".
-            format!("Debian 13 trixie · {}", os.pretty)
-        })
-        .unwrap_or_else(|| "Debian 13 trixie".to_string());
-    det.add(&action_row("Base", &base));
-    det.add(&action_row("Licença", "MIT — o mesmo texto do restante do projeto."));
+    // Valor fixo: o PRETTY_NAME já aparece no topo da página, então repeti-lo
+    // aqui só duplicaria a mesma string.
+    det.add(&action_row("Base", "Debian 13 trixie"));
+    det.add(&action_row("Licença", "MIT, o mesmo texto do arquivo LICENSE na raiz do projeto."));
     body.append(&det);
 
     // --- licença -----------------------------------------------------------

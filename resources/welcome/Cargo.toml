@@ -3,7 +3,7 @@ name = "roseus-welcome"
 version = "0.3.4"
 edition = "2021"
 rust-version = "1.85"
-description = "Boas-vindas a Roseus Linux"
+description = "Boas-vindas à Roseus Linux"
 license = "MIT"
 publish = false
 
