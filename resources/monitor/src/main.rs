@@ -386,7 +386,7 @@ fn confirmar_encerramento(
 
     let coletor = coletor.clone();
     let toast = toast.clone();
-    dialogo.connect_response(move |dialogo: &adw::MessageDialog, resposta: &str| {
+    dialogo.connect_response(None, move |dialogo: &adw::MessageDialog, resposta: &str| {
         if resposta == "encerrar" {
             let ok = coletor.borrow_mut().kill(pid);
             let aviso = if ok {
