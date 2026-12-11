@@ -13,6 +13,10 @@
 # mesmo criterio de build-welcome-deb.sh. Duas execucoes com o mesmo binario
 # produzem hashes identicos.
 #
+# O icone vem de resources/icons/src/org.roseus.Monitor.svg (o mesmo que o
+# gerador de icones escreve no tema Roseus) e entra no hicolor do pacote, para
+# o menu achar o icone mesmo sem o icon theme da distro instalado.
+#
 # Toolchain: o rustc do trixie e 1.85.1 e o Cargo.toml declara
 # rust-version = "1.85"; gtk4 0.10.3 e libadwaita 0.8.1 compilam nessa versao.
 #
@@ -66,7 +70,10 @@ if [ ! -f "$SRC/Cargo.toml" ]; then
 	echo "erro: fonte do roseus-monitor nao encontrada em $SRC" >&2
 	exit 1
 fi
-for f in "$SRC/data/org.roseus.Monitor.desktop"; do
+# O icone NAO vive junto do fonte do app: e' um dos icones proprios da distro,
+# desenhado por resources/icons/generate.py e versionado em src/.
+ICON_SRC="$ROOT/resources/icons/src/org.roseus.Monitor.svg"
+for f in "$SRC/data/org.roseus.Monitor.desktop" "$ICON_SRC"; do
 	if [ ! -s "$f" ]; then
 		echo "erro: $f ausente ou vazio." >&2
 		exit 1
@@ -78,6 +85,16 @@ if [ "$SKIP_BUILD" -eq 0 ]; then
 		echo "erro: cargo nao encontrado. Instale cargo/rustc (trixie tem 1.85.1)." >&2
 		exit 1
 	fi
+	# Os testes rodam ANTES do build e derrubam o pacote se falharem: um .deb
+	# que entra na imagem nao pode sair de uma arvore com teste vermelho, e o
+	# custo e' pequeno (os testes usam as mesmas crates que o build ja compila).
+	# --locked: Cargo.lock versionado, igual ao build.
+	echo "==> testando o roseus-monitor (toolchain ${TOOLCHAIN:-padrao})"
+	(
+		cd "$SRC"
+		CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}" \
+			cargo ${TOOLCHAIN:+"$TOOLCHAIN"} test --locked
+	)
 	echo "==> compilando o roseus-monitor (release, toolchain ${TOOLCHAIN:-padrao})"
 	# CARGO_BUILD_JOBS=2: maquina de 2 nucleos; um job por nucleo logico
 	# estoura a RAM antes de acelerar. --locked: Cargo.lock versionado.
@@ -103,11 +120,14 @@ TREE="$STAGE/$PKG"
 mkdir -p "$TREE/DEBIAN" \
 	"$TREE/usr/bin" \
 	"$TREE/usr/share/applications" \
+	"$TREE/usr/share/icons/hicolor/scalable/apps" \
 	"$TREE/usr/share/doc/$PKG"
 
 install -m 0755 "$BIN" "$TREE/usr/bin/$PKG"
 install -m 0644 "$SRC/data/org.roseus.Monitor.desktop" \
 	"$TREE/usr/share/applications/org.roseus.Monitor.desktop"
+install -m 0644 "$ICON_SRC" \
+	"$TREE/usr/share/icons/hicolor/scalable/apps/org.roseus.Monitor.svg"
 
 cat >"$TREE/DEBIAN/control" <<EOF
 Package: $PKG
@@ -129,10 +149,16 @@ Description: Monitor do Sistema da Roseus Linux
  reimplementa o parser.
 EOF
 
+# O desktop-file-utils ja tem trigger dpkg para /usr/share/applications; o
+# icone em hicolor NAO tem trigger equivalente, entao o cache e' atualizado aqui
+# (mesma decisao de build-welcome-deb.sh).
 cat >"$TREE/DEBIAN/postinst" <<'EOF'
 #!/bin/sh
 set -e
 if [ "$1" = configure ]; then
+	if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+		gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
+	fi
 	if command -v update-desktop-database >/dev/null 2>&1; then
 		update-desktop-database -q /usr/share/applications || true
 	fi

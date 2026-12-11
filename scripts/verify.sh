@@ -437,6 +437,23 @@ for par in $apps_rust; do
 	fi
 	rm -f "$lista"
 
+	# O roseus-monitor instala o proprio icone no hicolor do pacote: o Exec do
+	# .desktop aponta para Icon=org.roseus.Monitor e, sem o arquivo, o menu cai
+	# no icone generico (ou no herdado do hicolor). So o monitor carrega icone
+	# no .deb; o disk usa o do tema, por isso a checagem e' por pacote.
+	if [ "$nosso" = "roseus-monitor" ]; then
+		lista_icone=$(mktemp)
+		dpkg-deb -c "${debs[0]}" >"$lista_icone" 2>/dev/null || true
+		if grep -q "\./usr/share/icons/hicolor/scalable/apps/org\.roseus\.Monitor\.svg\$" "$lista_icone"; then
+			printf 'ok    %s (icone em hicolor no pacote)\n' "$nosso"
+		else
+			printf 'FALHA %s: /usr/share/icons/hicolor/scalable/apps/org.roseus.Monitor.svg ausente do pacote\n' \
+				"${debs[0]}"
+			fail=1
+		fi
+		rm -f "$lista_icone"
+	fi
+
 	# o metapacote nao pode puxar o pacote do Debian junto: os dois instalados
 	# abririam janelas diferentes para a mesma tarefa
 	if grep -qx "$subst" resources/metapackages/roseus-desktop/packages 2>/dev/null; then

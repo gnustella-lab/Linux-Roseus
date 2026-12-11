@@ -65,15 +65,19 @@ O script é determinístico (sem rede, sem data, `mtime` fixo em
 `SOURCE_DATE_EPOCH`), roda em ~9 s e reescreve:
 
 - `overlay/includes.chroot/usr/share/icons/Roseus/` — a árvore completa;
-- `resources/icons/src/*.svg` — os 11 ícones próprios (fonte da verdade);
-- `overlay/includes.chroot/usr/share/icons/hicolor/scalable/apps/org.roseus.Welcome.svg`
-  não é tocado por este script: é uma cópia manual de `src/org.roseus.Welcome.svg`
-  feita porque o `.desktop` do `roseus-welcome` aponta direto para o hicolor.
-  Se você mudar o ícone, copie de novo:
+- `resources/icons/src/*.svg` — os 12 ícones próprios (fonte da verdade);
+- `overlay/includes.chroot/usr/share/icons/hicolor/scalable/apps/`
+  **não** é tocado por este script: `org.roseus.Welcome.svg` e
+  `org.roseus.Monitor.svg` são cópias manuais de `src/`, feitas porque os
+  `.desktop` desses apps apontam direto para o hicolor (e o `build-monitor-deb.sh`
+  empacota a de `src/org.roseus.Monitor.svg` dentro do `.deb`). Se você mudar um
+  deles, copie de novo:
 
 ```sh
-cp resources/icons/src/org.roseus.Welcome.svg \
-   "overlay/includes.chroot/usr/share/icons/hicolor/scalable/apps/org.roseus.Welcome.svg"
+for nome in org.roseus.Welcome org.roseus.Monitor; do
+  cp "resources/icons/src/$nome.svg" \
+     "overlay/includes.chroot/usr/share/icons/hicolor/scalable/apps/$nome.svg"
+done
 ```
 
 Para conferir que a árvore está coerente:
@@ -138,6 +142,7 @@ recolorido ser exatamente `#e978a0`.
 | --- | --- | --- |
 | `org.roseus.Welcome` | apps | app de boas-vindas; o `.desktop` usa `Icon=org.roseus.Welcome` |
 | `org.roseus.Calculator` | apps | calculadora da distro (`Icon=@app_id@` no `.desktop`) |
+| `org.roseus.Monitor` | apps | monitor de sistema (substitui o `gnome-system-monitor`); `.desktop` usa `Icon=org.roseus.Monitor` e o `.deb` leva a cópia do hicolor |
 | `com.flectar.mail` | apps | cliente de email empacotado em `packages.chroot` |
 | `helium` | apps | navegador; cobre o PNG do `hicolor` com a paleta da distro |
 | `roseus-logo` | apps | marca, usado no `about` e no menu |
@@ -156,6 +161,6 @@ Todos usam só a paleta oficial (`PLUM_DARK`, `PLUM`, `ROSE_DEEP`, `ROSE`,
 A base `mint-y-icons` é **GPL-3+** (código) e **CC-BY-SA-4** (os ícones, de
 Alexey Varfolomeev e Sam Hewitt) — ver `usr/share/doc/mint-y-icons/copyright`
 no `.deb`. A árvore derivada mantém essas licenças: os PNGs recoloridos e os
-symlinks copiados são obra derivada do Mint-Y, e os 11 SVGs próprios são
+symlinks copiados são obra derivada do Mint-Y, e os 12 SVGs próprios são
 licenciados sob os mesmos termos para que o pacote inteiro possa ser
 distribuído sem ambiguidade.

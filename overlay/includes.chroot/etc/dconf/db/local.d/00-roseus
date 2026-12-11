@@ -36,4 +36,4 @@ theme='Roseus'
 button-layout=':minimize,maximize,close'
 
 [org/cinnamon]
-favorite-apps=['org.roseus.Welcome.desktop', 'com.flectar.mail.desktop', 'org.roseus.Calculator.desktop', 'helium.desktop', 'org.gnome.Terminal.desktop', 'nemo.desktop', 'org.gnome.Software.desktop', 'cinnamon-settings.desktop', 'org.gnome.SystemMonitor.desktop', 'org.gnome.DiskUtility.desktop']
+favorite-apps=['org.roseus.Welcome.desktop', 'com.flectar.mail.desktop', 'org.roseus.Calculator.desktop', 'helium.desktop', 'org.gnome.Terminal.desktop', 'nemo.desktop', 'org.gnome.Software.desktop', 'cinnamon-settings.desktop', 'org.roseus.Monitor.desktop', 'org.gnome.DiskUtility.desktop']

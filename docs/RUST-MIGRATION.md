@@ -54,7 +54,7 @@ compatibilidade de terminal são as mesmas.
 
 | Hoje | Complexidade | Observação |
 |---|---|---|
-| `gnome-system-monitor` | **feito: `roseus-monitor`** | 0.3.3. ~250 linhas, `sysinfo` + GTK4. |
+| `gnome-system-monitor` | **feito: `roseus-monitor`** | 0.3.4. `sysinfo` + GTK4: tela de recursos completa (CPU por núcleo, memória e swap, rede, discos) e lista de processos com busca e encerrar. |
 | `baobab` (uso de disco) | **feito: `roseus-disk`** | 0.3.3. Varredura em thread com cancelamento, dedupe de hardlink (bate com `du -sb`). Sem treemap: lista ordenada por tamanho. |
 | `file-roller` (arquivos) | alta | Formatos, senhas, arrastar-e-soltar, integração com Nemo. Não é um fim de semana. |
 | `gufw` (firewall) | baixa | É uma GUI sobre `ufw`; o custo é o polkit, não a lógica. |

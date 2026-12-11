@@ -2,7 +2,7 @@
 //!
 //! Substitui o `gnome-system-monitor` no metapacote `roseus-desktop`. O que ele
 //! mostra é o que as pessoas realmente abrem aquele app para ver: uso de CPU,
-//! memória, swap, discos e os processos que mais consomem.
+//! memória, swap, rede, discos e os processos que mais consomem.
 //!
 //! Decisões que valem explicar:
 //!
@@ -12,26 +12,43 @@
 //! - A atualização é por `glib::timeout_add_seconds_local`, não por thread com
 //!   canal. Uma thread exigiria sincronizar o estado com a UI principal; o
 //!   timer roda na própria main loop e mantém tudo numa thread só.
-//! - O primeiro tick é descartado para CPU: `sysinfo` calcula o uso como delta
-//!   entre duas leituras, e na primeira não há delta — mostraria 0% ou lixo.
+//! - Não existe flag de "primeira leitura": o `Coletor::new` já faz a leitura
+//!   inicial (CPU, memória, processos) e o primeiro tick, um segundo depois,
+//!   tem delta suficiente para CPU e para o uso por processo.
+//! - A coleta vive em `collect.rs`, sem GTK, para poder ser testada sem display.
+
+mod collect;
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
 // `glib` vem do gtk4 (é re-exportado); declarar a crate direto exigiria
 // fixar uma versão que pode divergir da que o gtk4 usa.
-use gtk::glib;
 use adw::prelude::*;
+use gtk::glib;
 use gtk::prelude::*;
-use sysinfo::{Disks, System};
 
-const INTERVALO_SEG: u32 = 2;
+use collect::{formata_taxa, gib, Coletor, ProcessoInfo, Snapshot};
 
-/// Estado compartilhado entre o timer e os widgets.
-struct Estado {
-    sys: System,
-    discos: Disks,
-    primeira_leitura: bool,
+const INTERVALO_SEG: u32 = 1;
+const MAX_PROCESSOS: usize = 20;
+const MAX_BUSCA: usize = 50;
+
+/// Widgets que o timer atualiza. Criados uma vez; só as listas de discos e
+/// processos são repovoadas a cada leitura.
+struct Tela {
+    pausar: gtk::ToggleButton,
+    barra_cpu: gtk::ProgressBar,
+    nucleos: Vec<(adw::ActionRow, gtk::ProgressBar)>,
+    linha_ram: adw::ActionRow,
+    barra_ram: gtk::ProgressBar,
+    linha_swap: adw::ActionRow,
+    barra_swap: gtk::ProgressBar,
+    linha_rede: adw::ActionRow,
+    caixa_discos: gtk::Box,
+    caixa_procs: gtk::Box,
+    toast: adw::ToastOverlay,
+    filtro: Rc<RefCell<String>>,
 }
 
 fn main() -> glib::ExitCode {
@@ -43,55 +60,112 @@ fn main() -> glib::ExitCode {
     app.run()
 }
 
-/// Formata bytes como GiB com uma casa, que é como as pessoas leem memória.
-fn gib(bytes: u64) -> String {
-    format!("{:.1} GiB", bytes as f64 / 1024.0 / 1024.0 / 1024.0)
-}
-
 fn construir_ui(app: &adw::Application) {
     let janela = adw::ApplicationWindow::builder()
         .application(app)
         .title("Monitor do Sistema")
-        .default_width(720)
-        .default_height(560)
+        .default_width(780)
+        .default_height(640)
         .build();
 
-    let cabecalho = adw::HeaderBar::new();
+    let coletor = Rc::new(RefCell::new(Coletor::new()));
+
+    // --- barra de título ---------------------------------------------------
+    let cabecalho = gtk::HeaderBar::new();
+    let titulo = adw::WindowTitle::new("Monitor do Sistema", "Roseus Linux");
+    cabecalho.set_title_widget(Some(&titulo));
+
+    let pausar = gtk::ToggleButton::new();
+    pausar.set_icon_name("media-playback-pause");
+    pausar.set_tooltip_text(Some("Pausar atualização"));
+    pausar.set_valign(gtk::Align::Center);
+    cabecalho.pack_end(&pausar);
+    pausar.connect_toggled(|botao| {
+        if botao.is_active() {
+            botao.set_icon_name("media-playback-start");
+            botao.set_tooltip_text(Some("Retomar atualização"));
+        } else {
+            botao.set_icon_name("media-playback-pause");
+            botao.set_tooltip_text(Some("Pausar atualização"));
+        }
+    });
+
+    // --- processador -------------------------------------------------------
+    let grupo_cpu = adw::PreferencesGroup::builder()
+        .title("Processador")
+        .build();
 
     let barra_cpu = gtk::ProgressBar::new();
     barra_cpu.set_show_text(true);
-    let barra_mem = gtk::ProgressBar::new();
-    barra_mem.set_show_text(true);
-    let barra_swap = gtk::ProgressBar::new();
-    barra_swap.set_show_text(true);
+    barra_cpu.set_fraction(0.0);
+    barra_cpu.set_text(Some("0%"));
+    let linha_cpu = linha_com_barra("Uso total", &barra_cpu, 280);
+    grupo_cpu.add(&linha_cpu);
 
-    let grupo_cpu = adw::PreferencesGroup::builder().title("Processador").build();
-    grupo_cpu.add(&linha_com_barra("Uso", &barra_cpu));
+    // Um núcleo por linha; a lista de CPUs já foi populada no `Coletor::new`,
+    // então o número de linhas não muda enquanto a janela existir.
+    let mut nucleos = Vec::new();
+    let n = coletor.borrow().ncores();
+    for i in 0..n {
+        let barra = gtk::ProgressBar::new();
+        barra.set_fraction(0.0);
+        let linha = adw::ActionRow::builder()
+            .title(format!("Núcleo {}", i + 1))
+            .build();
+        linha.set_subtitle("0%");
+        barra.set_valign(gtk::Align::Center);
+        barra.set_size_request(180, -1);
+        linha.add_suffix(&barra);
+        grupo_cpu.add(&linha);
+        nucleos.push((linha, barra));
+    }
 
+    // --- memória -----------------------------------------------------------
     let grupo_mem = adw::PreferencesGroup::builder().title("Memória").build();
-    grupo_mem.add(&linha_com_barra("RAM", &barra_mem));
-    grupo_mem.add(&linha_com_barra("Swap", &barra_swap));
 
-    // Discos: um rótulo por ponto de montagem. Lista simples porque a maior
-    // parte das máquinas tem um ou dois.
+    let barra_ram = gtk::ProgressBar::new();
+    barra_ram.set_fraction(0.0);
+    let linha_ram = linha_com_barra("RAM", &barra_ram, 280);
+    linha_ram.set_subtitle("—");
+    grupo_mem.add(&linha_ram);
+
+    let barra_swap = gtk::ProgressBar::new();
+    barra_swap.set_fraction(0.0);
+    let linha_swap = linha_com_barra("Swap", &barra_swap, 280);
+    linha_swap.set_subtitle("—");
+    grupo_mem.add(&linha_swap);
+
+    // --- rede --------------------------------------------------------------
+    let grupo_rede = adw::PreferencesGroup::builder().title("Rede").build();
+    let linha_rede = adw::ActionRow::builder().title("Tráfego").build();
+    linha_rede.set_subtitle("exceto loopback");
+    grupo_rede.add(&linha_rede);
+
+    // --- discos ------------------------------------------------------------
     let grupo_discos = adw::PreferencesGroup::builder().title("Discos").build();
     let caixa_discos = gtk::Box::new(gtk::Orientation::Vertical, 6);
     grupo_discos.add(&caixa_discos);
 
-    // Processos: as 8 maiores por CPU. Uma tabela completa exigiria
-    // GtkColumnView e ordenação; o objetivo aqui é "o que está pesando agora".
+    // --- processos ---------------------------------------------------------
     let grupo_procs = adw::PreferencesGroup::builder()
         .title("Processos")
-        .description("Os que mais consomem CPU neste instante")
+        .description("Ordenados por CPU; a busca encontra pelo nome ou pelo PID")
         .build();
+
+    let busca = gtk::SearchEntry::new();
+    busca.set_placeholder_text(Some("Buscar por nome ou PID"));
+    busca.set_margin_top(6);
+    busca.set_margin_bottom(6);
+    grupo_procs.add(&busca);
+
     let caixa_procs = gtk::Box::new(gtk::Orientation::Vertical, 4);
     grupo_procs.add(&caixa_procs);
 
-    // `PreferencesPage` já cuida do scroll; empilhar tudo numa box e depois
-    // passar a página seria montar a árvore duas vezes.
+    // --- montagem ----------------------------------------------------------
     let pagina = adw::PreferencesPage::new();
     pagina.add(&grupo_cpu);
     pagina.add(&grupo_mem);
+    pagina.add(&grupo_rede);
     pagina.add(&grupo_discos);
     pagina.add(&grupo_procs);
 
@@ -99,104 +173,53 @@ fn construir_ui(app: &adw::Application) {
     vista.add_top_bar(&cabecalho);
     vista.set_content(Some(&pagina));
 
-    janela.set_content(Some(&vista));
+    let toast = adw::ToastOverlay::new();
+    toast.set_child(Some(&vista));
+    janela.set_content(Some(&toast));
 
-    let estado = Rc::new(RefCell::new(Estado {
-        sys: System::new_all(),
-        discos: Disks::new_with_refreshed_list(),
-        primeira_leitura: true,
-    }));
+    let filtro = Rc::new(RefCell::new(String::new()));
+    {
+        let filtro = filtro.clone();
+        busca.connect_search_changed(move |entrada| {
+            *filtro.borrow_mut() = entrada.text().to_string();
+        });
+    }
+
+    let tela = Rc::new(Tela {
+        pausar,
+        barra_cpu,
+        nucleos,
+        linha_ram,
+        barra_ram,
+        linha_swap,
+        barra_swap,
+        linha_rede,
+        caixa_discos,
+        caixa_procs,
+        toast,
+        filtro,
+    });
+
+    // Primeira pintura imediata: sem ela a janela abriria vazia até o tick.
+    {
+        let mut c = coletor.borrow_mut();
+        let snap = c.sample();
+        drop(c);
+        atualizar(&snap, &tela, &janela, &coletor);
+    }
 
     // Timer na main loop: atualiza os widgets e o estado juntos.
     {
-        let estado = estado.clone();
-        let barra_cpu = barra_cpu.clone();
-        let barra_mem = barra_mem.clone();
-        let barra_swap = barra_swap.clone();
-        let caixa_discos = caixa_discos.clone();
-        let caixa_procs = caixa_procs.clone();
+        let coletor = coletor.clone();
+        let tela = tela.clone();
+        let janela = janela.clone();
 
         glib::timeout_add_seconds_local(INTERVALO_SEG, move || {
-            let mut st = estado.borrow_mut();
-            st.sys.refresh_cpu_usage();
-            st.sys.refresh_memory();
-            st.discos.refresh(true);
-
-            let uso_cpu = st.sys.global_cpu_usage() / 100.0;
-            barra_cpu.set_fraction(uso_cpu as f64);
-            barra_cpu.set_text(Some(&format!("{:.0}%", uso_cpu * 100.0)));
-
-            let total = st.sys.total_memory();
-            let usado = st.sys.used_memory();
-            let frac_mem = if total > 0 {
-                usado as f64 / total as f64
-            } else {
-                0.0
-            };
-            barra_mem.set_fraction(frac_mem);
-            barra_mem.set_text(Some(&format!("{} de {}", gib(usado), gib(total))));
-
-            let st_total = st.sys.total_swap();
-            let st_usado = st.sys.used_swap();
-            let frac_swap = if st_total > 0 {
-                st_usado as f64 / st_total as f64
-            } else {
-                0.0
-            };
-            barra_swap.set_fraction(frac_swap);
-            barra_swap.set_text(Some(&if st_total > 0 {
-                format!("{} de {}", gib(st_usado), gib(st_total))
-            } else {
-                "sem swap".to_string()
-            }));
-
-            // Discos: recria as linhas. São poucas; recriar evita manter
-            // referência a widgets que podem sumir quando um disco é montado.
-            while let Some(filho) = caixa_discos.first_child() {
-                caixa_discos.remove(&filho);
+            if tela.pausar.is_active() {
+                return glib::ControlFlow::Continue;
             }
-            for disco in st.discos.list() {
-                let total = disco.total_space();
-                let livre = disco.available_space();
-                let usado = total.saturating_sub(livre);
-                let pct = if total > 0 {
-                    usado as f64 / total as f64 * 100.0
-                } else {
-                    0.0
-                };
-                let rotulo = gtk::Label::new(Some(&format!(
-                    "{} — {} de {} ({:.0}%)",
-                    disco.mount_point().display(),
-                    gib(usado),
-                    gib(total),
-                    pct
-                )));
-                rotulo.set_xalign(0.0);
-                caixa_discos.append(&rotulo);
-            }
-
-            if st.primeira_leitura {
-                st.primeira_leitura = false;
-            } else {
-                let mut procs: Vec<(String, f32)> = st
-                    .sys
-                    .processes()
-                    .values()
-                    .map(|p| (p.name().to_string_lossy().to_string(), p.cpu_usage()))
-                    .collect();
-                procs.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
-                procs.truncate(8);
-
-                while let Some(filho) = caixa_procs.first_child() {
-                    caixa_procs.remove(&filho);
-                }
-                for (nome, cpu) in procs {
-                    let rotulo = gtk::Label::new(Some(&format!("{nome} — {cpu:.1}% de CPU")));
-                    rotulo.set_xalign(0.0);
-                    caixa_procs.append(&rotulo);
-                }
-            }
-
+            let snap = coletor.borrow_mut().sample();
+            atualizar(&snap, &tela, &janela, &coletor);
             glib::ControlFlow::Continue
         });
     }
@@ -205,10 +228,195 @@ fn construir_ui(app: &adw::Application) {
 }
 
 /// Cria uma linha `Rótulo | barra` no estilo de `adw::ActionRow`.
-fn linha_com_barra(titulo: &str, barra: &gtk::ProgressBar) -> adw::ActionRow {
+fn linha_com_barra(titulo: &str, barra: &gtk::ProgressBar, largura: i32) -> adw::ActionRow {
     let linha = adw::ActionRow::builder().title(titulo).build();
     barra.set_valign(gtk::Align::Center);
-    barra.set_size_request(280, -1);
+    barra.set_size_request(largura, -1);
     linha.add_suffix(barra);
     linha
+}
+
+/// Copia uma leitura para os widgets.
+fn atualizar(
+    snap: &Snapshot,
+    tela: &Tela,
+    janela: &adw::ApplicationWindow,
+    coletor: &Rc<RefCell<Coletor>>,
+) {
+    // Processador
+    tela.barra_cpu.set_fraction(snap.cpu_global as f64 / 100.0);
+    tela.barra_cpu
+        .set_text(Some(&format!("{:.0}%", snap.cpu_global)));
+
+    for (i, (linha, barra)) in tela.nucleos.iter().enumerate() {
+        let uso = snap.cpus.get(i).copied().unwrap_or(0.0);
+        barra.set_fraction(uso as f64 / 100.0);
+        linha.set_subtitle(&format!("{uso:.0}%"));
+    }
+
+    // Memória
+    let frac_ram = fracao(snap.mem_used, snap.mem_total);
+    tela.barra_ram.set_fraction(frac_ram);
+    tela.linha_ram.set_subtitle(&format!(
+        "{} de {}",
+        gib(snap.mem_used),
+        gib(snap.mem_total)
+    ));
+
+    if snap.swap_total > 0 {
+        tela.barra_swap
+            .set_fraction(fracao(snap.swap_used, snap.swap_total));
+        tela.linha_swap.set_subtitle(&format!(
+            "{} de {}",
+            gib(snap.swap_used),
+            gib(snap.swap_total)
+        ));
+    } else {
+        tela.barra_swap.set_fraction(0.0);
+        tela.linha_swap.set_subtitle("sem swap");
+    }
+
+    // Rede
+    tela.linha_rede.set_subtitle(&format!(
+        "↓ {}   ↑ {} · exceto loopback",
+        formata_taxa(snap.rx_bytes_s),
+        formata_taxa(snap.tx_bytes_s)
+    ));
+
+    // Discos: recria as linhas. São poucos; recriar evita guardar referência a
+    // widgets que somem quando um disco é montado ou removido.
+    limpar(&tela.caixa_discos);
+    for disco in &snap.disks {
+        let linha = adw::ActionRow::builder().title(&disco.local).build();
+        linha.set_subtitle(&format!("{} de {}", gib(disco.usado), gib(disco.total)));
+
+        let barra = gtk::ProgressBar::new();
+        barra.set_fraction(fracao(disco.usado, disco.total));
+        barra.set_valign(gtk::Align::Center);
+        barra.set_size_request(180, -1);
+        linha.add_suffix(&barra);
+
+        tela.caixa_discos.append(&linha);
+    }
+
+    // Processos: a lista do coletor já vem ordenada por CPU (desc) e com
+    // empate por memória. A busca filtra mantendo essa ordem.
+    limpar(&tela.caixa_procs);
+    let filtro = tela.filtro.borrow().trim().to_lowercase();
+    let limite = if filtro.is_empty() {
+        MAX_PROCESSOS
+    } else {
+        MAX_BUSCA
+    };
+
+    let mut mostrados = 0;
+    for processo in &snap.processos {
+        if mostrados >= limite {
+            break;
+        }
+        let combina = filtro.is_empty()
+            || processo.name.to_lowercase().contains(&filtro)
+            || processo.pid.to_string().contains(&filtro);
+        if !combina {
+            continue;
+        }
+        mostrados += 1;
+        let linha = linha_processo(processo, snap.mem_total, janela, coletor, &tela.toast);
+        tela.caixa_procs.append(&linha);
+    }
+}
+
+/// Uma linha de processo com o botão que abre a confirmação de encerramento.
+fn linha_processo(
+    processo: &ProcessoInfo,
+    mem_total: u64,
+    janela: &adw::ApplicationWindow,
+    coletor: &Rc<RefCell<Coletor>>,
+    toast: &adw::ToastOverlay,
+) -> adw::ActionRow {
+    let pct_mem = if mem_total > 0 {
+        processo.mem_bytes as f64 / mem_total as f64 * 100.0
+    } else {
+        0.0
+    };
+
+    let linha = adw::ActionRow::builder().title(&processo.name).build();
+    linha.set_subtitle(&format!(
+        "PID {} · CPU {:.1}% · Memória {} ({pct_mem:.1}%)",
+        processo.pid,
+        processo.cpu,
+        gib(processo.mem_bytes)
+    ));
+
+    let botao = gtk::Button::with_label("Encerrar");
+    botao.add_css_class("destructive-action");
+    botao.set_valign(gtk::Align::Center);
+    botao.set_tooltip_text(Some("Encerrar este processo (SIGTERM)"));
+
+    let janela = janela.clone();
+    let coletor = coletor.clone();
+    let toast = toast.clone();
+    let pid = processo.pid;
+    let nome = processo.name.clone();
+    botao.connect_clicked(move |_| {
+        confirmar_encerramento(&janela, &coletor, &toast, pid, &nome);
+    });
+
+    linha.add_suffix(&botao);
+    linha
+}
+
+/// Pergunta antes de matar: SIGTERM é educado, mas ainda pode custar trabalho.
+fn confirmar_encerramento(
+    janela: &adw::ApplicationWindow,
+    coletor: &Rc<RefCell<Coletor>>,
+    toast: &adw::ToastOverlay,
+    pid: u32,
+    nome: &str,
+) {
+    let dialogo = adw::MessageDialog::new(
+        Some(janela),
+        Some(&format!("Encerrar {nome}?")),
+        Some("O processo recebe SIGTERM e tem alguns segundos para sair. Trabalho não salvo pode ser perdido."),
+    );
+    dialogo.add_response("cancelar", "Cancelar");
+    dialogo.add_response("encerrar", "Encerrar");
+    dialogo.set_response_appearance("encerrar", adw::ResponseAppearance::Destructive);
+    dialogo.set_default_response(Some("cancelar"));
+    dialogo.set_close_response("cancelar");
+
+    let coletor = coletor.clone();
+    let toast = toast.clone();
+    dialogo.connect_response(move |dialogo, resposta| {
+        if resposta == "encerrar" {
+            let ok = coletor.borrow_mut().kill(pid);
+            let aviso = if ok {
+                format!("Processo {pid} encerrado.")
+            } else {
+                format!("Não foi possível encerrar o processo {pid} (permissão negada?).")
+            };
+            let aviso = adw::Toast::new(&aviso);
+            aviso.set_timeout(3);
+            toast.add_toast(aviso);
+        }
+        dialogo.close();
+    });
+
+    dialogo.present();
+}
+
+/// Fração 0..1 segura contra divisão por zero.
+fn fracao(parte: u64, total: u64) -> f64 {
+    if total == 0 {
+        0.0
+    } else {
+        (parte as f64 / total as f64).clamp(0.0, 1.0)
+    }
+}
+
+/// Remove todos os filhos de uma caixa antes de repovoá-la.
+fn limpar(caixa: &gtk::Box) {
+    while let Some(filho) = caixa.first_child() {
+        caixa.remove(&filho);
+    }
 }

@@ -7,7 +7,7 @@
 # Valida o que quebra a sessao de verdade:
 #   - index.theme existe, declara Inherits=Adwaita,hicolor e lista so'
 #     diretorios que existem (gtk-update-icon-cache falha ou o GTK ignora);
-#   - os 11 icones proprios da distro existem em scalable/;
+#   - os 12 icones proprios da distro existem em scalable/;
 #   - cada contexto obrigatorio tem pelo menos um tamanho fixo;
 #   - o cache compila sem warning (roda em copia, nao suja o repo);
 #   - o icone do welcome existe tambem no hicolor (o .desktop aponta pra la).
@@ -48,10 +48,11 @@ else
 	printf 'ok    index.theme lista %d diretorios, todos existentes\n' "$(echo "$dirs" | wc -w)"
 fi
 
-# os 11 icones proprios obrigatorios
-proprios="org.roseus.Welcome:apps org.roseus.Calculator:apps com.flectar.mail:apps \
-helium:apps roseus-logo:apps distributor-logo:apps start-here:places folder:places \
-user-home:places computer:devices network-workgroup:places"
+# os 12 icones proprios obrigatorios
+proprios="org.roseus.Welcome:apps org.roseus.Calculator:apps org.roseus.Monitor:apps \
+com.flectar.mail:apps helium:apps roseus-logo:apps distributor-logo:apps \
+start-here:places folder:places user-home:places computer:devices \
+network-workgroup:places"
 ausentes=""
 for par in $proprios; do
 	nome=${par%%:*}
@@ -61,7 +62,7 @@ done
 if [ -n "$ausentes" ]; then
 	erro "icones proprios ausentes em scalable/:$ausentes"
 else
-	printf 'ok    11 icones proprios em scalable/\n'
+	printf 'ok    12 icones proprios em scalable/\n'
 fi
 
 # contextos minimos exigidos pela interface
@@ -110,10 +111,10 @@ else
 fi
 
 qtd_src=$(find "$SRC" -name '*.svg' 2>/dev/null | wc -l)
-if [ "$qtd_src" -ge 11 ]; then
+if [ "$qtd_src" -ge 12 ]; then
 	printf 'ok    %s com %d SVGs-fonte\n' "$SRC" "$qtd_src"
 else
-	erro "$SRC tem $qtd_src SVGs; esperados ao menos 11"
+	erro "$SRC tem $qtd_src SVGs; esperados ao menos 12"
 fi
 
 # a camada Fluent: o mapa nao pode citar nome que o tema nao tem, nem alvo que

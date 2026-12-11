@@ -36,9 +36,9 @@ O que o script faz
    distro) em 16-256; contextos de UI em todos os tamanhos que a base tem.
    O que faltar e' herdado de `Adwaita,hicolor` via index.theme.
 4. Desenha do zero, em SVG vetorial (viewBox 0 0 48 48), os icones da distro:
-   org.roseus.Welcome, org.roseus.Calculator, com.flectar.mail, helium,
-   roseus-logo, distributor-logo, start-here, folder, user-home, computer,
-   network-workgroup. A rosa geometrica e' a mesma forma de
+   org.roseus.Welcome, org.roseus.Calculator, org.roseus.Monitor,
+   com.flectar.mail, helium, roseus-logo, distributor-logo, start-here, folder,
+   user-home, computer, network-workgroup. A rosa geometrica e' a mesma forma de
    scripts/gen-assets.py (draw_rose_filled: r = R*escala*|cos(5*theta/2)|,
    quatro camadas encolhendo 22% e indo de ROSE_DEEP a ROSE_LIGHT).
    Os SVG-fonte ficam versionados em resources/icons/src/.
@@ -391,6 +391,23 @@ def icon_calculator() -> str:
     return svg(body, "Roseus Calculator")
 
 
+def icon_monitor() -> str:
+    # monitor de atividade: tela cream sobre o tile, traco de pulso em rose.
+    # O traco e' a unica coisa colorida dentro da tela, para ler como grafico
+    # mesmo em 16 px (as barras viram ruido nesse tamanho).
+    body = (
+        tile()
+        + '<rect x="8.5" y="9.5" width="31" height="22.5" rx="3.2" fill="%s"/>' % _hex(CREAM)
+        + '<rect x="11" y="12" width="26" height="17.5" rx="1.8" fill="%s"/>' % _hex(PLUM_DARK)
+        + '<path fill="none" d="M12.5 21.5h4.5l1.9-5.4 2.6 10.2 2.1-7.2 1.4 2.4h10.5" '
+          'stroke="%s" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+        % _hex(ROSE)
+        + '<rect x="21.8" y="32" width="4.4" height="6.2" fill="%s"/>' % _hex(ROSE_DEEP)
+        + '<rect x="15.5" y="38.4" width="17" height="2.8" rx="1.4" fill="%s"/>' % _hex(ROSE)
+    )
+    return svg(body, "Monitor do Sistema")
+
+
 def icon_mail() -> str:
     body = (
         tile(fill="url(#rose)")
@@ -455,6 +472,7 @@ OWN_ICONS = [
     # (arquivo, contexto, construtor)
     ("org.roseus.Welcome", "apps", icon_welcome),
     ("org.roseus.Calculator", "apps", icon_calculator),
+    ("org.roseus.Monitor", "apps", icon_monitor),
     ("com.flectar.mail", "apps", icon_mail),
     ("helium", "apps", icon_helium),
     ("roseus-logo", "apps", icon_roseus_logo),
