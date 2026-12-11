@@ -67,12 +67,12 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
         ),
         (
             "Helium",
-            "Navegador leve, já configurado como padrão.",
+            "Navegador configurado como padrão.",
             "helium",
         ),
         (
             "GNOME Terminal",
-            "Terminal padrão do Cinnamon, com o perfil da distro.",
+            "Terminal padrão do Cinnamon.",
             "org.gnome.Terminal",
         ),
         (
@@ -88,7 +88,9 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     ];
     for (name, desc, bin) in apps {
         let r = action_row(name, desc);
-        let present = crate::system::which(bin).is_some();
+        // Sonda dupla: alguns itens são comandos, outros só existem como .desktop.
+        let present = crate::system::which(bin).is_some()
+            || gio::DesktopAppInfo::new(&format!("{bin}.desktop")).is_some();
         let badge = gtk::Label::new(Some(if present {
             "instalado"
         } else {
@@ -103,9 +105,9 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     // --- produtividade -----------------------------------------------------
     let office = group("Escritório e mídia", "");
     for (t, s) in [
-        ("LibreOffice", "Suíte completa, com interface em português do Brasil."),
+        ("LibreOffice", "Suíte de escritório com interface em português do Brasil."),
         ("VLC", "Reprodutor de vídeo com codecs para a maioria dos formatos."),
-        ("mpv", "Reprodutor leve, bom para vídeo local e streaming."),
+        ("mpv", "Reprodutor para vídeo local e streaming."),
     ] {
         office.add(&action_row(t, s));
     }

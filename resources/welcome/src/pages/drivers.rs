@@ -36,7 +36,7 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     body.append(&banner);
 
     // --- resumo ------------------------------------------------------------
-    let summary = group("Resumo", "Lido com lspci -k, dkms status e fwupdmgr.");
+    let summary = group("Resumo", "Lê lspci -k, dkms status e fwupdmgr.");
     body.append(&summary);
 
     let detail = gtk::Box::new(gtk::Orientation::Vertical, 14);
@@ -127,7 +127,8 @@ fn fill(
         }
         None => summary.add(&action_row(
             "Vídeo",
-            "Nenhuma placa de vídeo PCI encontrada — pode ser virtualizada ou o lspci falhou.",
+            "Nenhuma placa de vídeo PCI encontrada. A máquina pode ser virtual, ou o lspci \
+             falhou.",
         )),
     }
     match net {
@@ -139,13 +140,17 @@ fn fill(
     }
 
     let dkms_txt = if r.dkms.ok() && !r.dkms.stdout.trim().is_empty() {
-        r.dkms
+        let n = r
+            .dkms
             .stdout
             .lines()
             .filter(|l| !l.trim().is_empty())
-            .count()
-            .to_string()
-            + " módulo(s) gerenciados pelo DKMS"
+            .count();
+        if n == 1 {
+            "1 módulo gerenciado pelo DKMS".to_string()
+        } else {
+            format!("{n} módulos gerenciados pelo DKMS")
+        }
     } else if r.dkms.ok() {
         "nenhum módulo de terceiros instalado".to_string()
     } else if r.dkms.missing {
@@ -156,11 +161,11 @@ fn fill(
     let dkms_row = action_row("Módulos de terceiros", &dkms_txt);
 
     let fw_txt = if r.fwupd_available {
-        "fwupd disponível: há firmware atualizável por software".to_string()
+        "fwupd disponível: o app Atualizações pode verificar firmware.".to_string()
     } else if r.fwupd.is_none() {
         "fwupd não instalado nesta imagem".to_string()
     } else {
-        "fwupd presente mas sem dispositivos acessíveis".to_string()
+        "fwupd presente, mas a consulta não retornou dispositivos.".to_string()
     };
     let fw_row = action_row("Firmware", &fw_txt);
     if r.fwupd_available && crate::system::which("gnome-software").is_some() {
@@ -238,9 +243,8 @@ fn fill(
     // Nota de transparência: o que este app NUNCA faz.
     let note = action_row(
         "O que esta página não faz",
-        "Não instala driver, não altera módulos do kernel e não roda nada como root. \
-         Para instalar, copie o comando sugerido e rode no terminal — a senha será \
-         pedida pelo sudo.",
+        "Não instala driver nem mexe em módulo do kernel; nada roda como root. \
+         Para instalar, copie o comando e rode no terminal; o sudo pede a senha.",
     );
     note.add_css_class("dim");
     detail.append(&note);

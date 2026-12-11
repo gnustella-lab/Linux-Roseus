@@ -245,6 +245,10 @@ for f in \
 	overlay/includes.chroot/usr/share/calamares/branding/roseus/productIcon.png \
 	overlay/includes.chroot/usr/share/calamares/branding/roseus/welcome.png \
 	overlay/includes.chroot/usr/share/backgrounds/roseus/roseus-wallpaper.png \
+	overlay/bootloaders/grub-pc/splash.png \
+	overlay/bootloaders/syslinux_common/splash.png \
+	overlay/includes.chroot/boot/grub/roseus-wallpaper.png \
+	overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg \
 	overlay/includes.chroot/etc/calamares/settings.conf \
 	overlay/includes.chroot/etc/calamares/modules/unpackfs.conf \
 	overlay/includes.chroot/etc/calamares/modules/packages.conf \
@@ -253,6 +257,16 @@ for f in \
 	overlay/archives/helium.key; do
 	check_file "$f"
 done
+
+# No sistema instalado, o 05_debian_theme so troca o fundo quando
+# GRUB_BACKGROUND aponta para um arquivo existente.
+if grep -qF 'GRUB_BACKGROUND="/boot/grub/roseus-wallpaper.png"' \
+	overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg 2>/dev/null; then
+	printf 'ok    grub.d/10-roseus.cfg define GRUB_BACKGROUND\n'
+else
+	printf 'FALHA grub.d/10-roseus.cfg sem GRUB_BACKGROUND="/boot/grub/roseus-wallpaper.png"\n'
+	fail=1
+fi
 
 if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' overlay/archives/helium.key; then
 	printf 'ok    overlay/archives/helium.key (chave pgp)\n'
@@ -422,6 +436,23 @@ for par in $apps_rust; do
 		fail=1
 	fi
 	rm -f "$lista"
+
+	# O roseus-monitor instala o proprio icone no hicolor do pacote: o Exec do
+	# .desktop aponta para Icon=org.roseus.Monitor e, sem o arquivo, o menu cai
+	# no icone generico (ou no herdado do hicolor). So o monitor carrega icone
+	# no .deb; o disk usa o do tema, por isso a checagem e' por pacote.
+	if [ "$nosso" = "roseus-monitor" ]; then
+		lista_icone=$(mktemp)
+		dpkg-deb -c "${debs[0]}" >"$lista_icone" 2>/dev/null || true
+		if grep -q "\./usr/share/icons/hicolor/scalable/apps/org\.roseus\.Monitor\.svg\$" "$lista_icone"; then
+			printf 'ok    %s (icone em hicolor no pacote)\n' "$nosso"
+		else
+			printf 'FALHA %s: /usr/share/icons/hicolor/scalable/apps/org.roseus.Monitor.svg ausente do pacote\n' \
+				"${debs[0]}"
+			fail=1
+		fi
+		rm -f "$lista_icone"
+	fi
 
 	# o metapacote nao pode puxar o pacote do Debian junto: os dois instalados
 	# abririam janelas diferentes para a mesma tarefa

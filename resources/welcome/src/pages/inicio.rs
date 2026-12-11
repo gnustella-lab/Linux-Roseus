@@ -32,7 +32,7 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     text_col.append(&title);
 
     let sub = gtk::Label::new(Some(
-        "Uma Roseus para o seu dia a dia: Debian trixie, Cinnamon e um acabamento próprio.",
+        "Debian trixie com Cinnamon, tema e aplicativos próprios.",
     ));
     sub.add_css_class("hero-sub");
     sub.set_xalign(0.0);
@@ -40,10 +40,8 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     text_col.append(&sub);
 
     let blurb = gtk::Label::new(Some(
-        "Esta é a sessão ao vivo. Você pode explorar o sistema à vontade — nada do que \
-         fizer aqui é gravado no disco até você abrir o instalador. Se o computador \
-         estiver funcionando bem, instale a Roseus e leve o mesmo ambiente para o \
-         disco; se não, desligue e nada muda.",
+        "Nada aqui instala nem remove programas. Esta página só mostra o estado do \
+         sistema; o instalador só abre pelo botão abaixo, com a senha pedida na hora.",
     ));
     blurb.add_css_class("hero-body");
     blurb.set_xalign(0.0);
@@ -63,7 +61,7 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
         .map(|o| o.version_line())
         .unwrap_or_else(|| format!("{} · Centifolia", env!("CARGO_PKG_VERSION")));
     for (txt, tip) in [
-        (version.as_str(), "Versão desta imagem, de /usr/lib/os-release"),
+        (version.as_str(), "Versão desta imagem, lida do os-release do sistema"),
         ("Debian 13 trixie", "Base do sistema"),
         ("Cinnamon", "Ambiente gráfico"),
     ] {
@@ -78,7 +76,7 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     // --- sistema -----------------------------------------------------------
     let sys_group = group(
         "Sistema",
-        "Identidade da distribuição lida em tempo de execução de /usr/lib/os-release.",
+        "Identidade da distribuição lida em tempo de execução do os-release do sistema.",
     );
     if let Some(os) = &ctx.os {
         let r = action_row("Distribuição", &os.pretty);
@@ -107,7 +105,8 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     } else {
         sys_group.add(&action_row(
             "os-release ilegível",
-            "Não foi possível ler /usr/lib/os-release; a versão exibida é a do pacote.",
+            "Não foi possível ler /usr/lib/os-release nem /etc/os-release; a versão \
+             exibida é a do pacote.",
         ));
     }
     sys_group.add(&action_row(
@@ -156,8 +155,8 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     inst.add(&row);
 
     let alt = action_row(
-        "Experimentar sem instalar",
-        "Use a sessão ao vivo como está. Para reiniciar, encerre pelo menu do Cinnamon.",
+        "Só olhar, sem instalar",
+        "Feche esta janela quando terminar.",
     );
     inst.add(&alt);
     body.append(&inst);
@@ -167,17 +166,18 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     let links: [(&str, &str, &str); 3] = [
         (
             "Verificar drivers",
-            "Confira se placa de vídeo, Wi-Fi e Bluetooth têm driver carregado.",
+            "Confira no lspci se a placa de vídeo e a rede têm driver em uso. Wi-Fi USB \
+             e Bluetooth não aparecem ali.",
             "drivers",
         ),
         (
             "Conhecer os aplicativos",
-            "Abra a loja de aplicativos e veja o que já está instalado.",
+            "Veja a loja GNOME Software e o que já vem instalado.",
             "aplicativos",
         ),
         (
             "Aprender os atalhos",
-            "Os atalhos do Cinnamon que economizam mais tempo.",
+            "Atalhos de teclado do Cinnamon e onde trocá-los.",
             "atalhos",
         ),
     ];

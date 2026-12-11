@@ -277,6 +277,18 @@ jobs:
             exit 1
           fi
 
+          # roseus-monitor: substitui o gnome-system-monitor no metapacote. Mesma
+          # prova do welcome — o .deb e local e o manifesto e o que mostra que ele
+          # atravessou o auto/config -> chroot. Se sumir, a imagem volta a abrir a
+          # janela do gnome-system-monitor, que foi removido das listas.
+          if grep -q '^roseus-monitor' /tmp/image-packages.txt; then
+            echo "ok: roseus-monitor esta na imagem"
+            grep '^roseus-monitor' /tmp/image-packages.txt
+          else
+            echo "FALHA: roseus-monitor nao esta na imagem (o .deb de packages.chroot nao chegou ao chroot)" >&2
+            exit 1
+          fi
+
           # gnome-software + plugin flatpak: a loja e o caminho de instalacao de
           # app na 0.3.0. Sem o plugin o gnome-software 48 nao abre o Flathub
           # (o plugin -flatpak e quem fala com o flatpak; o app sozinho lista

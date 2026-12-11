@@ -159,7 +159,7 @@ Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libad
 Recommends: gnome-software, pkexec | policykit-1, pciutils
 Suggests: calamares, dkms, fwupd
 Homepage: https://roseus.stella404.tech/
-Description: Boas-vindas a Roseus Linux
+Description: Boas-vindas à Roseus Linux
  Aplicativo de boas-vindas da Roseus Linux. Mostra a versao da distro (lida
  de /usr/lib/os-release), o estado dos drivers de video e rede da maquina,
  os atalhos do Cinnamon e os links do projeto, com um botao que abre o

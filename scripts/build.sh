@@ -78,6 +78,54 @@ if [ "$needs_welcome" -eq 1 ]; then
 	fi
 fi
 
+# O .deb do roseus-monitor segue o mesmo caminho e a mesma regra do welcome:
+# o metapacote roseus-desktop depende dele (no lugar do gnome-system-monitor) e
+# o live-build publica overlay/packages.chroot como repositorio local no mesmo
+# passo em que instala o metapacote. Sem isto a imagem sai sem monitor de
+# sistema — e com a janela do gnome-system-monitor, que foi removido.
+#
+# Compilar Rust leva minutos: so roda quando o .deb esta ausente ou mais velho
+# que a fonte em resources/monitor/ (target/ e .git ficam de fora da comparacao).
+#
+# Falha aqui e fatal de proposito: sem o .deb o apt do chroot nao resolve
+# roseus-monitor e o lb build para (ou, pior, sai com a imagem sem o app).
+MONITOR_DEB="$ROOT/overlay/packages.chroot/roseus-monitor_${VERSION}_amd64.deb"
+MONITOR_SRC="$ROOT/resources/monitor"
+needs_monitor=1
+if [ -f "$MONITOR_DEB" ]; then
+	needs_monitor=0
+	if [ -d "$MONITOR_SRC" ]; then
+		newest_src="$(find "$MONITOR_SRC" \
+			\( -name target -o -name .git \) -prune -o \
+			-type f -newer "$MONITOR_DEB" -print -quit)"
+		if [ -n "$newest_src" ]; then
+			needs_monitor=1
+			echo "monitor: $newest_src e mais novo que o .deb"
+		fi
+	fi
+else
+	echo "monitor: .deb ausente ($MONITOR_DEB)"
+fi
+if [ "$needs_monitor" -eq 1 ]; then
+	if [ ! -x "$ROOT/scripts/build-monitor-deb.sh" ]; then
+		echo "erro: scripts/build-monitor-deb.sh nao existe ou nao e executavel." >&2
+		echo "ele gera $MONITOR_DEB, de que o metapacote roseus-desktop depende." >&2
+		echo "sem esse .deb a imagem sai sem o roseus-monitor." >&2
+		exit 1
+	fi
+	echo "==> gerando o .deb do roseus-monitor"
+	if ! "$ROOT/scripts/build-monitor-deb.sh"; then
+		echo "erro: scripts/build-monitor-deb.sh falhou." >&2
+		echo "o roseus-monitor substitui o gnome-system-monitor; a imagem nao pode sair sem ele." >&2
+		exit 1
+	fi
+	if [ ! -f "$MONITOR_DEB" ]; then
+		echo "erro: o script do monitor terminou mas $MONITOR_DEB nao existe." >&2
+		echo "confira o nome/versao que scripts/build-monitor-deb.sh grava." >&2
+		exit 1
+	fi
+fi
+
 ./auto/config
 lb build
 

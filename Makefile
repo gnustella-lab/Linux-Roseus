@@ -2,7 +2,7 @@ VERSION := $(shell cat VERSION)
 ISO := dist/roseus-$(VERSION)-amd64.iso
 PYTHON ?= python3
 
-.PHONY: all assets welcome theme config build verify test release-check clean distclean help calculator flectar metapackages
+.PHONY: all assets welcome monitor theme config build verify test release-check clean distclean help calculator flectar metapackages
 
 all: build
 
@@ -25,6 +25,25 @@ welcome:
 	done; \
 	if [ "$$found" -eq 0 ]; then \
 		echo "erro: o script terminou mas nao gerou overlay/packages.chroot/roseus-welcome_*.deb." >&2; \
+		exit 1; \
+	fi
+
+monitor:
+	@if [ ! -x scripts/build-monitor-deb.sh ]; then \
+		echo "erro: scripts/build-monitor-deb.sh nao existe ou nao e executavel." >&2; \
+		echo "o alvo depende do script que compila resources/monitor/ e monta o .deb." >&2; \
+		exit 1; \
+	fi
+	./scripts/build-monitor-deb.sh
+	@set -e; \
+	found=0; \
+	for d in overlay/packages.chroot/roseus-monitor_*.deb; do \
+		[ -f "$$d" ] || continue; \
+		found=1; \
+		printf 'ok    %s\n' "$$d"; \
+	done; \
+	if [ "$$found" -eq 0 ]; then \
+		echo "erro: o script terminou mas nao gerou overlay/packages.chroot/roseus-monitor_*.deb." >&2; \
 		exit 1; \
 	fi
 
@@ -155,6 +174,7 @@ help:
 	@printf '%s\n' \
 		'make assets        Gera wallpaper, logos e branding' \
 		'make welcome       Compila o roseus-welcome e gera o .deb da imagem' \
+		'make monitor       Compila o roseus-monitor e gera o .deb da imagem' \
 		'make theme         Regenera o tema e o icon theme a partir dos geradores' \
 		'make metapackages  Gera os metapacotes roseus-desktop/dev/installer' \
 		'make calculator    Gera o .deb do Roseus Calculator para a imagem' \

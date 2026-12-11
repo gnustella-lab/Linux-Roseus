@@ -279,7 +279,8 @@ fn build_sidebar() -> gtk::ListBox {
     let n1 = gtk::Label::new(Some("Roseus Linux"));
     n1.add_css_class("brand-name");
     n1.set_xalign(0.0);
-    let n2 = gtk::Label::new(Some("Centifolia · 0.3.0"));
+    let version = format!("Centifolia · {}", env!("CARGO_PKG_VERSION"));
+    let n2 = gtk::Label::new(Some(&version));
     n2.add_css_class("footer");
     n2.set_xalign(0.0);
     names.append(&n1);
