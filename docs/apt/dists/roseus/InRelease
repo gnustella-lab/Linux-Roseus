@@ -5,28 +5,28 @@ Origin: Roseus
 Label: Roseus Linux
 Suite: roseus
 Codename: roseus
-Date: Mon, 07 Dec 2026 11:17:06 UTC
+Date: Fri, 11 Dec 2026 03:58:21 UTC
 Architectures: amd64
 Components: main
 Description: Roseus Linux - repositorio oficial de pacotes
 MD5Sum:
- 2af18b67d4eb71557e878e0a077a318d 8606 main/binary-amd64/Packages
- b3d80c4bf5117aa237c769499be8e8c9 3729 main/binary-amd64/Packages.gz
+ 73240d8bac2bb1e02cdbd3dba536c41d 10611 main/binary-amd64/Packages
+ 6411be908adb913de78b8127b5219edb 4366 main/binary-amd64/Packages.gz
  af19bee8686e554ca9d206bc5977adde 146 main/binary-amd64/Release
 SHA1:
- 17053fe46687c0d22c9f06be4646f2fceb09a7a4 8606 main/binary-amd64/Packages
- ef78c1933a6149607551866c11a0d43a28f8b82e 3729 main/binary-amd64/Packages.gz
+ 9625128dcfb5b75597d138196b834085bbd6b8cc 10611 main/binary-amd64/Packages
+ 6a14ba2ed994eb7797462849d75f4a2cea61d724 4366 main/binary-amd64/Packages.gz
  cb04464b8d571dd62fa301ee3a120daa61ac2eca 146 main/binary-amd64/Release
 SHA256:
- a1f6628f9b31fce233e1ed977bce459d475edde3e83f9035310bcdd3063c9d87 8606 main/binary-amd64/Packages
- 087f7e1fd1495abc5f51441ed20953d9627928dd6d78fe97a0a5596b715e5b76 3729 main/binary-amd64/Packages.gz
+ f2c00057371bfb716e074608269e19f98a07283eace2898dcfb0d3cf85a912b6 10611 main/binary-amd64/Packages
+ 8adad8753c170cf9edf2267498d554aa9badc7f53969711f0814787aec771cb2 4366 main/binary-amd64/Packages.gz
  be5c52ceaa6b66e603d030bb93377a7581f03720aa23b59bf8ced6c4c1578b6d 146 main/binary-amd64/Release
 Acquire-By-Hash: yes
-Valid-Until: Mon, 21 Dec 2026 11:17:06 UTC
+Valid-Until: Fri, 25 Dec 2026 03:58:21 UTC
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQRZBZ7QsUMRYXxS2b2TxwEzgp3WuAUCaxaVsgAKCRCTxwEzgp3W
-uFkPAP42h5FFRJ9jQetzM2RPtDlokar+rEf8vg1g41rVkFYloQEAs7somuwtvDKR
-An6AqMbaChQ2VwrKeNJpq0YmC2eHWA8=
-=60EY
+iHUEARYKAB0WIQRZBZ7QsUMRYXxS2b2TxwEzgp3WuAUCaxt03QAKCRCTxwEzgp3W
+uI77AQDpH7WLAUOotryLfJgpkz72xGuuMc6wC3fhg0MtQ+7pagEAgtrFVVa93oHs
+fU2pL4GLFmdVvov5e+7Pa+4UfLvQqwE=
+=8iK6
 -----END PGP SIGNATURE-----
