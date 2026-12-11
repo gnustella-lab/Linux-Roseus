@@ -13,6 +13,12 @@ BRANDING = ROOT / "overlay/includes.chroot/usr/share/calamares/branding/roseus"
 BACKGROUNDS = ROOT / "overlay/includes.chroot/usr/share/backgrounds/roseus"
 PIXMAPS = ROOT / "overlay/includes.chroot/usr/share/pixmaps"
 ICONS = ROOT / "overlay/includes.chroot/usr/share/icons/hicolor/256x256/apps"
+# Splash de boot: o live-build copia config/bootloaders/* para a ISO e, se o
+# destino nao traz splash.png, o estagio binary_bootloader_splash desenha o do
+# Debian por cima.
+GRUB_PC = ROOT / "overlay/bootloaders/grub-pc"
+SYSLINUX_COMMON = ROOT / "overlay/bootloaders/syslinux_common"
+GRUB_INSTALLED = ROOT / "overlay/includes.chroot/boot/grub"
 
 PLUM_DARK = (26, 15, 22)
 PLUM = (58, 29, 45)
@@ -165,12 +171,18 @@ def make_mark(size: int) -> Image.Image:
 
 
 def main() -> None:
-    for directory in (BRANDING, BACKGROUNDS, PIXMAPS, ICONS):
+    for directory in (BRANDING, BACKGROUNDS, PIXMAPS, ICONS, GRUB_PC, SYSLINUX_COMMON, GRUB_INSTALLED):
         directory.mkdir(parents=True, exist_ok=True)
 
     wallpaper = make_wallpaper()
     wallpaper.save(BACKGROUNDS / "roseus-wallpaper.png", optimize=True)
     wallpaper.save(BRANDING / "wallpaper.png", optimize=True)
+
+    # A mesma arte do desktop, nas resolucoes que o GRUB e o syslinux esperam,
+    # e uma copia em /boot/grub para o GRUB do sistema instalado.
+    make_wallpaper((800, 600)).save(GRUB_PC / "splash.png", optimize=True)
+    make_wallpaper((640, 480)).save(SYSLINUX_COMMON / "splash.png", optimize=True)
+    wallpaper.save(GRUB_INSTALLED / "roseus-wallpaper.png", optimize=True)
 
     make_welcome().save(BRANDING / "welcome.png", optimize=True)
 

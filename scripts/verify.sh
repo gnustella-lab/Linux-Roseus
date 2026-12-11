@@ -245,6 +245,10 @@ for f in \
 	overlay/includes.chroot/usr/share/calamares/branding/roseus/productIcon.png \
 	overlay/includes.chroot/usr/share/calamares/branding/roseus/welcome.png \
 	overlay/includes.chroot/usr/share/backgrounds/roseus/roseus-wallpaper.png \
+	overlay/bootloaders/grub-pc/splash.png \
+	overlay/bootloaders/syslinux_common/splash.png \
+	overlay/includes.chroot/boot/grub/roseus-wallpaper.png \
+	overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg \
 	overlay/includes.chroot/etc/calamares/settings.conf \
 	overlay/includes.chroot/etc/calamares/modules/unpackfs.conf \
 	overlay/includes.chroot/etc/calamares/modules/packages.conf \
@@ -253,6 +257,16 @@ for f in \
 	overlay/archives/helium.key; do
 	check_file "$f"
 done
+
+# No sistema instalado, o 05_debian_theme so troca o fundo quando
+# GRUB_BACKGROUND aponta para um arquivo existente.
+if grep -qF 'GRUB_BACKGROUND="/boot/grub/roseus-wallpaper.png"' \
+	overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg 2>/dev/null; then
+	printf 'ok    grub.d/10-roseus.cfg define GRUB_BACKGROUND\n'
+else
+	printf 'FALHA grub.d/10-roseus.cfg sem GRUB_BACKGROUND="/boot/grub/roseus-wallpaper.png"\n'
+	fail=1
+fi
 
 if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' overlay/archives/helium.key; then
 	printf 'ok    overlay/archives/helium.key (chave pgp)\n'
