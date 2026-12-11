@@ -34,7 +34,7 @@
 @define-color roseus_selected_fg #f2f3f5;
 @define-color roseus_cta #ff6a2b;
 @define-color roseus_cta_hover #f25a18;
-@define-color roseus_cta_active #b94716;
+@define-color roseus_cta_active #f25a18;
 @define-color roseus_cta_fg #0e0e10;
 @define-color roseus_control #0a84ff;
 @define-color roseus_control_hover #5aa9ff;
@@ -2438,8 +2438,9 @@ radio:indeterminate:hover {
 
 check:checked:active,
 radio:checked:active {
-  background-image: image(@roseus_control_active);
+  background-image: image(@roseus_control);
   color: @roseus_control_fg;
+  box-shadow: inset 0 1px 2px alpha(@roseus_ink, 0.35);
 }
 
 check:disabled,

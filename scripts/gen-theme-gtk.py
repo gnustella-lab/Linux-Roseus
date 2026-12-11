@@ -109,7 +109,8 @@ SELECTED_FG = TEXT
 # CTA de marca: laranja com tinta (6.7:1). Branco sobre laranja fica em 2.9:1.
 CTA = ORANGE
 CTA_HOVER = ORANGE_STRONG
-CTA_ACTIVE = mix(ORANGE_STRONG, INK, 0.25)
+# pressionado reaproveita o hover (5.7:1 com tinta); escurecer mais quebraria AA
+CTA_ACTIVE = CTA_HOVER
 CTA_FG = INK
 
 # Controles ligados (check, switch, escala, progresso): azul do sistema com
@@ -752,8 +753,9 @@ radio:indeterminate:hover {
 
 check:checked:active,
 radio:checked:active {
-  background-image: image(@roseus_control_active);
+  background-image: image(@roseus_control);
   color: @roseus_control_fg;
+  box-shadow: inset 0 1px 2px alpha(@roseus_ink, 0.35);
 }
 
 check:disabled,
@@ -1706,8 +1708,9 @@ radio:indeterminate:hover {
 check:checked:active,
 radio:checked:active {
   background-image: none;
-  background-color: %(control_active)s;
+  background-color: %(control)s;
   color: %(control_fg)s;
+  box-shadow: inset 0 1px 2px alpha(%(ink)s, 0.35);
 }
 
 check:disabled,
@@ -2316,6 +2319,7 @@ CONTRAST_GATES = [
     ("muted (text_2 sobre bg)", TEXT_2, BG),
     ("alerta (warning_fg sobre bg)", WARNING_FG, BG),
     ("CTA (tinta sobre laranja)", CTA_FG, CTA),
+    ("CTA pressionado", CTA_FG, CTA_ACTIVE),
     ("controle (tinta sobre azul)", CONTROL_FG, CONTROL),
     ("tooltip (tinta sobre fundo claro)", TOOLTIP_FG, TOOLTIP_BG),
     ("aviso (texto sobre warning_bg)", TEXT, WARNING_BG),
