@@ -16,10 +16,10 @@ Description: Native Slint mail client
  Flectar Mail is a native desktop mail client built with Rust and Slint.
 
 Package: roseus-calculator
-Version: 1:0.3.4
+Version: 1:0.3.4+update1
 Architecture: amd64
 Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
-Installed-Size: 9864
+Installed-Size: 9832
 Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.79.0), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.5), libgtksourceview-5-0 (>= 5.10)
 Recommends: yelp
 Suggests: yelp | gnome-user-docs
@@ -29,11 +29,11 @@ Provides: gnome-calculator
 Homepage: https://gnustella-lab.github.io/Linux-Roseus/
 Priority: optional
 Section: gnome
-Filename: pool/main/r/roseus-calculator/roseus-calculator_0.3.4_amd64.deb
-Size: 1369900
-SHA256: 61c531c85288648927c4a02f9e1bd0ef3ffc812a5939f4e0790de0f32484fc15
-SHA1: bcd5ccf9331b1dd9bf32822d3db40e4339be8faa
-MD5sum: 3775e5bf6d498ddb477349417b08fd01
+Filename: pool/main/r/roseus-calculator/roseus-calculator_0.3.4+update1_amd64.deb
+Size: 1364888
+SHA256: a58f2fb93c8b1f2e37581e837cc8a43bcecfbdc3d9cca5d24b061225cdc2ce4e
+SHA1: 739a471b697bb1f15bb641a776f34b4be54bcc94
+MD5sum: 362535273e3c80db02e7fa51b65dbf92
 Description: Roseus Calculator - calculadora científica em Rust
  Calculadora com modos básico, avançado, financeiro, de programação e de
  conversão. O motor matemático é escrito em Rust e usa MPC/MPFR/GMP para

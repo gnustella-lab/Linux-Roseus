@@ -2,21 +2,21 @@ Origin: Roseus
 Label: Roseus Linux
 Suite: roseus
 Codename: roseus
-Date: Fri, 11 Dec 2026 03:58:21 UTC
+Date: Fri, 11 Dec 2026 13:41:05 UTC
 Architectures: amd64
 Components: main
 Description: Roseus Linux - repositorio oficial de pacotes
 MD5Sum:
- 73240d8bac2bb1e02cdbd3dba536c41d 10611 main/binary-amd64/Packages
- 6411be908adb913de78b8127b5219edb 4366 main/binary-amd64/Packages.gz
+ da3c5265a54c8fe4338d899d44061154 10627 main/binary-amd64/Packages
+ bc1be78e1794d7069ec1059e4a4792a3 4363 main/binary-amd64/Packages.gz
  af19bee8686e554ca9d206bc5977adde 146 main/binary-amd64/Release
 SHA1:
- 9625128dcfb5b75597d138196b834085bbd6b8cc 10611 main/binary-amd64/Packages
- 6a14ba2ed994eb7797462849d75f4a2cea61d724 4366 main/binary-amd64/Packages.gz
+ f59909c70204ed5d264078ff402648b6d94980ef 10627 main/binary-amd64/Packages
+ c900e44a9ace9a8cca287f0b1e796cb77a4b037e 4363 main/binary-amd64/Packages.gz
  cb04464b8d571dd62fa301ee3a120daa61ac2eca 146 main/binary-amd64/Release
 SHA256:
- f2c00057371bfb716e074608269e19f98a07283eace2898dcfb0d3cf85a912b6 10611 main/binary-amd64/Packages
- 8adad8753c170cf9edf2267498d554aa9badc7f53969711f0814787aec771cb2 4366 main/binary-amd64/Packages.gz
+ 8be42c12e8eeeb9267ec99831f250af8253d0b62e3be0fe5c6e0289796ed7002 10627 main/binary-amd64/Packages
+ 777288013d288078f57c944ec2428f7714d0627013e65fc4e730174c3eca0f7e 4363 main/binary-amd64/Packages.gz
  be5c52ceaa6b66e603d030bb93377a7581f03720aa23b59bf8ced6c4c1578b6d 146 main/binary-amd64/Release
 Acquire-By-Hash: yes
-Valid-Until: Fri, 25 Dec 2026 03:58:21 UTC
+Valid-Until: Fri, 25 Dec 2026 13:41:05 UTC
