@@ -1,7 +1,7 @@
 [org/cinnamon/desktop/background]
 picture-uri='file:///usr/share/backgrounds/roseus/roseus-seda.png'
 picture-options='zoom'
-primary-color='#e6ccda'
+primary-color='#35132d'
 
 [org/cinnamon/desktop/screensaver]
 picture-uri='file:///usr/share/backgrounds/roseus/roseus-seda.png'
