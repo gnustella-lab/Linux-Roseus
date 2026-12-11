@@ -198,7 +198,7 @@ for gtksub in gtk-3.0 gtk-4.0; do
 		# Hexadecimais fora da paleta oficial. Os tons de superficie sao
 		# derivados por mistura, entao a checagem e por presenca da paleta,
 		# nao por ausencia de qualquer outro hex.
-		for cor in 1a0f16 3a1d2d 8e2f5a e978a0 ffc4d6 f7f0f2 c4a0b2; do
+		for cor in 0e0e10 24262a 34363b ff6a2b 0a84ff 5aa9ff f2f3f5 9a9ca3; do
 			if grep -qi "#$cor" "$f"; then
 				printf 'ok    %s usa #%s da paleta\n' "$f" "$cor"
 			else

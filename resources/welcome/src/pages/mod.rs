@@ -81,6 +81,18 @@ pub fn page_header(title: &str, subtitle: &str) -> gtk::Box {
     b
 }
 
+/// Wordmark da marca: sempre minúsculo, com o ponto laranja do pack. O
+/// ponto muda de cor por markup; o resto herda a cor e o tamanho da classe
+/// CSS passada pelo chamador (wordmark-sidebar, -hero, -about).
+pub fn wordmark(class: &str) -> gtk::Label {
+    let l = gtk::Label::new(None);
+    l.set_markup("roseus<span foreground=\"#ff6a2b\">.</span>");
+    l.add_css_class("wordmark");
+    l.add_css_class(class);
+    l.set_xalign(0.0);
+    l
+}
+
 /// Corpo rolável com clamp: nada de texto esticando em telas largas.
 pub fn scrollable(child: &impl IsA<gtk::Widget>) -> gtk::ScrolledWindow {
     let clamp = adw::Clamp::new();
@@ -120,16 +132,17 @@ pub fn brand_pixbuf(size: i32) -> gdk_pixbuf::Pixbuf {
             return pb;
         }
     }
-    // Reserva: rosa concêntrica na paleta, desenhada direto no buffer RGBA.
+    // Reserva: rosa concêntrica nos laranjas da marca, desenhada direto no
+    // buffer RGBA (tokens: orange, orange-strong, orange-soft).
     let w = size as usize;
     let h = size as usize;
     let stride = w * 4;
     let mut buf = vec![0u8; stride * h];
     let rings: [(f64, [f64; 3]); 4] = [
-        (0.46, [0x8e as f64, 0x2f as f64, 0x5a as f64]),
-        (0.34, [0xb4 as f64, 0x61 as f64, 0x83 as f64]),
-        (0.22, [0xd9 as f64, 0x92 as f64, 0xad as f64]),
-        (0.10, [0xff as f64, 0xc4 as f64, 0xd6 as f64]),
+        (0.46, [0xff as f64, 0x6a as f64, 0x2b as f64]),
+        (0.34, [0xf2 as f64, 0x5a as f64, 0x18 as f64]),
+        (0.22, [0xff as f64, 0x8a as f64, 0x57 as f64]),
+        (0.10, [0xff as f64, 0xd2 as f64, 0xbc as f64]),
     ];
     let c = size as f64 / 2.0;
     for y in 0..h {

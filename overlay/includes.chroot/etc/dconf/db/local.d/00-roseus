@@ -1,7 +1,7 @@
 [org/cinnamon/desktop/background]
 picture-uri='file:///usr/share/backgrounds/roseus/roseus-wallpaper.png'
 picture-options='zoom'
-primary-color='#1a0f16'
+primary-color='#130a1d'
 
 [org/cinnamon/desktop/screensaver]
 picture-uri='file:///usr/share/backgrounds/roseus/roseus-wallpaper.png'
@@ -20,12 +20,17 @@ exec='flectar-mail'
 [org/cinnamon/theme]
 name='Roseus'
 
+[org/cinnamon/desktop/interface]
+gtk-theme='Roseus'
+icon-theme='Roseus'
+font-name='Inter 10'
+
 [org/gnome/desktop/interface]
 gtk-theme='Roseus'
 icon-theme='Roseus'
-font-name='Cantarell 10'
-document-font-name='Cantarell 10'
-monospace-font-name='Fira Code 10'
+font-name='Inter 10'
+document-font-name='Inter 10'
+monospace-font-name='JetBrains Mono 10'
 
 # Janela do tema Roseus: o metacity-theme-3.xml define a decoracao. Manter o
 # nome igual ao do index.theme evita o caso em que o cinnamon usa um tema de
@@ -35,5 +40,15 @@ monospace-font-name='Fira Code 10'
 theme='Roseus'
 button-layout=':minimize,maximize,close'
 
+[org/cinnamon/desktop/wm/preferences]
+theme='Roseus'
+button-layout=':minimize,maximize,close'
+num-workspaces=2
+
 [org/cinnamon]
+# O seletor no topo acompanha os espaços de trabalho reais da sessão.
+panels-enabled=['1:0:bottom', '2:0:top']
+panels-height=['1:56', '2:27']
+panel-zone-icon-sizes='[{"panelId":1,"left":32,"center":34,"right":22},{"panelId":2,"left":16,"center":16,"right":16}]'
+enabled-applets=['panel1:left:0:menu@cinnamon.org', 'panel1:center:0:grouped-window-list@cinnamon.org', 'panel1:right:0:systray@cinnamon.org', 'panel1:right:1:xapp-status@cinnamon.org', 'panel1:right:2:notifications@cinnamon.org', 'panel1:right:3:printers@cinnamon.org', 'panel1:right:4:removable-drives@cinnamon.org', 'panel1:right:5:keyboard@cinnamon.org', 'panel1:right:6:network@cinnamon.org', 'panel1:right:7:sound@cinnamon.org', 'panel1:right:8:power@cinnamon.org', 'panel1:right:9:calendar@cinnamon.org', 'panel2:center:0:workspace-switcher@cinnamon.org']
 favorite-apps=['org.roseus.Welcome.desktop', 'com.flectar.mail.desktop', 'org.roseus.Calculator.desktop', 'helium.desktop', 'org.gnome.Terminal.desktop', 'nemo.desktop', 'org.gnome.Software.desktop', 'cinnamon-settings.desktop', 'org.roseus.Monitor.desktop', 'org.gnome.DiskUtility.desktop']

@@ -11,7 +11,7 @@ Para build nativo, use Debian trixie com:
 sudo apt install live-build debootstrap cpio apt-utils bzip2 file xorriso \
   squashfs-tools mtools dosfstools syslinux syslinux-common syslinux-utils \
   isolinux grub-common grub-pc-bin grub-efi-amd64-bin gnupg \
-  debian-archive-keyring ca-certificates rsync wget
+  debian-archive-keyring ca-certificates rsync wget python3-pil fonts-inter librsvg2-bin
 ```
 
 ### Toolchain dos artefatos próprios

@@ -27,13 +27,32 @@ import sys
 
 # ---------------------------------------------------------------- paleta ----
 
-PLUM_DARK = "#1a0f16"
-PLUM = "#3a1d2d"
-ROSE_DEEP = "#8e2f5a"
-ROSE = "#e978a0"
-ROSE_LIGHT = "#ffc4d6"
-CREAM = "#f7f0f2"
-MUTED = "#c4a0b2"
+# Fonte: tokens/tokens.css do Roseus Design Pack (aparencia escura). O GTK
+# consome so estas cores: superficies neutras, laranja de marca/CTA, azul de
+# sistema e os semanticos. Nenhum cinza novo e inventado aqui.
+INK = "#0e0e10"
+ORANGE = "#ff6a2b"
+ORANGE_STRONG = "#f25a18"
+ORANGE_SOFT = "#ff8a57"
+BLUE = "#0a84ff"
+BLUE_SOFT = "#5aa9ff"
+RED = "#ff453a"
+AMBER = "#ffb224"
+GREEN = "#34c759"
+
+BG_WINDOW = "#24262a"
+BG_CHROME = "#232428"
+BG_CONTENT = "#212327"
+BG_SIDEBAR = "#1f2125"
+BG_CARD = "#34363b"
+BG_FIELD = "#303238"
+BG_ELEVATED = "#383a40"
+BG_HOVER = "#2c2e33"
+BG_SELECTED = "#3b3e45"
+TEXT = "#f2f3f5"
+TEXT_2 = "#9a9ca3"
+TEXT_3 = "#70727a"
+TEXT_4 = "#55575e"
 
 
 def _rgb(h):
@@ -57,35 +76,56 @@ def shade(c, f):
 
 
 # superficies, do mais fundo ao mais alto
-BG_DEEP = PLUM_DARK                       # #1a0f16
-BG = mix(PLUM_DARK, PLUM, 0.45)           # janela
-BG_RAISED = mix(PLUM_DARK, PLUM, 0.62)    # botoes, superficies elevadas
-BASE = mix(PLUM_DARK, PLUM, 0.30)         # campos de texto, listas
-BASE_DEEP = mix(PLUM_DARK, "#000000", 0.25)
-SURFACE_HI = mix(PLUM, ROSE_DEEP, 0.16)   # hover
-BORDER = mix(PLUM, MUTED, 0.20)           # borda visivel
-BORDER_STRONG = mix(PLUM, MUTED, 0.42)
-BORDER_DARK = mix(PLUM_DARK, "#000000", 0.35)
-INSENSITIVE_BG = mix(BG, PLUM, 0.30)
-INSENSITIVE_FG = mix(MUTED, PLUM, 0.28)
-INSENSITIVE_BASE = mix(BASE, PLUM, 0.22)
+BG_DEEP = BG_SIDEBAR
+BG = BG_WINDOW
+BG_RAISED = BG_CARD
+BASE = BG_CONTENT
+BASE_DEEP = mix(BG_SIDEBAR, INK, 0.35)
+SURFACE_HI = BG_HOVER
+# O token de borda e branco translucido; sobre as superficies escuras ele vira
+# um cinza quente opaco, porque o GTK3 nao compoe alpha() em todo widget.
+BORDER = mix(BG_WINDOW, "#ffffff", 0.09)
+BORDER_STRONG = mix(BG_WINDOW, "#ffffff", 0.16)
+BORDER_DARK = mix(BG_WINDOW, "#000000", 0.30)
+INSENSITIVE_BG = mix(BG, BG_CARD, 0.30)
+INSENSITIVE_FG = mix(TEXT_2, BG, 0.12)  # mais apagado que TEXT_2, ainda 4.6:1
+INSENSITIVE_BASE = mix(BASE, BG_CARD, 0.30)
 
-# semanticos: derivados da paleta, nunca cinza. Os valores sao escolhidos para
-# passar AA (>= 4.5:1) sobre BG. ERROR_FG mistura t=0.75 com #ff5c7a porque
-# t=0.55 dava so 3.87:1 sobre BG.
-ERROR_FG = mix(ROSE_DEEP, "#ff5c7a", 0.78)      # 4.7:1 sobre BG
-ERROR_BG = mix(ROSE_DEEP, "#6d0f2a", 0.45)
-WARNING_FG = mix(ROSE, "#f5a623", 0.55)
-WARNING_BG = mix(PLUM, "#b9761a", 0.45)
-SUCCESS_FG = mix(MUTED, "#5fbf7f", 0.55)
-SUCCESS_BG = mix(PLUM, "#2f6b43", 0.40)
+# semanticos: derivados dos acentos do pack, sempre legiveis sobre BG.
+ERROR_FG = mix(RED, TEXT, 0.35)      # 6.2:1 sobre BG
+ERROR_BG = mix(RED, INK, 0.55)
+WARNING_FG = mix(AMBER, TEXT, 0.30)  # 9.6:1 sobre BG
+WARNING_BG = mix(AMBER, INK, 0.55)
+SUCCESS_FG = mix(GREEN, TEXT, 0.30)  # 8.2:1 sobre BG
+SUCCESS_BG = mix(GREEN, INK, 0.55)
 
-ACCENT = ROSE_DEEP
-ACCENT_HOVER = shade(ROSE_DEEP, 1.18)
-ACCENT_ACTIVE = shade(ROSE_DEEP, 0.82)
-ACCENT_FG = CREAM
+# Linha selecionada usa --bg-selected (neutro), nao o azul: texto sobre
+# #0a84ff ficaria em 3.6:1. SELECTED_* alimenta tambem o mapa do Adwaita.
+SELECTED = BG_SELECTED
+SELECTED_HOVER = mix(BG_SELECTED, TEXT, 0.10)
+SELECTED_ACTIVE = mix(BG_SELECTED, INK, 0.25)
+SELECTED_FG = TEXT
 
-RADIUS = "6px"
+# CTA de marca: laranja com tinta (6.7:1). Branco sobre laranja fica em 2.9:1.
+CTA = ORANGE
+CTA_HOVER = ORANGE_STRONG
+CTA_ACTIVE = mix(ORANGE_STRONG, INK, 0.25)
+CTA_FG = INK
+
+# Controles ligados (check, switch, escala, progresso): azul do sistema com
+# glifo/slider em tinta para passar AA.
+CONTROL = BLUE
+CONTROL_HOVER = BLUE_SOFT
+CONTROL_ACTIVE = mix(BLUE, INK, 0.25)
+CONTROL_FG = INK
+
+LINK = BLUE_SOFT
+TOOLTIP_BG = TEXT
+TOOLTIP_FG = INK
+INFO_BG = mix(BLUE, INK, 0.65)
+INFO_FG = TEXT
+
+RADIUS = "6px"  # --r-sm do pack; o check de tema exige um raio unico
 
 
 # --------------------------------------------------- mapa Adwaita -> Roseus --
@@ -100,93 +140,93 @@ COLOR_MAP = {
     "#313131": BASE,
     "#2d2d2d": BASE,
     "#2f2f2f": BG_RAISED,
-    "#2e2e2e": mix(BG_RAISED, PLUM, 0.4),
-    "#2b2b2b": mix(BG_RAISED, PLUM, 0.25),
-    "#2a2a2a": mix(BG_RAISED, PLUM, 0.15),
-    "#282828": mix(BG_RAISED, PLUM, 0.10),
-    "#262626": mix(PLUM, PLUM_DARK, 0.45),
+    "#2e2e2e": mix(BG_RAISED, BG_ELEVATED, 0.4),
+    "#2b2b2b": mix(BG_RAISED, BG_ELEVATED, 0.25),
+    "#2a2a2a": mix(BG_RAISED, BG_ELEVATED, 0.15),
+    "#282828": mix(BG_RAISED, BG_ELEVATED, 0.10),
+    "#262626": mix(BG_ELEVATED, BG_CHROME, 0.45),
     "#252525": BG_DEEP,
-    "#232323": mix(PLUM, PLUM_DARK, 0.62),
-    "#222222": mix(PLUM, PLUM_DARK, 0.68),
-    "#202020": mix(PLUM, PLUM_DARK, 0.75),
+    "#232323": mix(BG_ELEVATED, BG_CHROME, 0.62),
+    "#222222": mix(BG_ELEVATED, BG_CHROME, 0.68),
+    "#202020": mix(BG_ELEVATED, BG_CHROME, 0.75),
     "#1e1e1e": BASE_DEEP,
-    "#1b1b1b": mix(PLUM_DARK, "#000000", 0.30),
-    "#141414": mix(PLUM_DARK, "#000000", 0.45),
-    "#111111": mix(PLUM_DARK, "#000000", 0.55),
+    "#1b1b1b": mix(BG_CHROME, "#000000", 0.30),
+    "#141414": mix(BG_CHROME, "#000000", 0.45),
+    "#111111": mix(BG_CHROME, "#000000", 0.55),
     "#070707": BORDER_DARK,
-    "#020202": mix(PLUM_DARK, "#000000", 0.70),
-    "#3c3c3c": mix(PLUM, MUTED, 0.30),
+    "#020202": mix(BG_CHROME, "#000000", 0.70),
+    "#3c3c3c": mix(BG_ELEVATED, TEXT_2, 0.30),
     "#3f3f3f": SURFACE_HI,
     "#404040": SURFACE_HI,
-    "#424242": mix(SURFACE_HI, MUTED, 0.12),
-    "#444444": mix(SURFACE_HI, MUTED, 0.22),
-    "#4c4c4c": mix(SURFACE_HI, MUTED, 0.32),
-    "#4e4e4e": mix(SURFACE_HI, MUTED, 0.40),
-    "#3a3a3a": mix(PLUM, MUTED, 0.25),
-    "#373737": mix(BG_RAISED, MUTED, 0.10),
-    "#3e3b37": mix(PLUM, WARNING_FG, 0.12),
-    "#44403b": mix(PLUM, WARNING_FG, 0.18),
+    "#424242": mix(SURFACE_HI, TEXT_2, 0.12),
+    "#444444": mix(SURFACE_HI, TEXT_2, 0.22),
+    "#4c4c4c": mix(SURFACE_HI, TEXT_2, 0.32),
+    "#4e4e4e": mix(SURFACE_HI, TEXT_2, 0.40),
+    "#3a3a3a": mix(BG_ELEVATED, TEXT_2, 0.25),
+    "#373737": mix(BG_RAISED, TEXT_2, 0.10),
+    "#3e3b37": mix(BG_ELEVATED, WARNING_FG, 0.12),
+    "#44403b": mix(BG_ELEVATED, WARNING_FG, 0.18),
     # --- texto ---
-    "#eeeeec": CREAM,
-    "#ffffff": CREAM,
-    "#f7f7f7": CREAM,
-    "#d6d6d6": mix(CREAM, MUTED, 0.45),
-    "#dbdbd9": mix(CREAM, MUTED, 0.40),
-    "#c9c9c7": mix(CREAM, MUTED, 0.55),
-    "#c7c7c6": mix(CREAM, MUTED, 0.55),
-    "#bebebd": mix(CREAM, MUTED, 0.62),
-    "#a7a7a7": MUTED,
-    "#a4a4a3": MUTED,
+    "#eeeeec": TEXT,
+    "#ffffff": TEXT,
+    "#f7f7f7": TEXT,
+    "#d6d6d6": mix(TEXT, TEXT_2, 0.45),
+    "#dbdbd9": mix(TEXT, TEXT_2, 0.40),
+    "#c9c9c7": mix(TEXT, TEXT_2, 0.55),
+    "#c7c7c6": mix(TEXT, TEXT_2, 0.55),
+    "#bebebd": mix(TEXT, TEXT_2, 0.62),
+    "#a7a7a7": TEXT_2,
+    "#a4a4a3": TEXT_2,
     "#919190": INSENSITIVE_FG,
-    "#8e8e8d": mix(INSENSITIVE_FG, MUTED, 0.25),
-    "#8a8a89": mix(INSENSITIVE_FG, PLUM, 0.20),
-    "#878786": mix(INSENSITIVE_FG, PLUM, 0.30),
-    "#7e7e7d": mix(INSENSITIVE_FG, PLUM, 0.40),
-    "#747473": mix(INSENSITIVE_FG, PLUM, 0.50),
-    "#737373": mix(INSENSITIVE_FG, PLUM, 0.52),
-    "#6c6c6c": mix(INSENSITIVE_FG, PLUM, 0.60),
-    "#636362": mix(INSENSITIVE_FG, PLUM, 0.68),
-    "#606060": mix(INSENSITIVE_FG, PLUM, 0.72),
-    "#5b5b5b": mix(INSENSITIVE_FG, PLUM_DARK, 0.45),
-    "#5a5a59": mix(INSENSITIVE_FG, PLUM_DARK, 0.50),
-    "#545453": mix(INSENSITIVE_FG, PLUM_DARK, 0.60),
-    # --- acento (azul do Adwaita -> rosa profundo do Roseus) ---
-    "#15539e": ACCENT,
-    "#155099": ACCENT_ACTIVE,
-    "#1655a2": ACCENT_HOVER,
-    "#16447c": shade(ACCENT, 0.82),
-    "#143f73": shade(ACCENT, 0.76),
-    "#103e75": shade(ACCENT, 0.72),
-    "#0f3b71": shade(ACCENT, 0.68),
-    "#092444": shade(ACCENT, 0.45),
-    "#194d8d": shade(ACCENT, 0.88),
-    "#1961b9": ACCENT_HOVER,
-    "#185cb0": ACCENT_HOVER,
-    "#1b6acb": ACCENT_HOVER,
-    "#1e74dd": mix(ACCENT, ROSE, 0.35),
-    "#1f76e1": mix(ACCENT, ROSE, 0.38),
-    "#3181e3": mix(ACCENT, ROSE, 0.45),
-    "#3584e4": ROSE,
-    "#2b62a6": mix(ACCENT, ROSE, 0.22),
-    "#124787": shade(ACCENT, 0.80),
-    "#185fb4": mix(ACCENT, ROSE, 0.20),
-    "#1b68c6": mix(ACCENT, ROSE, 0.28),
+    "#8e8e8d": mix(INSENSITIVE_FG, TEXT_2, 0.25),
+    "#8a8a89": mix(INSENSITIVE_FG, BG_ELEVATED, 0.20),
+    "#878786": mix(INSENSITIVE_FG, BG_ELEVATED, 0.30),
+    "#7e7e7d": mix(INSENSITIVE_FG, BG_ELEVATED, 0.40),
+    "#747473": mix(INSENSITIVE_FG, BG_ELEVATED, 0.50),
+    "#737373": mix(INSENSITIVE_FG, BG_ELEVATED, 0.52),
+    "#6c6c6c": mix(INSENSITIVE_FG, BG_ELEVATED, 0.60),
+    "#636362": mix(INSENSITIVE_FG, BG_ELEVATED, 0.68),
+    "#606060": mix(INSENSITIVE_FG, BG_ELEVATED, 0.72),
+    "#5b5b5b": mix(INSENSITIVE_FG, BG_CHROME, 0.45),
+    "#5a5a59": mix(INSENSITIVE_FG, BG_CHROME, 0.50),
+    "#545453": mix(INSENSITIVE_FG, BG_CHROME, 0.60),
+    # --- selecao (azul do Adwaita -> --bg-selected do pack) ---
+    "#15539e": SELECTED,
+    "#155099": SELECTED_ACTIVE,
+    "#1655a2": SELECTED_HOVER,
+    "#16447c": shade(SELECTED, 0.82),
+    "#143f73": shade(SELECTED, 0.76),
+    "#103e75": shade(SELECTED, 0.72),
+    "#0f3b71": shade(SELECTED, 0.68),
+    "#092444": shade(SELECTED, 0.45),
+    "#194d8d": shade(SELECTED, 0.88),
+    "#1961b9": SELECTED_HOVER,
+    "#185cb0": SELECTED_HOVER,
+    "#1b6acb": SELECTED_HOVER,
+    "#1e74dd": mix(SELECTED, BLUE, 0.35),
+    "#1f76e1": mix(SELECTED, BLUE, 0.38),
+    "#3181e3": mix(SELECTED, BLUE, 0.45),
+    "#3584e4": BLUE,
+    "#2b62a6": mix(SELECTED, BLUE, 0.22),
+    "#124787": shade(SELECTED, 0.80),
+    "#185fb4": mix(SELECTED, BLUE, 0.20),
+    "#1b68c6": mix(SELECTED, BLUE, 0.28),
     # texto sobre acento (azuis claros do Adwaita)
-    "#d7e6fa": CREAM,
-    "#eff5fd": CREAM,
-    "#d0ddec": mix(CREAM, ROSE_LIGHT, 0.4),
-    "#d0dae5": mix(CREAM, ROSE_LIGHT, 0.3),
-    "#b9cbe2": mix(CREAM, ROSE_LIGHT, 0.5),
-    "#a4c4ea": mix(CREAM, ROSE_LIGHT, 0.6),
-    "#8aa9ce": mix(ROSE_LIGHT, ROSE, 0.45),
-    "#8ca6c6": mix(ROSE_LIGHT, ROSE, 0.40),
-    "#9cafc5": mix(ROSE_LIGHT, ROSE, 0.35),
-    "#a1b2c7": mix(ROSE_LIGHT, ROSE, 0.30),
-    "#7398c5": mix(ROSE_LIGHT, ACCENT, 0.45),
-    "#6885aa": mix(ROSE_LIGHT, ACCENT, 0.30),
-    "#6a8bb5": mix(ROSE_LIGHT, ACCENT, 0.35),
-    "#629fea": mix(ROSE_LIGHT, ROSE, 0.55),
-    "#4f7aaf": mix(ACCENT, ROSE_LIGHT, 0.30),
+    "#d7e6fa": TEXT,
+    "#eff5fd": TEXT,
+    "#d0ddec": mix(TEXT, BLUE_SOFT, 0.4),
+    "#d0dae5": mix(TEXT, BLUE_SOFT, 0.3),
+    "#b9cbe2": mix(TEXT, BLUE_SOFT, 0.5),
+    "#a4c4ea": mix(TEXT, BLUE_SOFT, 0.6),
+    "#8aa9ce": mix(BLUE_SOFT, BLUE, 0.45),
+    "#8ca6c6": mix(BLUE_SOFT, BLUE, 0.40),
+    "#9cafc5": mix(BLUE_SOFT, BLUE, 0.35),
+    "#a1b2c7": mix(BLUE_SOFT, BLUE, 0.30),
+    "#7398c5": mix(BLUE_SOFT, SELECTED, 0.45),
+    "#6885aa": mix(BLUE_SOFT, SELECTED, 0.30),
+    "#6a8bb5": mix(BLUE_SOFT, SELECTED, 0.35),
+    "#629fea": mix(BLUE_SOFT, BLUE, 0.55),
+    "#4f7aaf": mix(SELECTED, BLUE_SOFT, 0.30),
     # --- destrutivo / erro ---
     "#cc0000": ERROR_FG,
     "#b2161d": ERROR_BG,
@@ -198,7 +238,7 @@ COLOR_MAP = {
     "#851015": shade(ERROR_BG, 0.62),
     "#570b0e": shade(ERROR_BG, 0.45),
     "#1a0000": shade(ERROR_BG, 0.30),
-    "#b5686b": mix(ERROR_FG, MUTED, 0.45),
+    "#b5686b": mix(ERROR_FG, TEXT_2, 0.45),
     # --- aviso / sucesso ---
     "#f57900": WARNING_FG,
     "#432100": shade(WARNING_BG, 0.45),
@@ -208,17 +248,17 @@ COLOR_MAP = {
 
 # rgba() com triplas do Adwaita -> equivalente Roseus. O alfa e preservado.
 RGBA_MAP = {
-    (238, 238, 236): _rgb(CREAM),
-    (255, 255, 255): _rgb(ROSE_LIGHT),
-    (21, 83, 158): _rgb(ACCENT),
-    (15, 59, 113): _rgb(shade(ACCENT, 0.68)),
+    (238, 238, 236): _rgb(TEXT),
+    (255, 255, 255): _rgb(BLUE_SOFT),
+    (21, 83, 158): _rgb(SELECTED),
+    (15, 59, 113): _rgb(shade(SELECTED, 0.68)),
     (53, 53, 53): _rgb(BG),
-    (38, 38, 38): _rgb(mix(PLUM, PLUM_DARK, 0.45)),
-    (32, 32, 32): _rgb(PLUM_DARK),
+    (38, 38, 38): _rgb(mix(BG_ELEVATED, BG_CHROME, 0.45)),
+    (32, 32, 32): _rgb(BG_CHROME),
     (2, 2, 2): (2, 2, 2),
     (68, 68, 68): _rgb(SURFACE_HI),
-    (58, 58, 57): _rgb(mix(PLUM, PLUM_DARK, 0.30)),
-    (90, 90, 90): _rgb(MUTED),
+    (58, 58, 57): _rgb(mix(BG_ELEVATED, BG_CHROME, 0.30)),
+    (90, 90, 90): _rgb(TEXT_2),
 }
 
 
@@ -332,13 +372,13 @@ def normalize_shadow_radius(css):
 POLISH_GTK3 = """
 /*************************** Roseus: estados e acabamento * */
 
-/* Foco visivel: 2px de rosa em todo widget focavel. O Adwaita usa outline
+/* Foco visivel: 2px de azul em todo widget focavel. O Adwaita usa outline
    tracejado de 1px, que some num fundo escuro. */
 *:focus {
   outline-style: solid;
   outline-width: 2px;
   outline-offset: -2px;
-  outline-color: alpha(@roseus_rose, 0.75);
+  outline-color: alpha(@roseus_blue, 0.75);
   -gtk-outline-radius: 6px;
 }
 
@@ -352,35 +392,35 @@ switch:focus,
 treeview.view:focus,
 row:focus,
 menuitem:focus {
-  outline-color: @roseus_rose;
+  outline-color: @roseus_blue;
 }
 
 /* ---- botoes: repouso, hover, active, checked, insensitive ---- */
 button {
-  color: @roseus_cream;
+  color: @roseus_text;
   border-color: @roseus_border;
   border-bottom-color: @roseus_border_dark;
-  background-image: linear-gradient(to top, @roseus_bg_raised 2px, shade(@roseus_bg_raised, 1.10));
-  text-shadow: 0 -1px alpha(@roseus_plum_dark, 0.85);
+  background-image: linear-gradient(to top, @roseus_bg_card 2px, shade(@roseus_bg_card, 1.08));
+  text-shadow: none;
 }
 
 button:hover {
-  color: @roseus_cream;
-  border-color: @roseus_rose_deep;
-  background-image: linear-gradient(to top, shade(@roseus_surface_hi, 0.95), @roseus_surface_hi);
+  color: @roseus_text;
+  border-color: @roseus_border_strong;
+  background-image: linear-gradient(to top, shade(@roseus_bg_hover, 0.95), @roseus_bg_hover);
 }
 
 button:active,
 button:checked {
-  color: @roseus_rose_light;
-  border-color: @roseus_rose_deep;
-  background-image: image(@roseus_accent_active);
-  box-shadow: inset 0 1px 2px alpha(@roseus_plum_dark, 0.9);
+  color: @roseus_text;
+  border-color: @roseus_border_strong;
+  background-image: image(@roseus_selected_active);
+  box-shadow: inset 0 1px 2px alpha(@roseus_ink, 0.55);
 }
 
 button:active:hover,
 button:checked:hover {
-  background-image: image(@roseus_accent);
+  background-image: image(@roseus_selected);
 }
 
 button:disabled {
@@ -406,15 +446,15 @@ button.sidebar-button {
 
 button.flat:hover,
 button.titlebutton:hover {
-  background-color: alpha(@roseus_rose, 0.14);
-  border-color: alpha(@roseus_rose, 0.30);
+  background-color: alpha(@roseus_blue, 0.14);
+  border-color: alpha(@roseus_blue, 0.30);
 }
 
 button.flat:active,
 button.flat:checked,
 button.titlebutton:active {
-  background-color: alpha(@roseus_rose_deep, 0.55);
-  border-color: alpha(@roseus_rose, 0.45);
+  background-color: alpha(@roseus_blue_deep, 0.55);
+  border-color: alpha(@roseus_blue, 0.45);
 }
 
 button.circular {
@@ -423,31 +463,34 @@ button.circular {
 }
 
 button.suggested-action {
-  color: @roseus_cream;
-  border-color: @roseus_accent_active;
-  border-bottom-color: shade(@roseus_accent, 0.55);
-  background-image: linear-gradient(to top, @roseus_accent, @roseus_accent_hover);
-  text-shadow: 0 -1px alpha(@roseus_plum_dark, 0.7);
+  color: @roseus_cta_fg;
+  border-color: shade(@roseus_cta, 0.72);
+  border-bottom-color: shade(@roseus_cta, 0.55);
+  background-image: linear-gradient(to top, @roseus_cta_hover, @roseus_cta);
+  text-shadow: none;
 }
 
 button.suggested-action:hover {
-  background-image: linear-gradient(to top, @roseus_accent_hover, shade(@roseus_accent_hover, 1.12));
+  background-image: linear-gradient(to top, shade(@roseus_cta_hover, 1.08), @roseus_cta_hover);
 }
 
 button.suggested-action:active,
 button.suggested-action:checked {
-  background-image: image(@roseus_accent_active);
+  color: @roseus_cta_fg;
+  background-image: image(@roseus_cta_active);
 }
 
 button.destructive-action {
-  color: @roseus_cream;
+  color: @roseus_text;
   border-color: shade(@roseus_error_bg, 0.55);
   border-bottom-color: shade(@roseus_error_bg, 0.40);
-  background-image: linear-gradient(to top, @roseus_error_bg, shade(@roseus_error_bg, 1.15));
+  background-image: linear-gradient(to top, shade(@roseus_error_bg, 0.85), @roseus_error_bg);
+  text-shadow: none;
 }
 
 button.destructive-action:hover {
-  background-image: linear-gradient(to top, shade(@roseus_error_bg, 1.15), @roseus_error_fg);
+  background-image: linear-gradient(to top, @roseus_error_bg, shade(@roseus_error_bg, 1.15));
+  color: @roseus_text;
 }
 
 /* ---- entradas de texto ---- */
@@ -456,11 +499,17 @@ spinbutton:not(.vertical),
 spinbutton.vertical > text,
 textview text,
 textview {
-  color: @roseus_cream;
-  caret-color: @roseus_rose;
-  background-color: @roseus_base;
+  color: @roseus_text;
+  caret-color: @roseus_blue;
+  background-color: @roseus_bg_field;
   border-color: @roseus_border;
   border-radius: 6px;
+}
+
+/* listas e areas de documento continuam no fundo de conteudo */
+textview text,
+textview {
+  background-color: @roseus_base;
 }
 
 entry:hover,
@@ -471,8 +520,8 @@ spinbutton:not(.vertical):hover {
 entry:focus,
 spinbutton:not(.vertical):focus,
 spinbutton.vertical > text:focus {
-  border-color: @roseus_rose;
-  box-shadow: inset 0 0 0 1px alpha(@roseus_rose, 0.55);
+  border-color: @roseus_blue;
+  box-shadow: inset 0 0 0 1px alpha(@roseus_blue, 0.55);
 }
 
 entry:disabled,
@@ -486,8 +535,8 @@ entry selection,
 entry selection:focus,
 textview text selection,
 label selection {
-  background-color: @roseus_accent;
-  color: @roseus_cream;
+  background-color: @roseus_selected;
+  color: @roseus_text;
 }
 
 entry.error,
@@ -505,17 +554,17 @@ spinbutton.warning {
 /* ---- barra de titulo ---- */
 headerbar,
 .titlebar:not(headerbar) {
-  color: @roseus_cream;
+  color: @roseus_text;
   border-color: @roseus_border_dark;
-  background: linear-gradient(to bottom, shade(@roseus_plum_dark, 1.35), @roseus_plum_dark);
-  box-shadow: inset 0 1px alpha(@roseus_rose, 0.10),
-              inset 0 -1px alpha(@roseus_rose, 0.12);
+  background: linear-gradient(to bottom, shade(@roseus_bg_chrome, 1.35), @roseus_bg_chrome);
+  box-shadow: inset 0 1px alpha(@roseus_text, 0.05),
+              inset 0 -1px alpha(#000000, 0.35);
 }
 
 headerbar:backdrop,
 .titlebar:backdrop:not(headerbar) {
-  color: @roseus_muted;
-  background-image: image(@roseus_plum_dark);
+  color: @roseus_text_2;
+  background-image: image(@roseus_bg_chrome);
 }
 
 headerbar .title,
@@ -530,23 +579,23 @@ headerbar button:not(.flat):not(.titlebutton) {
 
 /* ---- abas ---- */
 notebook > header {
-  background-color: @roseus_plum_dark;
+  background-color: @roseus_bg_chrome;
   border-color: @roseus_border_dark;
 }
 
 notebook > header > tabs > tab {
-  color: @roseus_muted;
+  color: @roseus_text_2;
   border-color: transparent;
   background-color: transparent;
 }
 
 notebook > header > tabs > tab:hover {
-  color: @roseus_rose_light;
-  background-color: alpha(@roseus_rose, 0.10);
+  color: @roseus_blue_soft;
+  background-color: alpha(@roseus_blue, 0.10);
 }
 
 notebook > header > tabs > tab:checked {
-  color: @roseus_cream;
+  color: @roseus_text;
   background-color: @roseus_bg;
   border-color: @roseus_border;
   border-bottom-color: @roseus_bg;
@@ -562,18 +611,18 @@ menu,
 .context-menu,
 popover.background,
 popover.background > contents {
-  color: @roseus_cream;
-  background-color: shade(@roseus_plum, 1.05);
+  color: @roseus_text;
+  background-color: shade(@roseus_bg_elevated, 1.05);
   border-color: @roseus_border;
 }
 
 menuitem {
-  color: @roseus_cream;
+  color: @roseus_text;
 }
 
 menuitem:hover {
-  color: @roseus_cream;
-  background-color: @roseus_accent;
+  color: @roseus_text;
+  background-color: @roseus_selected;
 }
 
 menuitem:disabled {
@@ -582,21 +631,22 @@ menuitem:disabled {
 }
 
 menubar > menuitem:hover {
-  color: @roseus_rose_light;
-  box-shadow: inset 0 -3px @roseus_rose;
+  color: @roseus_blue_soft;
+  box-shadow: inset 0 -3px @roseus_blue;
 }
 
+/* O tooltip do pack inverte: fundo claro, texto em tinta. */
 tooltip,
 tooltip.background {
-  color: @roseus_cream;
-  background-color: shade(@roseus_plum_dark, 1.25);
+  color: @roseus_tooltip_fg;
+  background-color: @roseus_tooltip_bg;
   border: 1px solid @roseus_border;
   border-radius: 6px;
   box-shadow: 0 2px 6px alpha(#000000, 0.55);
 }
 
 tooltip label {
-  color: @roseus_cream;
+  color: @roseus_tooltip_fg;
 }
 
 /* ---- listas, arvores, barras laterais ---- */
@@ -605,7 +655,7 @@ iconview,
 list,
 listbox,
 treeview.view {
-  color: @roseus_cream;
+  color: @roseus_text;
   background-color: @roseus_base;
 }
 
@@ -615,8 +665,8 @@ list row:selected,
 listbox row:selected,
 treeview.view:selected,
 row:selected {
-  color: @roseus_cream;
-  background-color: @roseus_accent;
+  color: @roseus_text;
+  background-color: @roseus_selected;
   border-radius: 6px;
   -gtk-outline-radius: 6px;
 }
@@ -625,14 +675,14 @@ row:selected {
 list row:selected:hover,
 listbox row:selected:hover,
 row:selected:hover {
-  background-color: @roseus_accent_hover;
+  background-color: @roseus_selected_hover;
 }
 
 .view:hover,
 list row:hover,
 listbox row:hover,
 row:hover {
-  background-color: alpha(@roseus_rose, 0.09);
+  background-color: alpha(@roseus_blue, 0.09);
 }
 
 .view:disabled,
@@ -646,14 +696,14 @@ treeview.view:disabled {
 .sidebar,
 .sidebar list,
 .sidebar .view {
-  background-color: shade(@roseus_plum_dark, 1.18);
+  background-color: @roseus_bg_sidebar;
   border-color: @roseus_border_dark;
 }
 
 .sidebar row:selected,
 .sidebar .view:selected {
-  background-color: @roseus_accent;
-  color: @roseus_cream;
+  background-color: @roseus_selected;
+  color: @roseus_text;
 }
 
 /* ---- check / radio ---- */
@@ -661,12 +711,12 @@ check,
 radio {
   min-width: 14px;
   min-height: 14px;
-  color: @roseus_cream;
+  color: @roseus_text;
   border: 1px solid @roseus_border_strong;
-  background-color: @roseus_base;
+  background-color: @roseus_bg_field;
   border-radius: 6px;
   -gtk-outline-radius: 6px;
-  box-shadow: inset 0 1px alpha(@roseus_rose, 0.08);
+  box-shadow: inset 0 1px alpha(@roseus_text, 0.06);
 }
 
 /* O bloco de -gtk-icon-source fica no FIM deste arquivo (ver ultimo bloco),
@@ -679,30 +729,31 @@ radio {
 
 check:hover,
 radio:hover {
-  border-color: @roseus_rose;
-  background-color: alpha(@roseus_rose, 0.12);
+  border-color: @roseus_blue;
+  background-color: alpha(@roseus_blue, 0.12);
 }
 
 check:checked,
 check:indeterminate,
 radio:checked,
 radio:indeterminate {
-  color: @roseus_cream;
-  border-color: shade(@roseus_accent, 0.75);
-  background-image: linear-gradient(to bottom, @roseus_accent_hover, @roseus_accent);
+  color: @roseus_control_fg;
+  border-color: @roseus_control_active;
+  background-image: linear-gradient(to bottom, @roseus_control_hover, @roseus_control);
 }
 
 check:checked:hover,
 check:indeterminate:hover,
 radio:checked:hover,
 radio:indeterminate:hover {
-  background-image: linear-gradient(to bottom, @roseus_rose, @roseus_accent_hover);
-  color: @roseus_plum_dark;
+  background-image: linear-gradient(to bottom, shade(@roseus_control_hover, 1.06), @roseus_control);
+  color: @roseus_control_fg;
 }
 
 check:checked:active,
 radio:checked:active {
-  background-image: image(@roseus_accent_active);
+  background-image: image(@roseus_control_active);
+  color: @roseus_control_fg;
 }
 
 check:disabled,
@@ -721,25 +772,25 @@ radio:checked:disabled {
 
 /* ---- switch ---- */
 switch {
-  color: @roseus_muted;
+  color: @roseus_text_2;
   border: 1px solid @roseus_border;
-  background-color: shade(@roseus_plum_dark, 1.3);
+  background-color: @roseus_bg_field;
   border-radius: 9999px;
   -gtk-outline-radius: 9999px;
 }
 
 switch:hover {
-  border-color: @roseus_rose_deep;
+  border-color: @roseus_border_strong;
 }
 
 switch:checked {
-  color: @roseus_cream;
-  border-color: shade(@roseus_accent, 0.7);
-  background-image: linear-gradient(to bottom, @roseus_accent_hover, @roseus_accent);
+  color: @roseus_control_fg;
+  border-color: @roseus_control_active;
+  background-image: linear-gradient(to bottom, @roseus_control_hover, @roseus_control);
 }
 
 switch:checked:hover {
-  background-image: image(@roseus_accent_hover);
+  background-image: image(@roseus_control_hover);
 }
 
 switch:disabled {
@@ -753,16 +804,16 @@ switch:checked:disabled {
 }
 
 switch slider {
-  color: @roseus_cream;
-  background-color: @roseus_cream;
-  border: 1px solid shade(@roseus_plum_dark, 0.6);
+  color: @roseus_text;
+  background-color: @roseus_text;
+  border: 1px solid shade(@roseus_bg_chrome, 0.6);
   border-radius: 9999px;
   box-shadow: 0 1px 2px alpha(#000000, 0.45);
 }
 
 switch:checked slider {
-  background-color: @roseus_plum_dark;
-  border-color: shade(@roseus_plum_dark, 0.6);
+  background-color: @roseus_ink;
+  border-color: @roseus_ink;
 }
 
 switch:disabled slider {
@@ -771,7 +822,7 @@ switch:disabled slider {
 
 /* ---- sliders e escalas (desenhados em CSS, sem PNG) ---- */
 scale {
-  color: @roseus_cream;
+  color: @roseus_text;
 }
 
 scale trough {
@@ -779,16 +830,16 @@ scale trough {
   min-width: 6px;
   border-radius: 6px;
   border: 1px solid @roseus_border_dark;
-  background-color: shade(@roseus_plum_dark, 1.35);
+  background-color: @roseus_bg_field;
 }
 
 scale trough:hover {
-  background-color: shade(@roseus_plum_dark, 1.5);
+  background-color: shade(@roseus_bg_field, 1.12);
 }
 
 scale trough highlight {
   border-radius: 6px;
-  background-image: linear-gradient(to right, @roseus_accent, @roseus_rose);
+  background-image: linear-gradient(to right, @roseus_control, @roseus_control_hover);
 }
 
 scale trough:disabled highlight {
@@ -803,20 +854,20 @@ scale slider {
   min-width: 16px;
   min-height: 16px;
   margin: -6px;
-  border: 2px solid @roseus_cream;
+  border: 2px solid @roseus_text;
   border-radius: 9999px;
-  background-image: linear-gradient(to bottom, @roseus_rose, @roseus_accent);
+  background-image: linear-gradient(to bottom, @roseus_control_hover, @roseus_control);
   box-shadow: 0 1px 3px alpha(#000000, 0.5);
 }
 
 scale slider:hover {
-  border-color: @roseus_rose_light;
-  background-image: linear-gradient(to bottom, @roseus_rose_light, @roseus_rose);
+  border-color: @roseus_control_hover;
+  background-image: linear-gradient(to bottom, @roseus_control_hover, @roseus_control);
 }
 
 scale slider:active {
-  border-color: @roseus_cream;
-  background-image: image(@roseus_accent_active);
+  border-color: @roseus_text;
+  background-image: image(@roseus_control_active);
 }
 
 scale slider:disabled {
@@ -844,7 +895,7 @@ scale.vertical indicator {
 
 /* ---- scrollbar ---- */
 scrollbar {
-  background-color: @roseus_plum_dark;
+  background-color: @roseus_bg_chrome;
   border-color: @roseus_border_dark;
 }
 
@@ -859,11 +910,11 @@ scrollbar slider {
 }
 
 scrollbar slider:hover {
-  background-color: @roseus_rose;
+  background-color: @roseus_blue_soft;
 }
 
 scrollbar slider:hover:active {
-  background-color: @roseus_accent_hover;
+  background-color: @roseus_blue;
 }
 
 scrollbar slider:disabled {
@@ -871,26 +922,26 @@ scrollbar slider:disabled {
 }
 
 scrollbar trough {
-  background-color: @roseus_plum_dark;
+  background-color: @roseus_bg_chrome;
 }
 
 /* ---- progresso / levelbar ---- */
 progressbar trough {
   border-radius: 6px;
   border: 1px solid @roseus_border_dark;
-  background-color: shade(@roseus_plum_dark, 1.35);
+  background-color: @roseus_bg_field;
 }
 
 progressbar progress {
   border-radius: 6px;
-  background-image: linear-gradient(to right, @roseus_accent, @roseus_rose);
+  background-image: linear-gradient(to right, @roseus_control, @roseus_control_hover);
 }
 
 levelbar block.filled,
 levelbar block.high,
 levelbar block.full {
-  border-color: shade(@roseus_accent, 0.7);
-  background-color: @roseus_accent;
+  border-color: @roseus_control_active;
+  background-color: @roseus_control;
 }
 
 levelbar block.low {
@@ -906,18 +957,18 @@ levelbar block.empty {
 /* ---- banners / infobar ---- */
 infobar.info > revealer > box,
 infobar.question > revealer > box {
-  background-color: shade(@roseus_accent, 0.85);
-  color: @roseus_cream;
+  background-color: @roseus_info_bg;
+  color: @roseus_info_fg;
 }
 
 infobar.warning > revealer > box {
   background-color: @roseus_warning_bg;
-  color: @roseus_cream;
+  color: @roseus_text;
 }
 
 infobar.error > revealer > box {
   background-color: @roseus_error_bg;
-  color: @roseus_cream;
+  color: @roseus_text;
 }
 
 /* ---- separadores, frames, cartoes ---- */
@@ -935,7 +986,7 @@ frame > border,
 
 card,
 .card {
-  background-color: @roseus_bg_raised;
+  background-color: @roseus_bg_card;
   border: 1px solid @roseus_border;
   border-radius: 6px;
 }
@@ -945,20 +996,20 @@ card,
 *:visited,
 link,
 label link {
-  color: @roseus_rose;
+  color: @roseus_link;
 }
 
 *:link:hover {
-  color: @roseus_rose_light;
+  color: shade(@roseus_link, 1.12);
 }
 
 /* ---- utilitarios ---- */
 .dim-label {
-  color: @roseus_muted;
+  color: @roseus_text_2;
 }
 
 .accent {
-  color: @roseus_rose;
+  color: @roseus_link;
 }
 
 .destructive {
@@ -979,22 +1030,22 @@ label link {
 
 /* ---- OSD e overlays ---- */
 .osd {
-  color: @roseus_cream;
-  background-color: alpha(@roseus_plum_dark, 0.88);
+  color: @roseus_text;
+  background-color: alpha(@roseus_bg_chrome, 0.88);
   border: 1px solid @roseus_border;
   border-radius: 6px;
 }
 
 .osd button {
-  color: @roseus_cream;
+  color: @roseus_text;
   border-color: @roseus_border;
-  background-image: image(alpha(@roseus_plum, 0.85));
+  background-image: image(alpha(@roseus_bg_elevated, 0.85));
 }
 
 /* ---- tooltip e drag-and-drop ---- */
 *:drop(active) {
-  border-color: @roseus_rose;
-  box-shadow: inset 0 0 0 1px @roseus_rose;
+  border-color: @roseus_blue;
+  box-shadow: inset 0 0 0 1px @roseus_blue;
 }
 
 /* ---- transicoes coerentes ---- */
@@ -1026,7 +1077,7 @@ ICON_SOURCE_BLOCK = """
    pode faltar num host de desenvolvimento) e nao usamos -gtk-recolor porque
    ele nao resolve url() relativa no GTK3. background-image resolve relativo ao
    gtk.css e funciona em todos os estados. Como o SVG tem cor fixa, existem duas
-   variantes: a normal (creme) e a apagada, para :disabled. */
+   variantes: a normal (tinta, sobre o azul) e a apagada, para :disabled. */
 check:checked {
   -gtk-icon-source: none;
   background-image: url("assets/check-symbolic.svg");
@@ -1075,8 +1126,8 @@ radio:checked:disabled {
 """
 
 # SVGs dos glifos, nas variantes normal (creme) e apagada (disabled).
-_ASSET_NORMAL = "#f7f0f2"
-_ASSET_DIM = "#8f7283"
+_ASSET_NORMAL = INK       # glifo sobre o azul dos controles ligados
+_ASSET_DIM = TEXT_3       # glifo de check/radio desabilitado
 
 ASSETS = {
     "check-symbolic.svg": """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
@@ -1112,57 +1163,96 @@ ASSETS = {
 # Named colors ficam no topo do arquivo: @define-color precisa vir antes do uso.
 DEFINES_GTK3 = """/* Roseus — tema GTK3 derivado do Adwaita (gtk-contained-dark.css).
  *
- * Gerado por scripts/gen-theme-gtk.py a partir do Adwaita embutido na libgtk-3.
- * Nao edite a mao: rode o gerador. Paleta oficial em CONTRACT.md.
+ * Gerado por scripts/gen-theme-gtk.py. Nao edite a mao: rode o gerador.
+ * Paleta oficial: tokens/tokens.css (Roseus Design Pack), aparencia escura.
  */
 
-@define-color roseus_plum_dark %(plum_dark)s;
-@define-color roseus_plum %(plum)s;
-@define-color roseus_rose_deep %(rose_deep)s;
-@define-color roseus_rose %(rose)s;
-@define-color roseus_rose_light %(rose_light)s;
-@define-color roseus_cream %(cream)s;
-@define-color roseus_muted %(muted)s;
+@define-color roseus_ink %(ink)s;
+@define-color roseus_orange %(orange)s;
+@define-color roseus_orange_strong %(orange_strong)s;
+@define-color roseus_blue %(blue)s;
+@define-color roseus_blue_soft %(blue_soft)s;
+@define-color roseus_blue_deep %(blue_deep)s;
 
+@define-color roseus_text %(text)s;
+@define-color roseus_text_2 %(text_2)s;
 @define-color roseus_bg %(bg)s;
-@define-color roseus_bg_raised %(bg_raised)s;
+@define-color roseus_bg_chrome %(bg_chrome)s;
+@define-color roseus_bg_sidebar %(bg_sidebar)s;
+@define-color roseus_bg_elevated %(bg_elevated)s;
+@define-color roseus_bg_card %(bg_card)s;
+@define-color roseus_bg_field %(bg_field)s;
+@define-color roseus_bg_hover %(bg_hover)s;
 @define-color roseus_base %(base)s;
-@define-color roseus_surface_hi %(surface_hi)s;
 @define-color roseus_border %(border)s;
 @define-color roseus_border_strong %(border_strong)s;
 @define-color roseus_border_dark %(border_dark)s;
 @define-color roseus_insensitive_bg %(insensitive_bg)s;
 @define-color roseus_insensitive_fg %(insensitive_fg)s;
 @define-color roseus_insensitive_base %(insensitive_base)s;
-@define-color roseus_accent %(accent)s;
-@define-color roseus_accent_hover %(accent_hover)s;
-@define-color roseus_accent_active %(accent_active)s;
+
+@define-color roseus_selected %(selected)s;
+@define-color roseus_selected_hover %(selected_hover)s;
+@define-color roseus_selected_active %(selected_active)s;
+@define-color roseus_selected_fg %(selected_fg)s;
+@define-color roseus_cta %(cta)s;
+@define-color roseus_cta_hover %(cta_hover)s;
+@define-color roseus_cta_active %(cta_active)s;
+@define-color roseus_cta_fg %(cta_fg)s;
+@define-color roseus_control %(control)s;
+@define-color roseus_control_hover %(control_hover)s;
+@define-color roseus_control_active %(control_active)s;
+@define-color roseus_control_fg %(control_fg)s;
+@define-color roseus_link %(link)s;
+@define-color roseus_tooltip_bg %(tooltip_bg)s;
+@define-color roseus_tooltip_fg %(tooltip_fg)s;
+@define-color roseus_info_bg %(info_bg)s;
+@define-color roseus_info_fg %(info_fg)s;
 @define-color roseus_error_fg %(error_fg)s;
 @define-color roseus_error_bg %(error_bg)s;
 @define-color roseus_warning_fg %(warning_fg)s;
 @define-color roseus_warning_bg %(warning_bg)s;
 @define-color roseus_success_fg %(success_fg)s;
 """ % dict(
-    plum_dark=PLUM_DARK,
-    plum=PLUM,
-    rose_deep=ROSE_DEEP,
-    rose=ROSE,
-    rose_light=ROSE_LIGHT,
-    cream=CREAM,
-    muted=MUTED,
+    ink=INK,
+    orange=ORANGE,
+    orange_strong=ORANGE_STRONG,
+    blue=BLUE,
+    blue_soft=BLUE_SOFT,
+    blue_deep=CONTROL_ACTIVE,
+    text=TEXT,
+    text_2=TEXT_2,
     bg=BG,
-    bg_raised=BG_RAISED,
+    bg_chrome=BG_CHROME,
+    bg_sidebar=BG_SIDEBAR,
+    bg_elevated=BG_ELEVATED,
+    bg_card=BG_CARD,
+    bg_field=BG_FIELD,
+    bg_hover=BG_HOVER,
     base=BASE,
-    surface_hi=SURFACE_HI,
     border=BORDER,
     border_strong=BORDER_STRONG,
     border_dark=BORDER_DARK,
     insensitive_bg=INSENSITIVE_BG,
     insensitive_fg=INSENSITIVE_FG,
     insensitive_base=INSENSITIVE_BASE,
-    accent=ACCENT,
-    accent_hover=ACCENT_HOVER,
-    accent_active=ACCENT_ACTIVE,
+    selected=SELECTED,
+    selected_hover=SELECTED_HOVER,
+    selected_active=SELECTED_ACTIVE,
+    selected_fg=SELECTED_FG,
+    cta=CTA,
+    cta_hover=CTA_HOVER,
+    cta_active=CTA_ACTIVE,
+    cta_fg=CTA_FG,
+    control=CONTROL,
+    control_hover=CONTROL_HOVER,
+    control_active=CONTROL_ACTIVE,
+    control_fg=CONTROL_FG,
+    link=LINK,
+    tooltip_bg=TOOLTIP_BG,
+    tooltip_fg=TOOLTIP_FG,
+    info_bg=INFO_BG,
+    info_fg=INFO_FG,
     error_fg=ERROR_FG,
     error_bg=ERROR_BG,
     warning_fg=WARNING_FG,
@@ -1173,22 +1263,22 @@ DEFINES_GTK3 = """/* Roseus — tema GTK3 derivado do Adwaita (gtk-contained-dar
 # O Adwaita declara as suas proprias @define-color; as nossas vem antes e as do
 # Adwaita sao reescritas para apontar para a paleta Roseus.
 DEFINE_REMAP = {
-    "theme_fg_color": CREAM,
-    "theme_text_color": CREAM,
+    "theme_fg_color": TEXT,
+    "theme_text_color": TEXT,
     "theme_bg_color": BG,
     "theme_base_color": BASE,
-    "theme_selected_bg_color": ACCENT,
-    "theme_selected_fg_color": CREAM,
+    "theme_selected_bg_color": SELECTED,
+    "theme_selected_fg_color": TEXT,
     "insensitive_bg_color": INSENSITIVE_BG,
     "insensitive_fg_color": INSENSITIVE_FG,
     "insensitive_base_color": INSENSITIVE_BASE,
     "theme_unfocused_fg_color": INSENSITIVE_FG,
-    "theme_unfocused_text_color": CREAM,
+    "theme_unfocused_text_color": TEXT,
     "theme_unfocused_bg_color": BG,
     "theme_unfocused_base_color": mix(BG, BASE, 0.5),
-    "theme_unfocused_selected_bg_color": ACCENT,
-    "theme_unfocused_selected_fg_color": CREAM,
-    "unfocused_insensitive_color": mix(INSENSITIVE_FG, PLUM_DARK, 0.45),
+    "theme_unfocused_selected_bg_color": SELECTED,
+    "theme_unfocused_selected_fg_color": TEXT,
+    "unfocused_insensitive_color": mix(INSENSITIVE_FG, BG_CHROME, 0.45),
     "borders": BORDER_DARK,
     "unfocused_borders": mix(BORDER_DARK, BORDER, 0.35),
     "warning_color": WARNING_FG,
@@ -1284,28 +1374,28 @@ def build_gtk3(base):
 # o resto herda do Adwaita embutido na libgtk-4 (que fica por baixo).
 GTK4_CSS = """/* Roseus — tema GTK4.
  *
- * Paleta oficial em CONTRACT.md. Raio 6px. Tema escuro.
- * Todo seletor aqui usa cor literal da paleta (o Adwaita do GTK4 nao le
- * @define-color do tema), mas as named colors tambem sao definidas para que
+ * Paleta oficial: tokens/tokens.css (Roseus Design Pack), aparencia escura.
+ * Raio 6px. Todo seletor aqui usa cor literal da paleta (o Adwaita do GTK4 nao
+ * le @define-color do tema), mas as named colors tambem sao definidas para que
  * apps libadwaita e widgets que consultam @theme_bg_color fiquem coerentes.
  */
 
 /* ---------- named colors (libadwaita / widgets que consultam) ---------- */
-@define-color theme_fg_color %(cream)s;
-@define-color theme_text_color %(cream)s;
+@define-color theme_fg_color %(text)s;
+@define-color theme_text_color %(text)s;
 @define-color theme_bg_color %(bg)s;
 @define-color theme_base_color %(base)s;
-@define-color theme_selected_bg_color %(rose_deep)s;
-@define-color theme_selected_fg_color %(cream)s;
+@define-color theme_selected_bg_color %(selected)s;
+@define-color theme_selected_fg_color %(text)s;
 @define-color insensitive_bg_color %(insensitive_bg)s;
 @define-color insensitive_fg_color %(insensitive_fg)s;
 @define-color insensitive_base_color %(insensitive_base)s;
 @define-color theme_unfocused_fg_color %(insensitive_fg)s;
-@define-color theme_unfocused_text_color %(cream)s;
+@define-color theme_unfocused_text_color %(text)s;
 @define-color theme_unfocused_bg_color %(bg)s;
 @define-color theme_unfocused_base_color %(base)s;
-@define-color theme_unfocused_selected_bg_color %(rose_deep)s;
-@define-color theme_unfocused_selected_fg_color %(cream)s;
+@define-color theme_unfocused_selected_bg_color %(selected)s;
+@define-color theme_unfocused_selected_fg_color %(text)s;
 @define-color unfocused_insensitive_color %(insensitive_fg)s;
 @define-color borders %(border_dark)s;
 @define-color unfocused_borders %(border_dark)s;
@@ -1315,46 +1405,47 @@ GTK4_CSS = """/* Roseus — tema GTK4.
 @define-color content_view_bg %(base)s;
 @define-color text_view_bg %(base_deep)s;
 
-/* accent do libadwaita 1.5+ */
-@define-color accent_color %(rose_light)s;
-@define-color accent_bg_color %(rose_deep)s;
-@define-color accent_fg_color %(cream)s;
+/* accent do libadwaita 1.5+: azul do sistema; o CTA laranja e desenhado
+   explicitamente em button.suggested-action para nao tingir switches. */
+@define-color accent_color %(blue_soft)s;
+@define-color accent_bg_color %(control)s;
+@define-color accent_fg_color %(control_fg)s;
 @define-color window_bg_color %(bg)s;
-@define-color window_fg_color %(cream)s;
+@define-color window_fg_color %(text)s;
 @define-color view_bg_color %(base)s;
-@define-color view_fg_color %(cream)s;
-@define-color headerbar_bg_color %(plum_dark)s;
-@define-color headerbar_fg_color %(cream)s;
+@define-color view_fg_color %(text)s;
+@define-color headerbar_bg_color %(bg_chrome)s;
+@define-color headerbar_fg_color %(text)s;
 @define-color headerbar_border_color %(border_dark)s;
-@define-color headerbar_backdrop_color %(plum_dark)s;
+@define-color headerbar_backdrop_color %(bg_chrome)s;
 @define-color headerbar_shade_color %(border_dark)s;
-@define-color card_bg_color %(bg_raised)s;
-@define-color card_fg_color %(cream)s;
+@define-color card_bg_color %(bg_card)s;
+@define-color card_fg_color %(text)s;
 @define-color card_shade_color %(border_dark)s;
-@define-color dialog_bg_color %(plum)s;
-@define-color dialog_fg_color %(cream)s;
-@define-color popover_bg_color %(plum)s;
-@define-color popover_fg_color %(cream)s;
-@define-color sidebar_bg_color %(plum_dark)s;
-@define-color sidebar_fg_color %(cream)s;
-@define-color sidebar_backdrop_color %(plum_dark)s;
+@define-color dialog_bg_color %(bg_elevated)s;
+@define-color dialog_fg_color %(text)s;
+@define-color popover_bg_color %(bg_elevated)s;
+@define-color popover_fg_color %(text)s;
+@define-color sidebar_bg_color %(bg_sidebar)s;
+@define-color sidebar_fg_color %(text)s;
+@define-color sidebar_backdrop_color %(bg_sidebar)s;
 @define-color sidebar_shade_color %(border_dark)s;
 @define-color destructive_color %(error_fg)s;
 @define-color destructive_bg_color %(error_bg)s;
-@define-color destructive_fg_color %(cream)s;
-@define-color success_bg_color %(success_fg)s;
-@define-color success_fg_color %(plum_dark)s;
-@define-color warning_bg_color %(warning_fg)s;
-@define-color warning_fg_color %(plum_dark)s;
+@define-color destructive_fg_color %(text)s;
+@define-color success_bg_color %(success_bg)s;
+@define-color success_fg_color %(text)s;
+@define-color warning_bg_color %(warning_bg)s;
+@define-color warning_fg_color %(text)s;
 @define-color error_bg_color %(error_bg)s;
-@define-color error_fg_color %(cream)s;
+@define-color error_fg_color %(text)s;
 @define-color shade_color alpha(#000000, 0.36);
 @define-color scrollbar_outline_color alpha(#000000, 0.5);
 
 /* ---------- janela ---------- */
 window,
 .background {
-  color: %(cream)s;
+  color: %(text)s;
   background-color: %(bg)s;
 }
 
@@ -1367,19 +1458,19 @@ window:backdrop,
 /* ---------- headerbar ---------- */
 headerbar,
 .titlebar {
-  color: %(cream)s;
-  background-color: %(plum_dark)s;
-  background-image: linear-gradient(to bottom, %(header_hi)s, %(plum_dark)s);
+  color: %(text)s;
+  background-color: %(bg_chrome)s;
+  background-image: linear-gradient(to bottom, %(bg_chrome_hi)s, %(bg_chrome)s);
   border-bottom: 1px solid %(border_dark)s;
-  box-shadow: inset 0 -1px alpha(%(rose)s, 0.14);
+  box-shadow: inset 0 1px alpha(%(text)s, 0.05);
   border-radius: 6px 6px 0 0;
 }
 
 headerbar:backdrop,
 .titlebar:backdrop {
-  color: %(muted)s;
+  color: %(text_2)s;
   background-image: none;
-  background-color: %(plum_dark)s;
+  background-color: %(bg_chrome)s;
 }
 
 window.maximized headerbar,
@@ -1399,34 +1490,34 @@ headerbar windowcontrols button {
 
 /* ---------- botoes ---------- */
 button {
-  color: %(cream)s;
-  background-color: %(bg_raised)s;
-  background-image: linear-gradient(to bottom, %(btn_hi)s, %(bg_raised)s);
+  color: %(text)s;
+  background-color: %(bg_card)s;
+  background-image: linear-gradient(to bottom, %(bg_card_hi)s, %(bg_card)s);
   border: 1px solid %(border)s;
   border-radius: 6px;
-  box-shadow: inset 0 1px alpha(%(rose_light)s, 0.06),
+  box-shadow: inset 0 1px alpha(%(text)s, 0.06),
               0 1px 2px alpha(#000000, 0.25);
-  text-shadow: 0 -1px alpha(%(plum_dark)s, 0.8);
+  text-shadow: none;
 }
 
 button:hover {
-  color: %(cream)s;
-  background-image: linear-gradient(to bottom, %(surface_hi)s, %(surface_hi_lo)s);
-  border-color: %(rose_deep)s;
+  color: %(text)s;
+  background-image: linear-gradient(to bottom, %(bg_hover)s, %(bg_hover_lo)s);
+  border-color: %(border_strong)s;
 }
 
 button:active,
 button:checked {
-  color: %(rose_light)s;
+  color: %(text)s;
   background-image: none;
-  background-color: %(accent_active)s;
-  border-color: %(rose_deep)s;
-  box-shadow: inset 0 1px 2px alpha(%(plum_dark)s, 0.9);
+  background-color: %(selected_active)s;
+  border-color: %(border_strong)s;
+  box-shadow: inset 0 1px 2px alpha(%(ink)s, 0.55);
 }
 
 button:active:hover,
 button:checked:hover {
-  background-color: %(rose_deep)s;
+  background-color: %(selected)s;
 }
 
 button:disabled {
@@ -1439,7 +1530,7 @@ button:disabled {
 }
 
 button:focus-visible {
-  outline: 2px solid %(rose)s;
+  outline: 2px solid %(blue)s;
   outline-offset: -2px;
 }
 
@@ -1453,42 +1544,43 @@ button.image-button.flat {
 }
 
 button.flat:hover {
-  background-color: alpha(%(rose)s, 0.14);
-  border-color: alpha(%(rose)s, 0.30);
+  background-color: alpha(%(blue)s, 0.14);
+  border-color: alpha(%(blue)s, 0.30);
 }
 
 button.flat:active,
 button.flat:checked {
-  background-color: alpha(%(rose_deep)s, 0.55);
-  border-color: alpha(%(rose)s, 0.45);
+  background-color: alpha(%(selected)s, 0.55);
+  border-color: alpha(%(blue)s, 0.45);
 }
 
 button.suggested-action {
-  color: %(cream)s;
-  background-image: linear-gradient(to bottom, %(accent_hover)s, %(rose_deep)s);
-  border-color: %(accent_active)s;
-  text-shadow: 0 -1px alpha(%(plum_dark)s, 0.7);
+  color: %(cta_fg)s;
+  background-image: linear-gradient(to bottom, %(cta)s, %(cta_hover)s);
+  border-color: %(cta_active)s;
+  text-shadow: none;
 }
 
 button.suggested-action:hover {
-  background-image: linear-gradient(to bottom, %(rose)s, %(accent_hover)s);
-  color: %(plum_dark)s;
+  background-image: linear-gradient(to bottom, %(cta_hover)s, %(cta_hover)s);
+  color: %(cta_fg)s;
 }
 
 button.suggested-action:active {
   background-image: none;
-  background-color: %(accent_active)s;
-  color: %(cream)s;
+  background-color: %(cta_active)s;
+  color: %(cta_fg)s;
 }
 
 button.destructive-action {
-  color: %(cream)s;
+  color: %(text)s;
   background-image: linear-gradient(to bottom, %(error_hi)s, %(error_bg)s);
   border-color: %(error_lo)s;
 }
 
 button.destructive-action:hover {
-  background-image: linear-gradient(to bottom, %(error_fg)s, %(error_hi)s);
+  background-image: none;
+  background-color: %(error_hi)s;
 }
 
 button.circular {
@@ -1500,11 +1592,16 @@ entry,
 spinbutton,
 textview > text,
 textview {
-  color: %(cream)s;
-  background-color: %(base)s;
+  color: %(text)s;
+  background-color: %(bg_field)s;
   border: 1px solid %(border)s;
   border-radius: 6px;
-  caret-color: %(rose)s;
+  caret-color: %(blue)s;
+}
+
+textview > text,
+textview {
+  background-color: %(base)s;
 }
 
 entry:hover,
@@ -1517,8 +1614,8 @@ entry:focus-within,
 spinbutton:focus,
 spinbutton:focus-within,
 textview:focus-within {
-  border-color: %(rose)s;
-  box-shadow: inset 0 0 0 1px alpha(%(rose)s, 0.55);
+  border-color: %(blue)s;
+  box-shadow: inset 0 0 0 1px alpha(%(blue)s, 0.55);
   outline: none;
 }
 
@@ -1546,21 +1643,21 @@ entry > text > selection,
 textview > text > selection,
 label > selection,
 selection {
-  color: %(cream)s;
-  background-color: %(rose_deep)s;
+  color: %(text)s;
+  background-color: %(selected)s;
 }
 
 entry > text > selection:focus-within,
 textview > text > selection:focus-within {
-  color: %(cream)s;
-  background-color: %(rose_deep)s;
+  color: %(text)s;
+  background-color: %(selected)s;
 }
 
 /* placeholder */
 entry > text > placeholder,
 entry placeholder,
 textview > text > placeholder {
-  color: %(muted)s;
+  color: %(text_2)s;
   opacity: 1;
 }
 
@@ -1569,12 +1666,12 @@ check,
 radio {
   min-width: 14px;
   min-height: 14px;
-  color: %(cream)s;
-  background-color: %(base)s;
+  color: %(text)s;
+  background-color: %(bg_field)s;
   background-image: none;
   border: 1px solid %(border_strong)s;
   border-radius: 6px;
-  box-shadow: inset 0 1px alpha(%(rose)s, 0.08);
+  box-shadow: inset 0 1px alpha(%(text)s, 0.06);
   -gtk-icon-source: none;
 }
 
@@ -1584,17 +1681,17 @@ radio {
 
 check:hover,
 radio:hover {
-  border-color: %(rose)s;
-  background-color: alpha(%(rose)s, 0.12);
+  border-color: %(blue)s;
+  background-color: alpha(%(blue)s, 0.12);
 }
 
 check:checked,
 check:indeterminate,
 radio:checked,
 radio:indeterminate {
-  color: %(cream)s;
-  background-image: linear-gradient(to bottom, %(accent_hover)s, %(rose_deep)s);
-  border-color: %(accent_lo)s;
+  color: %(control_fg)s;
+  background-image: linear-gradient(to bottom, %(control_hover)s, %(control)s);
+  border-color: %(control_active)s;
   box-shadow: none;
 }
 
@@ -1602,15 +1699,15 @@ check:checked:hover,
 check:indeterminate:hover,
 radio:checked:hover,
 radio:indeterminate:hover {
-  background-image: linear-gradient(to bottom, %(rose)s, %(accent_hover)s);
-  color: %(plum_dark)s;
+  background-image: linear-gradient(to bottom, %(control_hover)s, %(control)s);
+  color: %(control_fg)s;
 }
 
 check:checked:active,
 radio:checked:active {
   background-image: none;
-  background-color: %(accent_active)s;
-  color: %(cream)s;
+  background-color: %(control_active)s;
+  color: %(control_fg)s;
 }
 
 check:disabled,
@@ -1631,7 +1728,7 @@ radio:checked:disabled {
 
 check:focus-visible,
 radio:focus-visible {
-  outline: 2px solid %(rose)s;
+  outline: 2px solid %(blue)s;
   outline-offset: 1px;
 }
 
@@ -1686,7 +1783,7 @@ radio:checked:disabled {
 
 /* ---------- switch ---------- */
 switch {
-  color: %(muted)s;
+  color: %(text_2)s;
   background-color: %(switch_track)s;
   border: 1px solid %(border)s;
   border-radius: 9999px;
@@ -1694,18 +1791,18 @@ switch {
 }
 
 switch:hover {
-  border-color: %(rose_deep)s;
+  border-color: %(border_strong)s;
 }
 
 switch:checked {
-  color: %(cream)s;
-  background-image: linear-gradient(to bottom, %(accent_hover)s, %(rose_deep)s);
-  border-color: %(accent_lo)s;
+  color: %(control_fg)s;
+  background-image: linear-gradient(to bottom, %(control_hover)s, %(control)s);
+  border-color: %(control_active)s;
 }
 
 switch:checked:hover {
   background-image: none;
-  background-color: %(accent_hover)s;
+  background-color: %(control_hover)s;
 }
 
 switch:disabled {
@@ -1719,16 +1816,16 @@ switch > slider {
   min-width: 18px;
   min-height: 18px;
   margin: 2px;
-  background-color: %(cream)s;
+  background-color: %(text)s;
   background-image: none;
-  border: 1px solid alpha(%(plum_dark)s, 0.55);
+  border: 1px solid alpha(%(bg_chrome)s, 0.55);
   border-radius: 9999px;
   box-shadow: 0 1px 2px alpha(#000000, 0.45);
 }
 
 switch:checked > slider {
-  background-color: %(plum_dark)s;
-  border-color: alpha(%(plum_dark)s, 0.7);
+  background-color: %(ink)s;
+  border-color: %(ink)s;
 }
 
 switch:disabled > slider {
@@ -1737,7 +1834,7 @@ switch:disabled > slider {
 
 /* ---------- scale / slider ---------- */
 scale {
-  color: %(cream)s;
+  color: %(text)s;
 }
 
 scale > trough {
@@ -1750,28 +1847,28 @@ scale > trough {
 
 scale > trough > highlight {
   border-radius: 6px;
-  background-image: linear-gradient(to right, %(rose_deep)s, %(rose)s);
+  background-image: linear-gradient(to right, %(control)s, %(control_hover)s);
 }
 
 scale > trough > slider {
   min-width: 16px;
   min-height: 16px;
   margin: -6px;
-  background-image: linear-gradient(to bottom, %(rose)s, %(rose_deep)s);
-  background-color: %(rose_deep)s;
-  border: 2px solid %(cream)s;
+  background-image: linear-gradient(to bottom, %(control_hover)s, %(control)s);
+  background-color: %(control)s;
+  border: 2px solid %(text)s;
   border-radius: 9999px;
   box-shadow: 0 1px 3px alpha(#000000, 0.5);
 }
 
 scale > trough > slider:hover {
-  background-image: linear-gradient(to bottom, %(rose_light)s, %(rose)s);
-  border-color: %(rose_light)s;
+  background-image: linear-gradient(to bottom, %(control_hover)s, %(control)s);
+  border-color: %(control_hover)s;
 }
 
 scale > trough > slider:active {
   background-image: none;
-  background-color: %(accent_active)s;
+  background-color: %(control_active)s;
 }
 
 scale > trough > slider:disabled {
@@ -1788,7 +1885,7 @@ scale > trough:disabled > highlight {
 
 scale > marks,
 scale > value {
-  color: %(muted)s;
+  color: %(text_2)s;
 }
 
 scale:disabled {
@@ -1816,15 +1913,15 @@ scrollbar > range > trough > slider {
 }
 
 scrollbar > range > trough > slider:hover {
-  background-color: %(rose)s;
+  background-color: %(blue_soft)s;
 }
 
 scrollbar > range > trough > slider:active {
-  background-color: %(accent_hover)s;
+  background-color: %(blue)s;
 }
 
 scrollbar > range > trough > slider:disabled {
-  background-color: alpha(%(muted)s, 0.35);
+  background-color: alpha(%(text_2)s, 0.35);
 }
 
 /* ---------- listas / linhas ---------- */
@@ -1835,7 +1932,7 @@ listbox,
 columnview,
 gridview,
 treeview.view {
-  color: %(cream)s;
+  color: %(text)s;
   background-color: %(base)s;
 }
 
@@ -1844,7 +1941,7 @@ list > row,
 listbox > row,
 columnview > row,
 row {
-  color: %(cream)s;
+  color: %(text)s;
   border-radius: 6px;
 }
 
@@ -1853,7 +1950,7 @@ list > row:hover,
 listbox > row:hover,
 columnview > row:hover,
 row:hover {
-  background-color: alpha(%(rose)s, 0.09);
+  background-color: alpha(%(blue)s, 0.09);
 }
 
 listview > row:selected,
@@ -1861,15 +1958,15 @@ list > row:selected,
 listbox > row:selected,
 columnview > row:selected,
 row:selected {
-  color: %(cream)s;
-  background-color: %(rose_deep)s;
+  color: %(text)s;
+  background-color: %(selected)s;
   border-radius: 6px;
 }
 
 listview > row:selected:hover,
 list > row:selected:hover,
 row:selected:hover {
-  background-color: %(accent_hover)s;
+  background-color: %(selected_hover)s;
 }
 
 listview > row:disabled,
@@ -1880,14 +1977,14 @@ row:disabled {
 listview > row:focus-visible,
 row:focus-visible,
 gridview > child:focus-visible {
-  outline: 2px solid %(rose)s;
+  outline: 2px solid %(blue)s;
   outline-offset: -2px;
 }
 
 gridview > child:selected,
 flowbox > flowboxchild:selected {
-  background-color: %(rose_deep)s;
-  color: %(cream)s;
+  background-color: %(selected)s;
+  color: %(text)s;
   border-radius: 6px;
 }
 
@@ -1895,22 +1992,22 @@ flowbox > flowboxchild:selected {
 .sidebar,
 .sidebar-pane,
 navigation-sidebar {
-  color: %(cream)s;
-  background-color: %(plum_dark)s;
+  color: %(text)s;
+  background-color: %(bg_sidebar)s;
   border-color: %(border_dark)s;
 }
 
 .sidebar row:selected,
 navigation-sidebar row:selected {
-  background-color: %(rose_deep)s;
-  color: %(cream)s;
+  background-color: %(selected)s;
+  color: %(text)s;
 }
 
 /* ---------- cartoes, frames, separadores ---------- */
 card,
 .card {
-  color: %(cream)s;
-  background-color: %(bg_raised)s;
+  color: %(text)s;
+  background-color: %(bg_card)s;
   border: 1px solid %(border)s;
   border-radius: 6px;
 }
@@ -1931,23 +2028,23 @@ separator {
 popover > contents,
 popover.background > contents,
 popover.menu > contents {
-  color: %(cream)s;
-  background-color: %(plum)s;
+  color: %(text)s;
+  background-color: %(bg_elevated)s;
   border: 1px solid %(border)s;
   border-radius: 6px;
   box-shadow: 0 4px 14px alpha(#000000, 0.5);
 }
 
 popover > arrow {
-  background-color: %(plum)s;
+  background-color: %(bg_elevated)s;
   border-color: %(border)s;
 }
 
 popover.menu modelbutton:hover,
 popover modelbutton:hover,
 modelbutton:hover {
-  color: %(cream)s;
-  background-color: %(rose_deep)s;
+  color: %(text)s;
+  background-color: %(selected)s;
   border-radius: 6px;
 }
 
@@ -1956,43 +2053,44 @@ modelbutton:disabled {
 }
 
 menubar {
-  color: %(cream)s;
+  color: %(text)s;
   background-color: %(bg)s;
   box-shadow: inset 0 -1px alpha(#000000, 0.35);
 }
 
 menubar > item {
-  color: %(cream)s;
+  color: %(text)s;
   border-radius: 6px;
 }
 
 menubar > item:hover {
-  color: %(rose_light)s;
-  background-color: alpha(%(rose)s, 0.14);
+  color: %(blue_soft)s;
+  background-color: alpha(%(blue)s, 0.14);
 }
 
 menubar > item:selected {
-  color: %(rose_light)s;
-  box-shadow: inset 0 -3px %(rose)s;
+  color: %(blue_soft)s;
+  box-shadow: inset 0 -3px %(blue)s;
 }
 
 menu,
 .menu {
-  color: %(cream)s;
-  background-color: %(plum)s;
+  color: %(text)s;
+  background-color: %(bg_elevated)s;
   border: 1px solid %(border)s;
   border-radius: 6px;
 }
 
 menu > item:hover,
 .menu > menuitem:hover {
-  color: %(cream)s;
-  background-color: %(rose_deep)s;
+  color: %(text)s;
+  background-color: %(selected)s;
 }
 
+/* Tooltip invertido, como no pack: fundo claro e texto em tinta. */
 tooltip,
 tooltip.background {
-  color: %(cream)s;
+  color: %(tooltip_fg)s;
   background-color: %(tooltip_bg)s;
   border: 1px solid %(border)s;
   border-radius: 6px;
@@ -2000,27 +2098,27 @@ tooltip.background {
 }
 
 tooltip label {
-  color: %(cream)s;
+  color: %(tooltip_fg)s;
 }
 
 /* ---------- abas ---------- */
 notebook > header {
-  background-color: %(plum_dark)s;
+  background-color: %(bg_chrome)s;
   border-color: %(border_dark)s;
 }
 
 notebook > header > tabs > tab {
-  color: %(muted)s;
+  color: %(text_2)s;
   border-radius: 6px 6px 0 0;
 }
 
 notebook > header > tabs > tab:hover {
-  color: %(rose_light)s;
-  background-color: alpha(%(rose)s, 0.10);
+  color: %(blue_soft)s;
+  background-color: alpha(%(blue)s, 0.10);
 }
 
 notebook > header > tabs > tab:checked {
-  color: %(cream)s;
+  color: %(text)s;
   background-color: %(bg)s;
   border-color: %(border)s;
   border-bottom-color: %(bg)s;
@@ -2041,14 +2139,14 @@ progressbar > trough {
 progressbar > trough > progress {
   min-height: 6px;
   border-radius: 6px;
-  background-image: linear-gradient(to right, %(rose_deep)s, %(rose)s);
+  background-image: linear-gradient(to right, %(control)s, %(control_hover)s);
 }
 
 levelbar > trough > block.filled,
 levelbar > trough > block.high,
 levelbar > trough > block.full {
-  background-color: %(rose_deep)s;
-  border-color: %(accent_lo)s;
+  background-color: %(control)s;
+  border-color: %(control_active)s;
   border-radius: 6px;
 }
 
@@ -2065,48 +2163,48 @@ levelbar > trough > block.empty {
 
 /* ---------- misc ---------- */
 .dim-label {
-  color: %(muted)s;
+  color: %(text_2)s;
   opacity: 1;
 }
 
 link,
 *:link {
-  color: %(rose)s;
+  color: %(link)s;
 }
 
 *:link:hover {
-  color: %(rose_light)s;
+  color: %(blue_soft)s;
 }
 
 infobar.info > revealer > box {
-  background-color: %(accent_active)s;
-  color: %(cream)s;
+  background-color: %(info_bg)s;
+  color: %(info_fg)s;
 }
 
 infobar.warning > revealer > box {
   background-color: %(warning_bg)s;
-  color: %(cream)s;
+  color: %(text)s;
 }
 
 infobar.error > revealer > box {
   background-color: %(error_bg)s;
-  color: %(cream)s;
+  color: %(text)s;
 }
 
 .osd {
-  color: %(cream)s;
-  background-color: alpha(%(plum_dark)s, 0.9);
+  color: %(text)s;
+  background-color: alpha(%(bg_chrome)s, 0.9);
   border: 1px solid %(border)s;
   border-radius: 6px;
 }
 
 *:drop(active) {
-  border-color: %(rose)s;
-  box-shadow: inset 0 0 0 1px %(rose)s;
+  border-color: %(blue)s;
+  box-shadow: inset 0 0 0 1px %(blue)s;
 }
 
 *:focus-visible {
-  outline: 2px solid %(rose)s;
+  outline: 2px solid %(blue)s;
   outline-offset: -2px;
 }
 
@@ -2136,28 +2234,45 @@ window.csd.tiled > headerbar {
 
 def build_gtk4():
     return GTK4_CSS % dict(
-        plum_dark=PLUM_DARK,
-        plum=PLUM,
-        rose_deep=ROSE_DEEP,
-        rose=ROSE,
-        rose_light=ROSE_LIGHT,
-        cream=CREAM,
-        muted=MUTED,
+        ink=INK,
+        text=TEXT,
+        text_2=TEXT_2,
         bg=BG,
-        bg_raised=BG_RAISED,
+        bg_chrome=BG_CHROME,
+        bg_chrome_hi=shade(BG_CHROME, 1.22),
+        bg_sidebar=BG_SIDEBAR,
+        bg_card=BG_CARD,
+        bg_card_hi=shade(BG_CARD, 1.08),
+        bg_field=BG_FIELD,
+        bg_elevated=BG_ELEVATED,
+        bg_hover=BG_HOVER,
+        bg_hover_lo=mix(BG_HOVER, BG_WINDOW, 0.50),
         base=BASE,
         base_deep=BASE_DEEP,
-        surface_hi=SURFACE_HI,
-        surface_hi_lo=mix(SURFACE_HI, PLUM_DARK, 0.30),
         border=BORDER,
         border_strong=BORDER_STRONG,
         border_dark=BORDER_DARK,
         insensitive_bg=INSENSITIVE_BG,
         insensitive_fg=INSENSITIVE_FG,
         insensitive_base=INSENSITIVE_BASE,
-        accent_hover=ACCENT_HOVER,
-        accent_active=ACCENT_ACTIVE,
-        accent_lo=shade(ACCENT, 0.68),
+        selected=SELECTED,
+        selected_hover=SELECTED_HOVER,
+        selected_active=SELECTED_ACTIVE,
+        blue=BLUE,
+        blue_soft=BLUE_SOFT,
+        control=CONTROL,
+        control_hover=CONTROL_HOVER,
+        control_active=CONTROL_ACTIVE,
+        control_fg=CONTROL_FG,
+        cta=CTA,
+        cta_hover=CTA_HOVER,
+        cta_active=CTA_ACTIVE,
+        cta_fg=CTA_FG,
+        link=LINK,
+        tooltip_bg=TOOLTIP_BG,
+        tooltip_fg=TOOLTIP_FG,
+        info_bg=INFO_BG,
+        info_fg=INFO_FG,
         error_fg=ERROR_FG,
         error_bg=ERROR_BG,
         error_hi=mix(ERROR_BG, ERROR_FG, 0.35),
@@ -2165,10 +2280,8 @@ def build_gtk4():
         warning_fg=WARNING_FG,
         warning_bg=WARNING_BG,
         success_fg=SUCCESS_FG,
-        header_hi=shade(PLUM_DARK, 1.45),
-        btn_hi=shade(BG_RAISED, 1.12),
-        switch_track=shade(PLUM_DARK, 1.35),
-        tooltip_bg=shade(PLUM_DARK, 1.30),
+        success_bg=SUCCESS_BG,
+        switch_track=BG_FIELD,
     )
 
 
@@ -2194,14 +2307,20 @@ def contrast(a, b):
 # gerar, entao um ajuste de paleta que quebre legibilidade falha aqui em vez de
 # passar silenciosamente.
 CONTRAST_GATES = [
-    ("corpo (cream sobre bg)", CREAM, BG),
-    ("corpo (cream sobre base)", CREAM, BASE),
+    ("corpo (text sobre bg)", TEXT, BG),
+    ("corpo (text sobre base)", TEXT, BASE),
     ("insensivel (fg sobre bg)", INSENSITIVE_FG, BG),
-    ("selecao (cream sobre accent)", CREAM, ACCENT),
-    ("link (rose sobre bg)", ROSE, BG),
+    ("selecao (text sobre selected)", TEXT, SELECTED),
+    ("link sobre bg", LINK, BG),
     ("erro (error_fg sobre bg)", ERROR_FG, BG),
-    ("muted (muted sobre bg)", MUTED, BG),
+    ("muted (text_2 sobre bg)", TEXT_2, BG),
     ("alerta (warning_fg sobre bg)", WARNING_FG, BG),
+    ("CTA (tinta sobre laranja)", CTA_FG, CTA),
+    ("controle (tinta sobre azul)", CONTROL_FG, CONTROL),
+    ("tooltip (tinta sobre fundo claro)", TOOLTIP_FG, TOOLTIP_BG),
+    ("aviso (texto sobre warning_bg)", TEXT, WARNING_BG),
+    ("sucesso (texto sobre success_bg)", TEXT, SUCCESS_BG),
+    ("info (texto sobre info_bg)", TEXT, INFO_BG),
 ]
 
 

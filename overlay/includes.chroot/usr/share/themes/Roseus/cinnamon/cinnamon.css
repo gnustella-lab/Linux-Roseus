@@ -2,24 +2,24 @@
    Roseus — tema Cinnamon
    Derivado da paleta oficial da Roseus Linux (scripts/gen-assets.py):
 
-     PLUM_DARK   #1a0f16   fundo
-     PLUM        #3a1d2d   fundo elevado
-     ROSE_DEEP   #8e2f5a   destaque primario
-     ROSE        #e978a0   hover / acento
-     ROSE_LIGHT  #ffc4d6   detalhe
-     CREAM       #f7f0f2   texto
-     MUTED       #c4a0b2   texto secundario
+     PLUM_DARK   #0e0e10   fundo
+     PLUM        #232428   fundo elevado
+     ROSE_DEEP   #155bb4   destaque primario
+     ROSE        #ff6a2b   hover / acento
+     ROSE_LIGHT  #ff8a57   detalhe
+     CREAM       #f2f3f5   texto
+     MUTED       #9a9ca3   texto secundario
 
    Tons intermediarios abaixo sao misturas desses sete, nunca cores novas:
 
-     SURFACE       mix(PLUM_DARK, PLUM, 0.38)   #26141f  painel/popup
-     SURFACE_ALT   mix(PLUM_DARK, PLUM, 0.65)   #2f1825  submenu
-     FIELD         mix(PLUM_DARK, PLUM, 0.80)   #341a28  campo de texto
-     HOVER         PLUM                         #3a1d2d  hover neutro
-     BORDER        mix(PLUM, ROSE_DEEP, 0.42)   #5d2540  borda
-     BORDER_STRONG mix(PLUM, ROSE_DEEP, 0.70)   #752a4c  borda em foco
-     ACCENT_HOVER  mix(ROSE_DEEP, ROSE, 0.22)   #a23f69
-     ACCENT_ACTIVE mix(ROSE_DEEP, PLUM_DARK, .25) #712749
+     SURFACE       mix(PLUM_DARK, PLUM, 0.38)   #24262a  painel/popup
+     SURFACE_ALT   mix(PLUM_DARK, PLUM, 0.65)   #34363b  submenu
+     FIELD         mix(PLUM_DARK, PLUM, 0.80)   #303238  campo de texto
+     HOVER         PLUM                         #232428  hover neutro
+     BORDER        mix(PLUM, ROSE_DEEP, 0.42)   #3b3e45  borda
+     BORDER_STRONG mix(PLUM, ROSE_DEEP, 0.70)   #55575e  borda em foco
+     ACCENT_HOVER  mix(ROSE_DEEP, ROSE, 0.22)   #1469cb
+     ACCENT_ACTIVE mix(ROSE_DEEP, PLUM_DARK, .25) #114989
 
    Contraste (WCAG) do texto sobre os fundos usados aqui:
      CREAM/PLUM_DARK 16.6  CREAM/SURFACE 15.5  CREAM/ROSE_DEEP 6.9
@@ -27,10 +27,23 @@
    Todos acima de 4.5:1 (AA para corpo de texto).
 
    Escrito para o Cinnamon 6.4 (trixie), nao use seletores de 6.6+.
+
+   Formas do shell (specs/shell.md do Roseus Design Pack, tokens/tokens.css):
+
+     painel pill   altura 27px, gap 5px, raio inferior 10px, blur 20px
+     dock          56px de altura, raio 18px, gap 10px, icones 34x34 raio 9px,
+                   dot de 3px, badge de 14px, sombra 0 14px 34px
+     menus         raio 14px, borda 1px, sombra 0 16px 40px
+     janelas       raio 16px, titlebar 30px, borda 1px
+
+   Adaptacao para o Cinnamon 6.4: o St nao tem backdrop-filter e o painel nao
+   tem largura automatica, entao o vidro e rgba sobre SURFACE/PLUM_DARK e a
+   forma vem do raio nas pontas + margem lateral. A altura do painel continua
+   vindo de gsettings (panels-height: 27 no topo, 56 no dock).
    ========================================================================== */
 
 stage {
-  color: #f7f0f2; }
+  color: #f2f3f5; }
 
 /* --- Tipografia ---------------------------------------------------------- */
 
@@ -89,31 +102,31 @@ stage {
   min-height: 22px;
   padding: 6px 10px;
   border-radius: 8px;
-  border: 1px solid #5d2540;
-  background-color: #341a28;
-  color: #f7f0f2;
-  caret-color: #e978a0;
+  border: 1px solid #3b3e45;
+  background-color: #303238;
+  color: #f2f3f5;
+  caret-color: #ff6a2b;
   caret-size: 1px;
-  selected-color: #1a0f16;
-  selection-background-color: #e978a0; }
+  selected-color: #0e0e10;
+  selection-background-color: #ff6a2b; }
   #menu-search-entry:focus,
   .expo-workspaces-name-entry:focus,
   .prompt-dialog-password-entry:focus,
   .run-dialog-entry:focus {
-    background-color: #2f1825;
-    color: #f7f0f2;
-    border-color: #8e2f5a; }
+    background-color: #34363b;
+    color: #f2f3f5;
+    border-color: #155bb4; }
   #menu-search-entry:insensitive,
   .expo-workspaces-name-entry:insensitive,
   .prompt-dialog-password-entry:insensitive,
   .run-dialog-entry:insensitive {
-    background-color: #1a0f16;
-    color: rgba(247, 240, 242, 0.5); }
+    background-color: #0e0e10;
+    color: rgba(242, 243, 245, 0.5); }
   #menu-search-entry StLabel.hint-text,
   .expo-workspaces-name-entry StLabel.hint-text,
   .prompt-dialog-password-entry StLabel.hint-text,
   .run-dialog-entry StLabel.hint-text {
-    color: rgba(196, 160, 178, 0.7); }
+    color: rgba(154, 156, 163, 0.7); }
   #menu-search-entry .capslock-warning,
   .expo-workspaces-name-entry .capslock-warning,
   .prompt-dialog-password-entry .capslock-warning,
@@ -124,7 +137,7 @@ stage {
   .prompt-dialog-password-entry StIcon.peek-password,
   .run-dialog-entry StIcon.peek-password {
     icon-size: 16px;
-    color: #c4a0b2; }
+    color: #9a9ca3; }
 
 /* --- Botoes -------------------------------------------------------------- */
 
@@ -135,73 +148,73 @@ stage {
   border-radius: 8px;
   padding: 6px 36px;
   font-weight: bold;
-  color: #f7f0f2;
-  background-color: #341a28;
-  border: 1px solid #5d2540; }
+  color: #f2f3f5;
+  background-color: #303238;
+  border: 1px solid #3b3e45; }
   .notification-icon-button:focus,
   .notification-button:focus,
   .keyboard-key:focus,
   .sound-player StButton:focus {
-    color: #f7f0f2;
-    background-color: #341a28;
-    border-color: #8e2f5a;
-    box-shadow: inset 0 0 0 1px #8e2f5a; }
+    color: #f2f3f5;
+    background-color: #303238;
+    border-color: #155bb4;
+    box-shadow: inset 0 0 0 1px #155bb4; }
   .notification-icon-button:hover,
   .notification-button:hover,
   .keyboard-key:hover,
   .sound-player StButton:hover {
-    color: #f7f0f2;
-    background-color: #3a1d2d;
-    border-color: #752a4c; }
+    color: #f2f3f5;
+    background-color: #232428;
+    border-color: #55575e; }
   .notification-icon-button:active,
   .notification-button:active,
   .keyboard-key:active,
   .sound-player StButton:active {
-    color: #f7f0f2;
-    background-color: #712749;
-    border-color: #8e2f5a; }
+    color: #f2f3f5;
+    background-color: #114989;
+    border-color: #155bb4; }
   .notification-icon-button:insensitive,
   .notification-button:insensitive,
   .keyboard-key:insensitive,
   .sound-player StButton:insensitive {
-    color: rgba(247, 240, 242, 0.45);
-    background-color: #1a0f16;
-    border-color: #3a1d2d; }
+    color: rgba(242, 243, 245, 0.45);
+    background-color: #0e0e10;
+    border-color: #232428; }
 
 .audio-device-selection-dialog .audio-selection-box .audio-selection-device,
 .polkit-dialog-user-combo,
 .sound-player StButton:small {
-  color: #f7f0f2;
-  background-color: #2f1825; }
+  color: #f2f3f5;
+  background-color: #34363b; }
   .audio-device-selection-dialog .audio-selection-box .audio-selection-device:focus,
   .polkit-dialog-user-combo:focus,
   .sound-player StButton:focus:small {
-    color: #f7f0f2;
-    background-color: #2f1825;
-    box-shadow: inset 0 0 0 1px #8e2f5a; }
+    color: #f2f3f5;
+    background-color: #34363b;
+    box-shadow: inset 0 0 0 1px #155bb4; }
   .audio-device-selection-dialog .audio-selection-box .audio-selection-device:hover,
   .polkit-dialog-user-combo:hover,
   .sound-player StButton:hover:small {
-    color: #f7f0f2;
-    background-color: #3a1d2d; }
+    color: #f2f3f5;
+    background-color: #232428; }
   .audio-device-selection-dialog .audio-selection-box .audio-selection-device:insensitive,
   .polkit-dialog-user-combo:insensitive,
   .sound-player StButton:insensitive:small {
-    color: rgba(247, 240, 242, 0.45);
-    background-color: #1a0f16; }
+    color: rgba(242, 243, 245, 0.45);
+    background-color: #0e0e10; }
   .audio-device-selection-dialog .audio-selection-box .audio-selection-device:selected,
   .polkit-dialog-user-combo:selected,
   .sound-player StButton:selected:small,
   .audio-device-selection-dialog .audio-selection-box .audio-selection-device:active,
   .polkit-dialog-user-combo:active,
   .sound-player StButton:active:small {
-    color: #f7f0f2;
-    background-color: #8e2f5a; }
+    color: #f2f3f5;
+    background-color: #155bb4; }
   .audio-device-selection-dialog .audio-selection-box .audio-selection-device:checked,
   .polkit-dialog-user-combo:checked,
   .sound-player StButton:checked:small {
-    color: #f7f0f2;
-    background-color: #8e2f5a; }
+    color: #f2f3f5;
+    background-color: #155bb4; }
 
 /* --- Botoes de dialogo --------------------------------------------------- */
 
@@ -211,72 +224,72 @@ stage {
   font-weight: bold;
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid #5d2540;
-  color: #f7f0f2;
-  background-color: #341a28; }
+  border: 1px solid #3b3e45;
+  color: #f2f3f5;
+  background-color: #303238; }
   .dialog .dialog-button:focus {
-    color: #f7f0f2;
-    background-color: #341a28;
-    border-color: #8e2f5a;
-    box-shadow: inset 0 0 0 1px #8e2f5a; }
+    color: #f2f3f5;
+    background-color: #303238;
+    border-color: #155bb4;
+    box-shadow: inset 0 0 0 1px #155bb4; }
   .dialog .dialog-button:hover {
-    color: #f7f0f2;
-    background-color: #3a1d2d;
-    border-color: #752a4c; }
+    color: #f2f3f5;
+    background-color: #232428;
+    border-color: #55575e; }
   .dialog .dialog-button:active {
-    color: #f7f0f2;
-    background-color: #712749;
-    border-color: #8e2f5a; }
+    color: #f2f3f5;
+    background-color: #114989;
+    border-color: #155bb4; }
   .dialog .dialog-button:checked {
-    color: #f7f0f2;
-    background-color: #712749;
-    border-color: #8e2f5a; }
+    color: #f2f3f5;
+    background-color: #114989;
+    border-color: #155bb4; }
   .dialog .dialog-button:insensitive {
-    color: rgba(247, 240, 242, 0.45);
-    background-color: #1a0f16;
-    border-color: #3a1d2d; }
+    color: rgba(242, 243, 245, 0.45);
+    background-color: #0e0e10;
+    border-color: #232428; }
 
 .dialog .dialog-button:default {
-  color: #f7f0f2;
-  background-color: #8e2f5a;
-  border-color: #8e2f5a; }
+  color: #f2f3f5;
+  background-color: #155bb4;
+  border-color: #155bb4; }
   .dialog .dialog-button:hover:default {
-    color: #f7f0f2;
-    background-color: #a23f69;
-    border-color: #a23f69; }
+    color: #f2f3f5;
+    background-color: #1469cb;
+    border-color: #1469cb; }
   .dialog .dialog-button:active:default {
-    color: #f7f0f2;
-    background-color: #712749;
-    border-color: #712749; }
+    color: #f2f3f5;
+    background-color: #114989;
+    border-color: #114989; }
   .dialog .dialog-button:checked:default {
-    color: #f7f0f2;
-    background-color: #712749;
-    border-color: #712749; }
+    color: #f2f3f5;
+    background-color: #114989;
+    border-color: #114989; }
   .dialog .dialog-button:insensitive:default {
-    border-color: #3a1d2d;
-    color: rgba(247, 240, 242, 0.45);
-    background-color: #1a0f16; }
+    border-color: #232428;
+    color: rgba(242, 243, 245, 0.45);
+    background-color: #0e0e10; }
 
 .dialog .dialog-button:destructive-action {
-  color: #f7f0f2;
-  background-color: #8e2f5a;
-  border-color: #e978a0; }
+  color: #f2f3f5;
+  background-color: #155bb4;
+  border-color: #ff6a2b; }
   .dialog .dialog-button:hover:destructive-action {
-    color: #f7f0f2;
-    background-color: #a23f69;
-    border-color: #e978a0; }
+    color: #f2f3f5;
+    background-color: #1469cb;
+    border-color: #ff6a2b; }
   .dialog .dialog-button:active:destructive-action {
-    color: #f7f0f2;
-    background-color: #712749;
-    border-color: #e978a0; }
+    color: #f2f3f5;
+    background-color: #114989;
+    border-color: #ff6a2b; }
   .dialog .dialog-button:checked:destructive-action {
-    color: #f7f0f2;
-    background-color: #712749;
-    border-color: #e978a0; }
+    color: #f2f3f5;
+    background-color: #114989;
+    border-color: #ff6a2b; }
   .dialog .dialog-button:insensitive:destructive-action {
-    border-color: #3a1d2d;
-    color: rgba(247, 240, 242, 0.45);
-    background-color: #1a0f16; }
+    border-color: #232428;
+    color: rgba(242, 243, 245, 0.45);
+    background-color: #0e0e10; }
 
 /* --- Itens de menu (base) ------------------------------------------------ */
 
@@ -289,7 +302,7 @@ stage {
   margin: 0 4px;
   border-radius: 8px;
   transition-duration: 100ms;
-  color: #f7f0f2; }
+  color: #f2f3f5; }
 
 /* --- Slider -------------------------------------------------------------- */
 
@@ -298,10 +311,10 @@ stage {
   height: 1em;
   min-width: 15em;
   -slider-height: 0.3em;
-  -slider-background-color: #341a28;
-  -slider-active-background-color: #e978a0;
-  -slider-border-color: #5d2540;
-  -slider-active-border-color: #e978a0;
+  -slider-background-color: #303238;
+  -slider-active-background-color: #ff6a2b;
+  -slider-border-color: #3b3e45;
+  -slider-active-border-color: #ff6a2b;
   -slider-border-width: 1px;
   -slider-handle-radius: 0.5em; }
 
@@ -313,13 +326,13 @@ stage {
 .media-keys-osd,
 #Tooltip,
 #LookingGlassDialog {
-  color: #f7f0f2;
-  background-color: rgba(38, 20, 31, 0.98);
-  border: 1px solid #5d2540;
+  color: #f2f3f5;
+  background-color: rgba(36, 38, 42, 0.98);
+  border: 1px solid #3b3e45;
   border-radius: 8px;
   text-align: center;
   padding: 24px;
-  box-shadow: 0 2px 6px 0 rgba(26, 15, 22, 0.6); }
+  box-shadow: 0 2px 6px 0 rgba(14, 14, 16, 0.6); }
 
 #Tooltip {
   padding: 12px;
@@ -335,10 +348,10 @@ stage {
   spacing: 16px; }
 
 .switcher-list {
-  background-color: #26141f;
-  border: 1px solid #5d2540;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px 0 rgba(26, 15, 22, 0.65);
+  background-color: rgba(36, 38, 42, 0.98);
+  border: 1px solid rgba(242, 243, 245, 0.10);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px 2px rgba(14, 14, 16, 0.72);
   padding: 18px; }
   .switcher-list-item-container {
     spacing: 12px; }
@@ -348,10 +361,10 @@ stage {
     border-radius: 8px;
     background-color: transparent; }
     .switcher-list .item-box:outlined {
-      border-color: #8e2f5a; }
+      border-color: #155bb4; }
     .switcher-list .item-box:selected {
-      border-color: #8e2f5a;
-      background-color: #3a1d2d; }
+      border-color: #155bb4;
+      background-color: #232428; }
   .switcher-list .thumbnail-box {
     padding: 0;
     spacing: 4px; }
@@ -359,17 +372,17 @@ stage {
     width: 256px; }
 
 .switcher-preview-backdrop {
-  background-color: rgba(26, 15, 22, 0.6); }
+  background-color: rgba(14, 14, 16, 0.6); }
 
 .switcher-arrow {
   background-color: transparent;
   border-color: transparent;
-  color: #c4a0b2; }
+  color: #9a9ca3; }
 
 .thumbnail-scroll-gradient-left {
   background-gradient-direction: horizontal;
-  background-gradient-start: #26141f;
-  background-gradient-end: rgba(38, 20, 31, 0);
+  background-gradient-start: #24262a;
+  background-gradient-end: rgba(36, 38, 42, 0);
   border-radius: 12px;
   border-radius-topright: 0px;
   border-radius-bottomright: 0px;
@@ -377,8 +390,8 @@ stage {
 
 .thumbnail-scroll-gradient-right {
   background-gradient-direction: horizontal;
-  background-gradient-start: rgba(38, 20, 31, 0);
-  background-gradient-end: #26141f;
+  background-gradient-start: rgba(36, 38, 42, 0);
+  background-gradient-end: #24262a;
   border-radius: 12px;
   border-radius-topleft: 0px;
   border-radius-bottomleft: 0px;
@@ -387,21 +400,22 @@ stage {
 /* --- Applets do painel --------------------------------------------------- */
 
 .applet-box {
-  padding: 0 6px;
-  spacing: 6px;
+  padding: 0 8px;
+  spacing: 8px;
   text-align: center;
-  border-radius: 6px;
-  color: #f7f0f2; }
+  border-radius: 10px;
+  color: #f2f3f5; }
   .applet-box.vertical {
-    padding: 6px 0; }
-  .applet-box:hover {
-    background-color: #3a1d2d; }
+    padding: 8px 0; }
+  .applet-box:hover,
+  .applet-box:checked {
+    background-color: rgba(242, 243, 245, 0.10); }
   .applet-box:highlight {
-    background-color: rgba(142, 47, 90, 0.55); }
+    background-color: rgba(21, 91, 180, 0.55); }
 
 .applet-label {
   font-weight: bold;
-  color: #f7f0f2; }
+  color: #f2f3f5; }
 
 .applet-separator {
   padding: 1px 4px; }
@@ -410,22 +424,22 @@ stage {
 
 .applet-separator-line {
   width: 1px;
-  background: rgba(247, 240, 242, 0.16); }
+  background: rgba(242, 243, 245, 0.16); }
   .applet-separator-line-vertical {
     height: 1px;
-    background: rgba(247, 240, 242, 0.16); }
+    background: rgba(242, 243, 245, 0.16); }
 
 .applet-cornerbar {
   width: 8px;
-  background-color: #3a1d2d;
-  border: 1px solid #5d2540; }
+  background-color: #232428;
+  border: 1px solid #3b3e45; }
   .applet-cornerbar.vertical {
     height: 8px; }
   .applet-cornerbar-box {
     background: none; }
 
 .applet-cornerbar-box:hover > .applet-cornerbar {
-  background-color: #8e2f5a; }
+  background-color: #155bb4; }
 
 .notification-applet-padding {
   padding: 4px 0 4px 4px; }
@@ -433,78 +447,78 @@ stage {
 .panel-launchers {
   spacing: 2px; }
   .panel-launchers .launcher {
-    padding: 0 2px;
-    border-radius: 6px; }
+    padding: 4px 5px;
+    border-radius: 10px; }
     .panel-launchers .launcher:hover {
-      background-color: #3a1d2d; }
+      background-color: rgba(242, 243, 245, 0.10); }
   .panel-launchers.vertical {
     padding: 2px 0; }
     .panel-launchers.vertical .launcher {
-      padding: 2px 0; }
+      padding: 5px 4px; }
 
 .system-status-icon {
   icon-size: 1.091em;
-  color: #f7f0f2; }
+  color: #f2f3f5; }
 
 .flashspot {
-  background-color: #ffc4d6; }
+  background-color: #ff8a57; }
 
 .caps-lock-warning-label {
   text-align: center;
   padding-bottom: 8px;
-  color: #ffc4d6; }
+  color: #ff8a57; }
 
 .cinnamon-link {
-  color: #e978a0; }
+  color: #ff6a2b; }
   .cinnamon-link:hover {
-    color: #ffc4d6; }
+    color: #ff8a57; }
 
 .lightbox {
-  background-color: rgba(26, 15, 22, 0.55); }
+  background-color: rgba(14, 14, 16, 0.55); }
 
 /* --- Area de trabalho / workspaces --------------------------------------- */
 
 .workspace-button {
-  border: 1px solid #5d2540;
+  border: 1px solid #3b3e45;
   width: 2em;
   border-radius: 6px;
-  color: #c4a0b2;
-  background-color: rgba(247, 240, 242, 0.05); }
+  color: #9a9ca3;
+  background-color: rgba(242, 243, 245, 0.05); }
   .workspace-button.vertical {
     height: 2em; }
   .workspace-button:outlined {
-    background-color: #8e2f5a;
-    color: #f7f0f2; }
+    background-color: #155bb4;
+    color: #f2f3f5; }
     .workspace-button:outlined:hover {
-      background-color: #a23f69; }
+      background-color: #1469cb; }
   .workspace-button:hover {
-    background-color: #3a1d2d;
-    color: #f7f0f2; }
+    background-color: #232428;
+    color: #f2f3f5; }
   .workspace-button:shaded {
-    background-color: #1a0f16; }
+    background-color: #0e0e10; }
 
 .workspace-graph {
   padding: 4px;
   spacing: 4px; }
   .workspace-graph .workspace {
-    border: 1px solid rgba(247, 240, 242, 0.18);
+    border: 1px solid rgba(242, 243, 245, 0.18);
     border-radius: 6px;
-    background-color: #1a0f16; }
+    background-color: #0e0e10; }
     .workspace-graph .workspace:active {
-      border-color: rgba(233, 120, 160, 0.7); }
+      border-color: rgba(255, 106, 43, 0.7); }
       .workspace-graph .workspace:active .windows {
-        -active-window-background: rgba(233, 120, 160, 0.45);
-        -active-window-border: rgba(255, 196, 214, 0.55);
-        -inactive-window-background: rgba(247, 240, 242, 0.12);
-        -inactive-window-border: rgba(247, 240, 242, 0.18); }
+        -active-window-background: rgba(255, 106, 43, 0.45);
+        -active-window-border: rgba(255, 138, 87, 0.55);
+        -inactive-window-background: rgba(242, 243, 245, 0.12);
+        -inactive-window-border: rgba(242, 243, 245, 0.18); }
     .workspace-graph .workspace .windows {
-      -active-window-background: rgba(233, 120, 160, 0.45);
-      -active-window-border: rgba(255, 196, 214, 0.55);
-      -inactive-window-background: rgba(247, 240, 242, 0.12);
-      -inactive-window-border: rgba(247, 240, 242, 0.18); }
+      -active-window-background: rgba(255, 106, 43, 0.45);
+      -active-window-border: rgba(255, 138, 87, 0.55);
+      -inactive-window-background: rgba(242, 243, 245, 0.12);
+      -inactive-window-border: rgba(242, 243, 245, 0.18); }
 
 .magnifier-zoom-region {
-  border: 2px solid #e978a0; }
+  border: 2px solid #ff6a2b; }
   .magnifier-zoom-region.full-screen {
     border-width: 0; }
 
@@ -512,15 +526,15 @@ stage {
   width: 30px;
   height: 30px;
   -pie-border-width: 1px;
-  -pie-border-color: rgba(233, 120, 160, 0.8);
-  -pie-background-color: rgba(142, 47, 90, 0.65); }
+  -pie-border-color: rgba(255, 106, 43, 0.8);
+  -pie-background-color: rgba(21, 91, 180, 0.65); }
 
 .ripple-pointer-location {
   width: 50px;
   height: 50px;
   border-radius: 25px;
-  background-color: rgba(233, 120, 160, 0.45);
-  box-shadow: 0 0 2px 2px rgba(255, 196, 214, 0.6); }
+  background-color: rgba(255, 106, 43, 0.45);
+  box-shadow: 0 0 2px 2px rgba(255, 138, 87, 0.6); }
 
 .ripple-box {
   width: 104px;
@@ -539,38 +553,38 @@ StScrollView StScrollBar {
   min-width: 8px; }
 
 StScrollBar StBin#trough {
-  background-color: rgba(26, 15, 22, 0.55);
+  background-color: rgba(14, 14, 16, 0.55);
   border-radius: 8px; }
 
 StScrollBar StButton#vhandle,
 StScrollBar StButton#hhandle {
-  background-color: #752a4c;
+  background-color: #55575e;
   border-radius: 8px; }
   StScrollBar StButton#vhandle:hover,
   StScrollBar StButton#hhandle:hover {
-    background-color: #8e2f5a; }
+    background-color: #155bb4; }
 
 /* --- Separadores --------------------------------------------------------- */
 
 .separator {
   -gradient-height: 1px;
-  -gradient-start: #5d2540;
-  -gradient-end: #5d2540;
+  -gradient-start: #3b3e45;
+  -gradient-end: #3b3e45;
   -margin-horizontal: 0;
   height: 1px; }
 
 .popup-separator-menu-item {
   -gradient-height: 1px;
-  -gradient-start: #5d2540;
-  -gradient-end: #5d2540;
+  -gradient-start: #3b3e45;
+  -gradient-end: #3b3e45;
   -margin-horizontal: 0;
   height: 1px; }
 
 /* --- Pre-visualizacao de janela (tiling) --------------------------------- */
 
 .tile-preview {
-  background-color: rgba(142, 47, 90, 0.25);
-  border: 1px solid rgba(233, 120, 160, 0.75);
+  background-color: rgba(21, 91, 180, 0.25);
+  border: 1px solid rgba(255, 106, 43, 0.75);
   border-radius: 6px; }
 
 /* --- Widget de usuario e calendario -------------------------------------- */
@@ -578,20 +592,20 @@ StScrollBar StButton#hhandle {
 .user-icon {
   background-size: contain;
   border-radius: 99px;
-  color: #ffc4d6;
+  color: #ff8a57;
   border-color: transparent;
-  background-color: rgba(247, 240, 242, 0.06); }
+  background-color: rgba(242, 243, 245, 0.06); }
   .user-icon StIcon {
     padding: 12px; }
   .user-icon.user-avatar {
-    border: 1px solid #8e2f5a;
+    border: 1px solid #155bb4;
     border-radius: 99px; }
 
 .user-widget.horizontal {
   spacing: 6px; }
 
 .user-widget.vertical .user-widget-label {
-  color: #f7f0f2;
+  color: #f2f3f5;
   padding-top: 8px;
   text-align: center; }
 
@@ -606,7 +620,7 @@ StScrollBar StButton#hhandle {
     margin-right: 16px;
     min-width: 350px;
     border-right-width: 1px;
-    border-color: #5d2540; }
+    border-color: #3b3e45; }
   .calendar-today-home-button,
   .calendar-today-home-button-enabled {
     margin-left: 12px;
@@ -617,7 +631,7 @@ StScrollBar StButton#hhandle {
   .calendar-change-month-forward:rtl {
     width: 16px;
     height: 16px;
-    color: #f7f0f2;
+    color: #f2f3f5;
     background-image: url("calendar-arrow-left.svg"); }
     .calendar-change-month-back:hover,
     .calendar-change-month-forward:rtl:hover {
@@ -626,7 +640,7 @@ StScrollBar StButton#hhandle {
   .calendar-change-month-back:rtl {
     width: 16px;
     height: 16px;
-    color: #f7f0f2;
+    color: #f2f3f5;
     background-image: url("calendar-arrow-right.svg"); }
     .calendar-change-month-forward:hover,
     .calendar-change-month-back:rtl:hover {
@@ -639,47 +653,47 @@ StScrollBar StButton#hhandle {
     border-radius: 2px;
     width: 4px;
     height: 4px;
-    background-color: #e978a0; }
+    background-color: #ff6a2b; }
   .calendar-day-base {
     text-align: center;
     width: 2.4em;
     height: 2.4em;
     border-radius: 9999px;
-    color: #c4a0b2; }
+    color: #9a9ca3; }
     .calendar-day-base:hover {
-      background-color: #3a1d2d;
-      color: #f7f0f2; }
+      background-color: #232428;
+      color: #f2f3f5; }
   .calendar-day-heading {
-    color: #c4a0b2;
+    color: #9a9ca3;
     margin-top: 12px;
     height: 1.6em; }
   .calendar-work-day {
-    color: #f7f0f2; }
+    color: #f2f3f5; }
   .calendar-nonwork-day {
-    color: #c4a0b2; }
+    color: #9a9ca3; }
   .calendar-today {
-    box-shadow: inset 0 0 0 1px #8e2f5a;
-    background-color: #8e2f5a;
-    color: #f7f0f2; }
+    box-shadow: inset 0 0 0 1px #155bb4;
+    background-color: #155bb4;
+    color: #f2f3f5; }
     .calendar-today:hover {
-      background-color: #a23f69; }
+      background-color: #1469cb; }
   .calendar-other-month-day {
-    color: rgba(196, 160, 178, 0.55); }
+    color: rgba(154, 156, 163, 0.55); }
   .calendar-not-today:selected {
-    background-color: #3a1d2d; }
+    background-color: #232428; }
   .calendar-events-date-label {
     text-align: center;
-    color: #f7f0f2; }
+    color: #f2f3f5; }
   .calendar-events-no-events-button {
     margin: 6px 0;
     padding: 6px;
     border-radius: 8px;
-    color: #c4a0b2; }
+    color: #9a9ca3; }
     .calendar-events-no-events-button:hover {
-      color: #f7f0f2;
-      background-color: #3a1d2d; }
+      color: #f2f3f5;
+      background-color: #232428; }
   .calendar-events-no-events-icon {
-    color: rgba(196, 160, 178, 0.55);
+    color: rgba(154, 156, 163, 0.55);
     icon-size: 128px; }
   .calendar-events-no-events-label {
     text-align: center;
@@ -696,73 +710,73 @@ StScrollBar StButton#hhandle {
     border-radius: 8px;
     border: 1px solid transparent; }
     .calendar-event-button:hover {
-      background-color: #3a1d2d;
-      border-color: #5d2540; }
+      background-color: #232428;
+      border-color: #3b3e45; }
   .calendar-event-color-strip {
     width: 1px; }
   .calendar-event-row-content {
     margin: 7px; }
   .calendar-event-time-past {
-    color: rgba(196, 160, 178, 0.7); }
+    color: rgba(154, 156, 163, 0.7); }
   .calendar-event-time-present {
-    color: #f7f0f2; }
+    color: #f2f3f5; }
   .calendar-event-time-present:all-day {
-    color: #e978a0; }
+    color: #ff6a2b; }
   .calendar-event-countdown {
-    color: #c4a0b2; }
+    color: #9a9ca3; }
     .calendar-event-countdown:soon {
-      color: #ffc4d6; }
+      color: #ff8a57; }
     .calendar-event-countdown:imminent {
-      color: #e978a0; }
+      color: #ff6a2b; }
     .calendar-event-countdown:current {
-      color: #ffc4d6; }
+      color: #ff8a57; }
   .calendar-event-time-future {
-    color: #f7f0f2; }
+    color: #f2f3f5; }
   .calendar-event-summary {
-    color: #c4a0b2; }
+    color: #9a9ca3; }
 
 /* --- Desklets ------------------------------------------------------------ */
 
 .desklet:highlight {
-  border: 2px solid #8e2f5a;
+  border: 2px solid #155bb4;
   border-radius: 8px; }
 
 .desklet-with-borders {
-  border: 1px solid #5d2540;
+  border: 1px solid #3b3e45;
   border-radius: 8px;
-  background-color: rgba(38, 20, 31, 0.9); }
+  background-color: rgba(36, 38, 42, 0.9); }
 
 .desklet-with-borders-and-header {
-  border: 1px solid #5d2540;
+  border: 1px solid #3b3e45;
   border-radius: 0 0 8px 8px;
   border-top-width: 0;
-  background-color: rgba(38, 20, 31, 0.9);
+  background-color: rgba(36, 38, 42, 0.9);
   padding: 12px; }
 
 .desklet-header {
-  border: 1px solid #5d2540;
+  border: 1px solid #3b3e45;
   border-radius: 8px 8px 0 0;
-  background-color: rgba(47, 24, 37, 0.95);
+  background-color: rgba(52, 54, 59, 0.95);
   padding: 6px; }
 
 .desklet-drag-placeholder {
-  border: 1px solid #e978a0; }
+  border: 1px solid #ff6a2b; }
 
 .photoframe-box {
-  border: 1px solid #5d2540;
+  border: 1px solid #3b3e45;
   border-radius: 8px;
-  background-color: rgba(38, 20, 31, 0.9);
+  background-color: rgba(36, 38, 42, 0.9);
   padding: 6px; }
 
 /* --- Dialogos ------------------------------------------------------------ */
 
 .dialog {
-  background-color: #26141f;
-  color: #f7f0f2;
+  background-color: #24262a;
+  color: #f2f3f5;
   border-radius: 12px;
-  border: 1px solid #5d2540;
+  border: 1px solid #3b3e45;
   padding: 18px;
-  box-shadow: 0 2px 10px 0 rgba(26, 15, 22, 0.7); }
+  box-shadow: 0 2px 10px 0 rgba(14, 14, 16, 0.7); }
   .dialog .dialog-content-box {
     margin-top: 8px;
     margin-bottom: 16px;
@@ -784,7 +798,7 @@ StScrollBar StButton#hhandle {
       .dialog-list .dialog-list-box .dialog-list-item .dialog-list-item-title {
         font-weight: bold; }
       .dialog-list .dialog-list-box .dialog-list-item .dialog-list-item-description {
-        color: #c4a0b2; }
+        color: #9a9ca3; }
 
 .end-session-dialog {
   min-width: 40em; }
@@ -793,8 +807,8 @@ StScrollBar StButton#hhandle {
   .end-session-dialog .dialog-list {
     spacing: 0; }
     .end-session-dialog .dialog-list .dialog-list-title {
-      color: #ffc4d6;
-      background-color: rgba(142, 47, 90, 0.35);
+      color: #ff8a57;
+      background-color: rgba(21, 91, 180, 0.35);
       padding: 9px;
       border-radius: 8px;
       margin: 4px 0; }
@@ -807,16 +821,16 @@ StScrollBar StButton#hhandle {
     text-align: center; }
   .message-dialog-content .message-dialog-caption {
     text-align: center;
-    color: #c4a0b2; }
+    color: #9a9ca3; }
 
 .run-dialog .dialog-content-box {
   margin: 4px; }
 
 .run-dialog-description {
   text-align: center;
-  color: #c4a0b2; }
+  color: #9a9ca3; }
   .run-dialog-description.error {
-    color: #ffc4d6; }
+    color: #ff8a57; }
 
 .run-dialog-completion-box {
   padding-top: 6px;
@@ -840,7 +854,7 @@ StScrollBar StButton#hhandle {
   .prompt-dialog-null-label {
     text-align: center; }
   .prompt-dialog-error-label {
-    color: #ffc4d6; }
+    color: #ff8a57; }
 
 .polkit-dialog-user-layout {
   text-align: center;
@@ -850,7 +864,7 @@ StScrollBar StButton#hhandle {
   border-radius: 8px;
   padding: 6px 36px; }
   .polkit-dialog-user-combo:insensitive {
-    color: #f7f0f2; }
+    color: #f2f3f5; }
 
 .audio-device-selection-dialog {
   min-width: 24em; }
@@ -873,7 +887,7 @@ StScrollBar StButton#hhandle {
   padding: 8px; }
 
 .workspace-overview-background-shade {
-  background-color: rgba(26, 15, 22, 0.35); }
+  background-color: rgba(14, 14, 16, 0.35); }
 
 .workspace-add-button {
   background-image: url("add-workspace.svg");
@@ -891,12 +905,12 @@ StScrollBar StButton#hhandle {
   -cinnamon-close-overlap: 13px; }
 
 .expo-background {
-  background-color: #1a0f16; }
+  background-color: #0e0e10; }
 
 .expo-workspace-thumbnail-frame {
-  border: 1px solid #5d2540; }
+  border: 1px solid #3b3e45; }
   .expo-workspace-thumbnail-frame#active {
-    border-color: #e978a0;
+    border-color: #ff6a2b;
     border-width: 2px; }
 
 .expo-workspaces-name-entry {
@@ -916,20 +930,20 @@ StScrollBar StButton#hhandle {
     background-image: url("close-hover.svg"); }
 
 .window-border {
-  border: 3px solid #8e2f5a;
+  border: 3px solid #155bb4;
   border-radius: 8px; }
 
 .window-caption {
   min-height: 22px;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 6px 9px;
   spacing: 4px;
-  border: 1px solid #5d2540;
-  background-color: #341a28;
-  color: #f7f0f2;
+  border: 1px solid #3b3e45;
+  background-color: #303238;
+  color: #f2f3f5;
   -cinnamon-caption-spacing: 6px; }
   .window-caption:focus {
-    background-color: #8e2f5a; }
+    background-color: #155bb4; }
 
 /* --- Teclado virtual ----------------------------------------------------- */
 
@@ -937,7 +951,7 @@ StScrollBar StButton#hhandle {
   spacing: 12px; }
 
 #keyboard {
-  background-color: #1a0f16; }
+  background-color: #0e0e10; }
 
 .keyboard-layout {
   padding: 6px;
@@ -953,16 +967,16 @@ StScrollBar StButton#hhandle {
   font-size: 1.2em;
   font-weight: bold; }
   .keyboard-key:grayed {
-    color: rgba(247, 240, 242, 0.45);
-    background-color: #1a0f16;
-    border-color: #3a1d2d; }
+    color: rgba(242, 243, 245, 0.45);
+    background-color: #0e0e10;
+    border-color: #232428; }
 
 .keyboard-subkeys {
   padding: 6px;
-  -arrow-background-color: #26141f;
+  -arrow-background-color: #24262a;
   -arrow-border-width: 1px;
   -arrow-border-radius: 8px;
-  -arrow-border-color: #5d2540;
+  -arrow-border-color: #3b3e45;
   -arrow-base: 20px;
   -arrow-rise: 10px;
   -boxpointer-gap: 0; }
@@ -971,42 +985,46 @@ StScrollBar StButton#hhandle {
 
 .menu {
   min-width: 15em;
-  color: #f7f0f2;
+  color: #f2f3f5;
   margin: 6px; }
 
 .popup-menu-content {
   padding: 6px;
-  background-color: #26141f;
-  border-radius: 12px;
-  border: 1px solid #5d2540;
-  box-shadow: 0 2px 8px rgba(26, 15, 22, 0.65); }
+  background-color: rgba(36, 38, 42, 0.98);
+  border-radius: 14px;
+  border: 1px solid rgba(242, 243, 245, 0.10);
+  box-shadow: 0 14px 34px 2px rgba(14, 14, 16, 0.72); }
+
+.popup-menu-item:hover {
+  background-color: rgba(242, 243, 245, 0.08); }
 
 .popup-menu-item:active {
-  background-color: #8e2f5a;
-  color: #f7f0f2; }
+  background-color: #155bb4;
+  color: #f2f3f5; }
 
 .popup-menu-item:insensitive {
-  color: rgba(196, 160, 178, 0.6);
+  color: rgba(154, 156, 163, 0.6);
   background: none; }
 
 .popup-menu-arrow,
 .popup-menu-icon {
   icon-size: 1.091em;
-  color: #c4a0b2; }
+  color: #9a9ca3; }
 
 .popup-sub-menu {
-  border-radius: 9px;
+  border-radius: 10px;
   margin: 0 4px;
   margin-bottom: 6px;
-  border: 1px solid #5d2540; }
+  border: 1px solid rgba(242, 243, 245, 0.08);
+  background-color: #34363b; }
   .popup-sub-menu .popup-menu-item {
     border-radius: 0;
-    background-color: #2f1825;
+    background-color: #34363b;
     margin: 0;
     padding: 8px 0 8px 12px; }
     .popup-sub-menu .popup-menu-item:active {
-      background-color: #8e2f5a;
-      color: #f7f0f2; }
+      background-color: #155bb4;
+      color: #f2f3f5; }
     .popup-sub-menu .popup-menu-item:first-child {
       border-radius: 8px 8px 0 0; }
     .popup-sub-menu .popup-menu-item:last-child {
@@ -1022,10 +1040,10 @@ StScrollBar StButton#hhandle {
 
 .popup-combo-menu {
   padding: 6px;
-  background-color: #26141f;
+  background-color: #24262a;
   border-radius: 10px;
-  border: 1px solid #5d2540;
-  box-shadow: 0 2px 6px 0 rgba(26, 15, 22, 0.55); }
+  border: 1px solid #3b3e45;
+  box-shadow: 0 2px 6px 0 rgba(14, 14, 16, 0.55); }
 
 .popup-combobox-item {
   padding: 0 12px; }
@@ -1035,35 +1053,35 @@ StScrollBar StButton#hhandle {
 
 .popup-device-menu-item {
   spacing: .5em;
-  color: #f7f0f2; }
+  color: #f2f3f5; }
   .popup-device-menu-item:insensitive {
-    color: #c4a0b2; }
+    color: #9a9ca3; }
   .popup-device-menu-item .popup-inactive-menu-item {
     font-weight: normal;
-    color: #c4a0b2; }
+    color: #9a9ca3; }
 
 .popup-subtitle-menu-item {
   font-weight: normal;
-  color: #c4a0b2; }
+  color: #9a9ca3; }
 
 .nm-menu-item-icons {
   spacing: .5em;
-  color: #c4a0b2; }
+  color: #9a9ca3; }
 
 .wireless-active:insensitive {
-  color: #ffc4d6; }
+  color: #ff8a57; }
 
 .device-box .device-icon {
   icon-size: 1.637em;
-  color: #ffc4d6; }
+  color: #ff8a57; }
 
 .device-box .device-labels {
   margin-left: 8px;
   spacing: 4px; }
   .device-box .device-labels .primary-label {
-    color: #f7f0f2; }
+    color: #f2f3f5; }
   .device-box .device-labels .status-label {
-    color: #c4a0b2; }
+    color: #9a9ca3; }
 
 /* --- Player de som (applet) ---------------------------------------------- */
 
@@ -1084,13 +1102,13 @@ StScrollBar StButton#hhandle {
       icon-size: 1.2em; }
 
 .sound-player-generic-coverart {
-  background-color: rgba(26, 15, 22, 0.4); }
+  background-color: rgba(14, 14, 16, 0.4); }
 
 .sound-player-overlay {
   width: 290px;
   padding: 12px;
   spacing: 4px;
-  background-color: rgba(38, 20, 31, 0.95); }
+  background-color: rgba(36, 38, 42, 0.95); }
   .sound-player-overlay StBoxLayout {
     padding-top: 2px; }
   .sound-player-overlay > StBoxLayout {
@@ -1101,8 +1119,8 @@ StScrollBar StButton#hhandle {
 .sound-player .slider {
   height: 6px;
   -slider-height: 6px;
-  -slider-background-color: #341a28;
-  -slider-active-background-color: #e978a0;
+  -slider-background-color: #303238;
+  -slider-active-background-color: #ff6a2b;
   -slider-border-color: transparent;
   -slider-active-border-color: transparent;
   -slider-border-width: 0;
@@ -1114,7 +1132,7 @@ StScrollBar StButton#hhandle {
   border: 1px solid transparent;
   border-radius: 6px; }
   .spacer-box:highlight {
-    background-color: rgba(142, 47, 90, 0.5); }
+    background-color: rgba(21, 91, 180, 0.5); }
   .spacer-box.edit-mode {
     border: 1px symbolic; }
 
@@ -1129,25 +1147,25 @@ StScrollBar StButton#hhandle {
 
 #notification {
   width: 34em;
-  border-radius: 12px;
-  border: 1px solid #5d2540;
-  box-shadow: 0 2px 8px 2px rgba(26, 15, 22, 0.65);
-  background-color: #26141f;
-  color: #f7f0f2;
+  border-radius: 14px;
+  border: 1px solid rgba(242, 243, 245, 0.10);
+  box-shadow: 0 14px 34px 2px rgba(14, 14, 16, 0.60);
+  background-color: #24262a;
+  color: #f2f3f5;
   padding: 12px;
   margin-from-right-edge-of-screen: 20px;
   spacing-rows: 10px;
   spacing-columns: 10px; }
   #notification.multi-line-notification {
     padding-bottom: 12px;
-    color: #f7f0f2; }
+    color: #f2f3f5; }
   #notification-body {
     spacing: 6px; }
   #notification-actions {
     spacing: 12px; }
 
 .notification {
-  color: #f7f0f2; }
+  color: #f2f3f5; }
   .notification-with-image {
     min-height: 159px; }
   .notification-button {
@@ -1167,7 +1185,7 @@ StScrollBar StButton#hhandle {
     spacing: 12px; }
   .media-keys-osd StIcon {
     icon-size: 32px;
-    color: #ffc4d6; }
+    color: #ff8a57; }
   .media-keys-osd StLabel:ltr {
     margin-right: 6px; }
   .media-keys-osd StLabel:rtl {
@@ -1175,9 +1193,9 @@ StScrollBar StButton#hhandle {
   .media-keys-osd .level {
     min-width: 160px;
     -barlevel-height: 6px;
-    -barlevel-background-color: #341a28;
-    -barlevel-active-background-color: #e978a0;
-    -barlevel-amplify-color: #ffc4d6;
+    -barlevel-background-color: #303238;
+    -barlevel-active-background-color: #ff6a2b;
+    -barlevel-amplify-color: #ff8a57;
     -barlevel-amplify-separator-width: 3px; }
     .media-keys-osd .level:ltr {
       margin-right: 6px; }
@@ -1185,7 +1203,7 @@ StScrollBar StButton#hhandle {
       margin-left: 6px; }
   .media-keys-osd .level-bar {
     border-radius: 8px;
-    background-color: #e978a0; }
+    background-color: #ff6a2b; }
 
 .info-osd {
   font-size: 1.2em;
@@ -1201,19 +1219,19 @@ StScrollBar StButton#hhandle {
   .workspace-switch-osd-indicator-box {
     spacing: 12px; }
   .workspace-switch-osd-indicator {
-    background-color: rgba(247, 240, 242, 0.35);
+    background-color: rgba(242, 243, 245, 0.35);
     padding: 2.66667px;
     margin: 13.33333px;
     border-radius: 32px; }
     .workspace-switch-osd-indicator:active {
-      background-color: #e978a0;
+      background-color: #ff6a2b;
       padding: 5.33333px;
       margin: 10.66667px; }
 
 .monitor-label {
   border-radius: 0;
-  color: #1a0f16;
-  background-color: #ffc4d6;
+  color: #0e0e10;
+  background-color: #ff8a57;
   padding: 12px;
   text-align: center; }
 
@@ -1227,13 +1245,17 @@ StScrollBar StButton#hhandle {
 .panel-left,
 .panel-right {
   font-weight: bold;
-  color: #f7f0f2;
-  background-color: #1a0f16; }
+  color: #f2f3f5;
+  spacing: 2px;
+  padding: 0 6px;
+  background-color: transparent;
+  border: 1px solid transparent;
+  box-shadow: none; }
 
 .panelLeft {
   spacing: 4px; }
   .panelLeft:dnd {
-    background-color: rgba(142, 47, 90, 0.35); }
+    background-color: rgba(21, 91, 180, 0.35); }
   .panelLeft:ltr {
     padding-right: 4px; }
   .panelLeft:rtl {
@@ -1246,7 +1268,7 @@ StScrollBar StButton#hhandle {
       padding-left: 0px; }
 
 .panelRight:dnd {
-  background-color: rgba(142, 47, 90, 0.35); }
+  background-color: rgba(21, 91, 180, 0.35); }
 
 .panelRight:ltr {
   padding-left: 4px;
@@ -1268,30 +1290,63 @@ StScrollBar StButton#hhandle {
 .panelCenter {
   spacing: 4px; }
   .panelCenter:dnd {
-    background-color: rgba(233, 120, 160, 0.25); }
+    background-color: rgba(255, 106, 43, 0.25); }
   .panelCenter.vertical {
     padding-left: 0;
     padding-right: 0; }
 
+/* O painel ocupa o monitor. O fundo acompanha só o seletor central. */
 .panel-top {
-  box-shadow: inset 0 -1px #5d2540; }
+  border: none;
+  background-color: transparent;
+  box-shadow: none; }
 
+.panel-top .workspace-switcher {
+  padding: 0 7px;
+  spacing: 5px;
+  background-color: rgba(16, 16, 20, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-top-width: 0;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28); }
+
+.panel-top .workspace-button,
+.panel-top .workspace-button:shaded {
+  width: 17px;
+  margin: 5px 0;
+  border-radius: 4px;
+  font-size: 9px;
+  color: #0e0e10;
+  background-color: rgb(255, 178, 36); }
+
+.panel-top .workspace-button:outlined {
+  color: white;
+  background-color: rgb(10, 107, 255); }
+
+/* Dock inferior: capsula flutuante de 18px de raio. */
 .panel-bottom {
-  box-shadow: inset 0 1px #5d2540; }
+  border-radius: 18px;
+  border-color: rgba(242, 243, 245, 0.10);
+  background-color: rgba(36, 38, 42, 0.92);
+  box-shadow: 0 14px 34px 2px rgba(14, 14, 16, 0.55);
+  padding: 0 10px;
+  margin: 0 18px; }
 
 .panel-left {
-  box-shadow: inset -1px 0 #5d2540; }
+  border-left-width: 0;
+  border-radius: 0 18px 18px 0; }
 
 .panel-right {
-  box-shadow: inset 1px 0 #5d2540; }
+  border-right-width: 0;
+  border-radius: 18px 0 0 18px; }
 
 .panel-dummy {
-  background-color: rgba(142, 47, 90, 0.45); }
+  background-color: rgba(21, 91, 180, 0.45); }
   .panel-dummy:entered {
-    background-color: rgba(142, 47, 90, 0.6); }
+    background-color: rgba(21, 91, 180, 0.6); }
 
 #panel:highlight {
-  background-color: rgba(142, 47, 90, 0.45); }
+  background-color: rgba(21, 91, 180, 0.45); }
 
 /* --- Menu principal do Cinnamon ------------------------------------------ */
 
@@ -1303,19 +1358,19 @@ StScrollBar StButton#hhandle {
   padding: 6px;
   spacing: 4px;
   border-radius: 6px;
-  color: #f7f0f2; }
+  color: #f2f3f5; }
 
 .menu-favorites-box {
   padding: 9px;
-  background-color: #2f1825;
-  border: 1px solid #5d2540;
-  border-radius: 8px; }
+  background-color: #34363b;
+  border: 1px solid rgba(242, 243, 245, 0.08);
+  border-radius: 10px; }
 
 .menu-favorites-button {
   padding: 9px;
   border-radius: 8px; }
   .menu-favorites-button:hover {
-    background-color: #3a1d2d; }
+    background-color: rgba(242, 243, 245, 0.10); }
 
 .menu-categories-box {
   padding: 9px 24px; }
@@ -1332,12 +1387,15 @@ StScrollBar StButton#hhandle {
 .menu-application-button-label {
   padding: 0; }
 
+.menu-application-button:hover {
+  background-color: rgba(242, 243, 245, 0.08); }
+
 .menu-application-button:highlighted {
   font-weight: bold; }
 
 .menu-application-button-selected {
-  background-color: #8e2f5a;
-  color: #f7f0f2; }
+  background-color: #155bb4;
+  color: #f2f3f5; }
   .menu-application-button-selected:highlighted {
     font-weight: bold; }
 
@@ -1345,14 +1403,14 @@ StScrollBar StButton#hhandle {
   padding: 0; }
 
 .menu-category-button:hover {
-  background-color: #3a1d2d; }
+  background-color: rgba(242, 243, 245, 0.08); }
 
 .menu-category-button-selected {
-  background-color: #8e2f5a;
-  color: #f7f0f2; }
+  background-color: #155bb4;
+  color: #f2f3f5; }
 
 .menu-category-button-greyed {
-  color: rgba(196, 160, 178, 0.6);
+  color: rgba(154, 156, 163, 0.6);
   font-style: italic; }
   .menu-category-button-greyed StIcon {
     opacity: 0.5; }
@@ -1363,17 +1421,17 @@ StScrollBar StButton#hhandle {
   text-align: right; }
 
 .menu-selected-app-title {
-  color: #ffc4d6; }
+  color: #ff8a57; }
 
 .menu-selected-app-description {
-  color: #c4a0b2; }
+  color: #9a9ca3; }
 
 .menu-search-box {
   padding: 0 0 6px 9px; }
 
 .menu-search-entry-icon {
   icon-size: 1.091em;
-  color: #c4a0b2; }
+  color: #9a9ca3; }
 
 /* --- Controles (checkbox, radio, switch) --------------------------------- */
 
@@ -1393,12 +1451,12 @@ StScrollBar StButton#hhandle {
   padding: 6px;
   spacing: 4px;
   border-radius: 6px;
-  color: #f7f0f2; }
+  color: #f2f3f5; }
 
 .appmenu-background .popup-menu-content {
   padding: 0;
-  background-color: #26141f;
-  border: 1px solid #5d2540; }
+  background-color: #24262a;
+  border: 1px solid #3b3e45; }
 
 .appmenu-main-box {
   spacing: 10px; }
@@ -1420,19 +1478,19 @@ StScrollBar StButton#hhandle {
 
 .appmenu-sidebar {
   padding: 10px 0;
-  background-color: #2f1825;
+  background-color: #34363b;
   border-radius: 12px 0 0 12px;
   border-right-width: 1px;
-  border-color: #5d2540; }
+  border-color: #3b3e45; }
   .appmenu-sidebar .appmenu-system-button {
-    background-color: #341a28; }
+    background-color: #303238; }
     .appmenu-sidebar .appmenu-system-button-lock:hover,
     .appmenu-sidebar .appmenu-system-button-logout:hover {
-      background-color: #3a1d2d; }
+      background-color: #232428; }
     .appmenu-sidebar .appmenu-system-button-shutdown {
-      background-color: #8e2f5a; }
+      background-color: #155bb4; }
     .appmenu-sidebar .appmenu-system-button-shutdown:hover {
-      background-color: #a23f69; }
+      background-color: #1469cb; }
 
 .appmenu-system-box {
   spacing: 10px; }
@@ -1441,34 +1499,34 @@ StScrollBar StButton#hhandle {
   padding: 3px 6px;
   margin: 0 10px; }
   .appmenu-sidebar-button:hover {
-    background-color: #3a1d2d;
-    border-color: #5d2540; }
+    background-color: #232428;
+    border-color: #3b3e45; }
 
 .appmenu-system-button {
   padding: 8.4px;
-  border: 1px solid #5d2540;
+  border: 1px solid #3b3e45;
   border-radius: 9999px;
-  background-color: #341a28; }
+  background-color: #303238; }
   .appmenu-system-button-shutdown {
-    background-color: #8e2f5a; }
+    background-color: #155bb4; }
   .appmenu-system-button-lock:hover,
   .appmenu-system-button-logout:hover {
-    background-color: #3a1d2d; }
+    background-color: #232428; }
   .appmenu-system-button-shutdown:hover {
-    background-color: #a23f69; }
+    background-color: #1469cb; }
 
 .appmenu-application-button-label {
   padding: 0; }
 
 .appmenu-application-button-description {
-  color: #c4a0b2; }
+  color: #9a9ca3; }
 
 .appmenu-application-button:highlighted {
   font-weight: bold; }
 
 .appmenu-application-button-selected {
-  background-color: #8e2f5a;
-  color: #f7f0f2; }
+  background-color: #155bb4;
+  color: #f2f3f5; }
   .appmenu-application-button-selected:highlighted {
     font-weight: bold; }
 
@@ -1476,21 +1534,21 @@ StScrollBar StButton#hhandle {
   padding: 0; }
 
 .appmenu-category-button:hover {
-  background-color: #3a1d2d; }
+  background-color: #232428; }
 
 .appmenu-category-button-selected {
-  background-color: #8e2f5a;
-  color: #f7f0f2; }
+  background-color: #155bb4;
+  color: #f2f3f5; }
 
 .appmenu-category-button-greyed {
-  color: rgba(196, 160, 178, 0.6);
+  color: rgba(154, 156, 163, 0.6);
   font-style: italic; }
   .appmenu-category-button-greyed StIcon {
     opacity: 0.5; }
 
 .appmenu-search-entry-icon {
   icon-size: 1.091em;
-  color: #c4a0b2; }
+  color: #9a9ca3; }
 
 .toggle-switch {
   height: 26px;
@@ -1557,13 +1615,22 @@ StScrollBar StButton#hhandle {
   width: 15em;
   min-width: 5px; }
 
+/* Dock: sem rotulo, so o icone de 34px; o dot de 3px vem da borda inferior. */
+.panel-bottom .grouped-window-list-item-label {
+  width: 0;
+  padding: 0;
+  margin: 0;
+  opacity: 0; }
+
 .grouped-window-list-item-box {
-  padding: 0 6px;
-  border-radius: 6px;
-  color: #c4a0b2; }
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #9a9ca3; }
   .grouped-window-list-item-box.top,
   .grouped-window-list-item-box.bottom {
-    border-bottom-width: 2px; }
+    border-bottom-width: 2px;
+    border-bottom-color: transparent; }
   .grouped-window-list-item-box.right {
     padding-left: 0;
     padding-right: 0;
@@ -1577,31 +1644,33 @@ StScrollBar StButton#hhandle {
     .grouped-window-list-item-box.left StBin {
       padding-left: 1px; }
   .grouped-window-list-item-box:hover {
-    background-color: #3a1d2d;
-    color: #f7f0f2; }
+    background-color: rgba(242, 243, 245, 0.10);
+    color: #f2f3f5; }
   .grouped-window-list-item-box:focus {
-    background-color: #3a1d2d;
-    color: #f7f0f2; }
+    background-color: rgba(242, 243, 245, 0.08);
+    border-bottom-color: #f2f3f5;
+    color: #f2f3f5; }
   .grouped-window-list-item-box:active {
-    border-color: #e978a0; }
+    border-bottom-color: #ff8a57; }
   .grouped-window-list-item-box .progress {
-    background-color: rgba(233, 120, 160, 0.85); }
+    background-color: rgba(255, 106, 43, 0.85); }
 
 .grouped-window-list-item-demands-attention {
-  background-color: #8e2f5a; }
+  background-color: rgba(21, 91, 180, 0.55);
+  border-bottom-color: #ff6a2b; }
 
 .grouped-window-list-thumbnail-label {
   padding-left: 4px; }
 
 .grouped-window-list-thumbnail-alert {
-  background: rgba(142, 47, 90, 0.45); }
+  background: rgba(21, 91, 180, 0.45); }
 
 .grouped-window-list-thumbnail-menu {
-  border: 1px solid #5d2540;
-  margin: 6px;
-  background-color: #26141f;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px 0 rgba(26, 15, 22, 0.65); }
+  border: 1px solid rgba(242, 243, 245, 0.10);
+  margin: 8px;
+  background-color: rgba(36, 38, 42, 0.98);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px 2px rgba(14, 14, 16, 0.72); }
   .grouped-window-list-thumbnail-menu > StBoxLayout {
     padding: 4px; }
   .grouped-window-list-thumbnail-menu .item-box {
@@ -1613,13 +1682,13 @@ StScrollBar StButton#hhandle {
     .grouped-window-list-thumbnail-menu .item-box:last-child {
       border-radius: 0 8px 8px 0; }
     .grouped-window-list-thumbnail-menu .item-box:outlined {
-      border: 2px solid #8e2f5a; }
+      border: 2px solid #155bb4; }
       .grouped-window-list-thumbnail-menu .item-box:outlined:first-child {
         border-radius: 8px 0 0 8px; }
       .grouped-window-list-thumbnail-menu .item-box:outlined:last-child {
         border-radius: 0 8px 8px 0; }
     .grouped-window-list-thumbnail-menu .item-box:selected {
-      background-color: #3a1d2d; }
+      background-color: #232428; }
       .grouped-window-list-thumbnail-menu .item-box:selected:only-child,
       .grouped-window-list-thumbnail-menu .item-box:selected:first-child:last-child {
         border-radius: 8px; }
@@ -1631,7 +1700,7 @@ StScrollBar StButton#hhandle {
     width: 256px; }
   .grouped-window-list-thumbnail-menu .separator {
     width: 1px;
-    background-color: #5d2540; }
+    background-color: #3b3e45; }
 
 .grouped-window-list-button-label {
   padding-left: 4px; }
@@ -1640,8 +1709,15 @@ StScrollBar StButton#hhandle {
   font-size: 0.8em; }
 
 .grouped-window-list-badge {
-  border-radius: 9999px;
-  background-color: #8e2f5a; }
+  min-width: 14px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 138, 87, 0.45);
+  background-color: #155bb4;
+  color: #f2f3f5;
+  font-size: 0.85em;
+  font-weight: 700; }
 
 /* --- Lista de janelas classica ------------------------------------------- */
 
@@ -1653,15 +1729,17 @@ StScrollBar StButton#hhandle {
     spacing: 4px;
     padding: 6px 0; }
   .window-list-box:highlight {
-    background-color: rgba(142, 47, 90, 0.5); }
+    background-color: rgba(21, 91, 180, 0.5); }
 
 .window-list-item-box {
-  padding: 0 6px;
-  border-radius: 6px;
-  color: rgba(247, 240, 242, 0.85); }
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: rgba(242, 243, 245, 0.85); }
   .window-list-item-box.top,
   .window-list-item-box.bottom {
-    border-bottom-width: 2px; }
+    border-bottom-width: 2px;
+    border-bottom-color: transparent; }
     .window-list-item-box.top StLabel,
     .window-list-item-box.bottom StLabel {
       padding-left: 2px; }
@@ -1680,22 +1758,22 @@ StScrollBar StButton#hhandle {
       padding-left: 0;
       padding-right: 5px; }
   .window-list-item-box:hover {
-    background-color: #3a1d2d;
-    color: #f7f0f2; }
+    background-color: rgba(242, 243, 245, 0.10);
+    color: #f2f3f5; }
   .window-list-item-box:focus {
-    border-color: #e978a0;
-    background-color: #3a1d2d;
-    color: #f7f0f2; }
+    border-bottom-color: #f2f3f5;
+    background-color: rgba(242, 243, 245, 0.08);
+    color: #f2f3f5; }
   .window-list-item-box .progress {
-    background-color: rgba(233, 120, 160, 0.85); }
+    background-color: rgba(255, 106, 43, 0.85); }
 
 .window-list-item-demands-attention {
-  background-color: #8e2f5a; }
+  background-color: #155bb4; }
 
 .window-list-preview {
-  border: 1px solid #5d2540;
-  background-color: #26141f;
-  border-radius: 8px;
+  border: 1px solid rgba(242, 243, 245, 0.10);
+  background-color: rgba(36, 38, 42, 0.98);
+  border-radius: 14px;
   padding: 12px;
   spacing: 4px;
-  box-shadow: 0 2px 8px 0 rgba(26, 15, 22, 0.65); }
+  box-shadow: 0 14px 34px 2px rgba(14, 14, 16, 0.72); }

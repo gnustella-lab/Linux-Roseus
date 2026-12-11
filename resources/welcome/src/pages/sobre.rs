@@ -26,13 +26,12 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     head.append(&logo);
 
     let col = gtk::Box::new(gtk::Orientation::Vertical, 5);
-    let name = gtk::Label::new(Some("Roseus Linux"));
-    name.add_css_class("about-name");
-    name.set_xalign(0.0);
+    let name = super::wordmark("wordmark-about");
+    name.set_margin_bottom(2);
     col.append(&name);
 
     let tag = gtk::Label::new(Some(
-        "Debian trixie com Cinnamon, tema e aplicativos próprios.",
+        "Roseus Linux — Debian trixie com Cinnamon, tema e aplicativos próprios.",
     ));
     tag.add_css_class("about-tag");
     tag.set_xalign(0.0);

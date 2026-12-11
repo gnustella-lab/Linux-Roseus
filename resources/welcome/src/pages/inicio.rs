@@ -25,6 +25,10 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     brand_row.append(&logo);
 
     let text_col = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    let word = super::wordmark("wordmark-hero");
+    word.set_margin_bottom(2);
+    text_col.append(&word);
+
     let title = gtk::Label::new(Some("Bem-vindo à Roseus Linux"));
     title.add_css_class("hero-title");
     title.set_xalign(0.0);

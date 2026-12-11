@@ -61,10 +61,9 @@ fonts-noto-color-emoji
 fonts-liberation2
 fonts-dejavu-core
 fonts-firacode
-# O tema Roseus e o dconf apontam a UI para Cantarell 10. Sem o pacote, o
-# fontconfig cai no Noto Sans e a metrica do desktop muda (menus mais largos,
-# altura de linha diferente). O Cinnamon nao depende de fonts-cantarell, entao
-# ele tem de estar aqui explicitamente.
+fonts-inter
+fonts-jetbrains-mono
+# Cantarell ainda é usada pelo instalador.
 fonts-cantarell
 locales
 console-setup

@@ -276,12 +276,15 @@ fn build_sidebar() -> gtk::ListBox {
 
     let names = gtk::Box::new(gtk::Orientation::Vertical, 0);
     names.set_valign(gtk::Align::Center);
-    let n1 = gtk::Label::new(Some("Roseus Linux"));
-    n1.add_css_class("brand-name");
-    n1.set_xalign(0.0);
-    let version = format!("Centifolia · {}", env!("CARGO_PKG_VERSION"));
+    // O wordmark é a assinatura da marca; a linha de baixo carrega o nome
+    // falado (Roseus Linux) e a versão, em texto secundário.
+    let n1 = pages::wordmark("wordmark-sidebar");
+    let version = format!(
+        "Roseus Linux · Centifolia {}",
+        env!("CARGO_PKG_VERSION")
+    );
     let n2 = gtk::Label::new(Some(&version));
-    n2.add_css_class("footer");
+    n2.add_css_class("brand-tagline");
     n2.set_xalign(0.0);
     names.append(&n1);
     names.append(&n2);

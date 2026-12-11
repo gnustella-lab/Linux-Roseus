@@ -27,6 +27,19 @@
    Todos acima de 4.5:1 (AA para corpo de texto).
 
    Escrito para o Cinnamon 6.4 (trixie), nao use seletores de 6.6+.
+
+   Formas do shell (specs/shell.md do Roseus Design Pack, tokens/tokens.css):
+
+     painel pill   altura 27px, gap 5px, raio inferior 10px, blur 20px
+     dock          56px de altura, raio 18px, gap 10px, icones 34x34 raio 9px,
+                   dot de 3px, badge de 14px, sombra 0 14px 34px
+     menus         raio 14px, borda 1px, sombra 0 16px 40px
+     janelas       raio 16px, titlebar 30px, borda 1px
+
+   Adaptacao para o Cinnamon 6.4: o St nao tem backdrop-filter e o painel nao
+   tem largura automatica, entao o vidro e rgba sobre SURFACE/PLUM_DARK e a
+   forma vem do raio nas pontas + margem lateral. A altura do painel continua
+   vindo de gsettings (panels-height: 27 no topo, 56 no dock).
    ========================================================================== */
 
 stage {
@@ -335,10 +348,10 @@ stage {
   spacing: 16px; }
 
 .switcher-list {
-  background-color: @SURFACE@;
-  border: 1px solid @BORDER@;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px 0 rgba(@PLUM_DARK_RGB@, 0.65);
+  background-color: rgba(@SURFACE_RGB@, 0.98);
+  border: 1px solid rgba(@CREAM_RGB@, 0.10);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px 2px rgba(@PLUM_DARK_RGB@, 0.72);
   padding: 18px; }
   .switcher-list-item-container {
     spacing: 12px; }
@@ -387,15 +400,16 @@ stage {
 /* --- Applets do painel --------------------------------------------------- */
 
 .applet-box {
-  padding: 0 6px;
-  spacing: 6px;
+  padding: 0 8px;
+  spacing: 8px;
   text-align: center;
-  border-radius: 6px;
+  border-radius: 10px;
   color: @CREAM@; }
   .applet-box.vertical {
-    padding: 6px 0; }
-  .applet-box:hover {
-    background-color: @PLUM@; }
+    padding: 8px 0; }
+  .applet-box:hover,
+  .applet-box:checked {
+    background-color: rgba(@CREAM_RGB@, 0.10); }
   .applet-box:highlight {
     background-color: rgba(@ROSE_DEEP_RGB@, 0.55); }
 
@@ -433,14 +447,14 @@ stage {
 .panel-launchers {
   spacing: 2px; }
   .panel-launchers .launcher {
-    padding: 0 2px;
-    border-radius: 6px; }
+    padding: 4px 5px;
+    border-radius: 10px; }
     .panel-launchers .launcher:hover {
-      background-color: @PLUM@; }
+      background-color: rgba(@CREAM_RGB@, 0.10); }
   .panel-launchers.vertical {
     padding: 2px 0; }
     .panel-launchers.vertical .launcher {
-      padding: 2px 0; }
+      padding: 5px 4px; }
 
 .system-status-icon {
   icon-size: 1.091em;
@@ -921,7 +935,7 @@ StScrollBar StButton#hhandle {
 
 .window-caption {
   min-height: 22px;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 6px 9px;
   spacing: 4px;
   border: 1px solid @BORDER@;
@@ -976,10 +990,13 @@ StScrollBar StButton#hhandle {
 
 .popup-menu-content {
   padding: 6px;
-  background-color: @SURFACE@;
-  border-radius: 12px;
-  border: 1px solid @BORDER@;
-  box-shadow: 0 2px 8px rgba(@PLUM_DARK_RGB@, 0.65); }
+  background-color: rgba(@SURFACE_RGB@, 0.98);
+  border-radius: 14px;
+  border: 1px solid rgba(@CREAM_RGB@, 0.10);
+  box-shadow: 0 14px 34px 2px rgba(@PLUM_DARK_RGB@, 0.72); }
+
+.popup-menu-item:hover {
+  background-color: rgba(@CREAM_RGB@, 0.08); }
 
 .popup-menu-item:active {
   background-color: @ROSE_DEEP@;
@@ -995,10 +1012,11 @@ StScrollBar StButton#hhandle {
   color: @MUTED@; }
 
 .popup-sub-menu {
-  border-radius: 9px;
+  border-radius: 10px;
   margin: 0 4px;
   margin-bottom: 6px;
-  border: 1px solid @BORDER@; }
+  border: 1px solid rgba(@CREAM_RGB@, 0.08);
+  background-color: @SURFACE_ALT@; }
   .popup-sub-menu .popup-menu-item {
     border-radius: 0;
     background-color: @SURFACE_ALT@;
@@ -1129,9 +1147,9 @@ StScrollBar StButton#hhandle {
 
 #notification {
   width: 34em;
-  border-radius: 12px;
-  border: 1px solid @BORDER@;
-  box-shadow: 0 2px 8px 2px rgba(@PLUM_DARK_RGB@, 0.65);
+  border-radius: 14px;
+  border: 1px solid rgba(@CREAM_RGB@, 0.10);
+  box-shadow: 0 14px 34px 2px rgba(@PLUM_DARK_RGB@, 0.60);
   background-color: @SURFACE@;
   color: @CREAM@;
   padding: 12px;
@@ -1228,7 +1246,11 @@ StScrollBar StButton#hhandle {
 .panel-right {
   font-weight: bold;
   color: @CREAM@;
-  background-color: @PLUM_DARK@; }
+  spacing: 2px;
+  padding: 0 6px;
+  background-color: transparent;
+  border: 1px solid transparent;
+  box-shadow: none; }
 
 .panelLeft {
   spacing: 4px; }
@@ -1273,17 +1295,50 @@ StScrollBar StButton#hhandle {
     padding-left: 0;
     padding-right: 0; }
 
+/* O painel ocupa o monitor. O fundo acompanha só o seletor central. */
 .panel-top {
-  box-shadow: inset 0 -1px @BORDER@; }
+  border: none;
+  background-color: transparent;
+  box-shadow: none; }
 
+.panel-top .workspace-switcher {
+  padding: 0 7px;
+  spacing: 5px;
+  background-color: rgba(16, 16, 20, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-top-width: 0;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28); }
+
+.panel-top .workspace-button,
+.panel-top .workspace-button:shaded {
+  width: 17px;
+  margin: 5px 0;
+  border-radius: 4px;
+  font-size: 9px;
+  color: @PLUM_DARK@;
+  background-color: rgb(255, 178, 36); }
+
+.panel-top .workspace-button:outlined {
+  color: white;
+  background-color: rgb(10, 107, 255); }
+
+/* Dock inferior: capsula flutuante de 18px de raio. */
 .panel-bottom {
-  box-shadow: inset 0 1px @BORDER@; }
+  border-radius: 18px;
+  border-color: rgba(@CREAM_RGB@, 0.10);
+  background-color: rgba(@SURFACE_RGB@, 0.92);
+  box-shadow: 0 14px 34px 2px rgba(@PLUM_DARK_RGB@, 0.55);
+  padding: 0 10px;
+  margin: 0 18px; }
 
 .panel-left {
-  box-shadow: inset -1px 0 @BORDER@; }
+  border-left-width: 0;
+  border-radius: 0 18px 18px 0; }
 
 .panel-right {
-  box-shadow: inset 1px 0 @BORDER@; }
+  border-right-width: 0;
+  border-radius: 18px 0 0 18px; }
 
 .panel-dummy {
   background-color: rgba(@ROSE_DEEP_RGB@, 0.45); }
@@ -1308,14 +1363,14 @@ StScrollBar StButton#hhandle {
 .menu-favorites-box {
   padding: 9px;
   background-color: @SURFACE_ALT@;
-  border: 1px solid @BORDER@;
-  border-radius: 8px; }
+  border: 1px solid rgba(@CREAM_RGB@, 0.08);
+  border-radius: 10px; }
 
 .menu-favorites-button {
   padding: 9px;
   border-radius: 8px; }
   .menu-favorites-button:hover {
-    background-color: @PLUM@; }
+    background-color: rgba(@CREAM_RGB@, 0.10); }
 
 .menu-categories-box {
   padding: 9px 24px; }
@@ -1332,6 +1387,9 @@ StScrollBar StButton#hhandle {
 .menu-application-button-label {
   padding: 0; }
 
+.menu-application-button:hover {
+  background-color: rgba(@CREAM_RGB@, 0.08); }
+
 .menu-application-button:highlighted {
   font-weight: bold; }
 
@@ -1345,7 +1403,7 @@ StScrollBar StButton#hhandle {
   padding: 0; }
 
 .menu-category-button:hover {
-  background-color: @PLUM@; }
+  background-color: rgba(@CREAM_RGB@, 0.08); }
 
 .menu-category-button-selected {
   background-color: @ROSE_DEEP@;
@@ -1557,13 +1615,22 @@ StScrollBar StButton#hhandle {
   width: 15em;
   min-width: 5px; }
 
+/* Dock: sem rotulo, so o icone de 34px; o dot de 3px vem da borda inferior. */
+.panel-bottom .grouped-window-list-item-label {
+  width: 0;
+  padding: 0;
+  margin: 0;
+  opacity: 0; }
+
 .grouped-window-list-item-box {
-  padding: 0 6px;
-  border-radius: 6px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
   color: @MUTED@; }
   .grouped-window-list-item-box.top,
   .grouped-window-list-item-box.bottom {
-    border-bottom-width: 2px; }
+    border-bottom-width: 2px;
+    border-bottom-color: transparent; }
   .grouped-window-list-item-box.right {
     padding-left: 0;
     padding-right: 0;
@@ -1577,18 +1644,20 @@ StScrollBar StButton#hhandle {
     .grouped-window-list-item-box.left StBin {
       padding-left: 1px; }
   .grouped-window-list-item-box:hover {
-    background-color: @PLUM@;
+    background-color: rgba(@CREAM_RGB@, 0.10);
     color: @CREAM@; }
   .grouped-window-list-item-box:focus {
-    background-color: @PLUM@;
+    background-color: rgba(@CREAM_RGB@, 0.08);
+    border-bottom-color: @CREAM@;
     color: @CREAM@; }
   .grouped-window-list-item-box:active {
-    border-color: @ROSE@; }
+    border-bottom-color: @ROSE_LIGHT@; }
   .grouped-window-list-item-box .progress {
     background-color: rgba(@ROSE_RGB@, 0.85); }
 
 .grouped-window-list-item-demands-attention {
-  background-color: @ROSE_DEEP@; }
+  background-color: rgba(@ROSE_DEEP_RGB@, 0.55);
+  border-bottom-color: @ROSE@; }
 
 .grouped-window-list-thumbnail-label {
   padding-left: 4px; }
@@ -1597,11 +1666,11 @@ StScrollBar StButton#hhandle {
   background: rgba(@ROSE_DEEP_RGB@, 0.45); }
 
 .grouped-window-list-thumbnail-menu {
-  border: 1px solid @BORDER@;
-  margin: 6px;
-  background-color: @SURFACE@;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px 0 rgba(@PLUM_DARK_RGB@, 0.65); }
+  border: 1px solid rgba(@CREAM_RGB@, 0.10);
+  margin: 8px;
+  background-color: rgba(@SURFACE_RGB@, 0.98);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px 2px rgba(@PLUM_DARK_RGB@, 0.72); }
   .grouped-window-list-thumbnail-menu > StBoxLayout {
     padding: 4px; }
   .grouped-window-list-thumbnail-menu .item-box {
@@ -1640,8 +1709,15 @@ StScrollBar StButton#hhandle {
   font-size: 0.8em; }
 
 .grouped-window-list-badge {
-  border-radius: 9999px;
-  background-color: @ROSE_DEEP@; }
+  min-width: 14px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 7px;
+  border: 1px solid rgba(@ROSE_LIGHT_RGB@, 0.45);
+  background-color: @ROSE_DEEP@;
+  color: @CREAM@;
+  font-size: 0.85em;
+  font-weight: 700; }
 
 /* --- Lista de janelas classica ------------------------------------------- */
 
@@ -1656,12 +1732,14 @@ StScrollBar StButton#hhandle {
     background-color: rgba(@ROSE_DEEP_RGB@, 0.5); }
 
 .window-list-item-box {
-  padding: 0 6px;
-  border-radius: 6px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
   color: rgba(@CREAM_RGB@, 0.85); }
   .window-list-item-box.top,
   .window-list-item-box.bottom {
-    border-bottom-width: 2px; }
+    border-bottom-width: 2px;
+    border-bottom-color: transparent; }
     .window-list-item-box.top StLabel,
     .window-list-item-box.bottom StLabel {
       padding-left: 2px; }
@@ -1680,11 +1758,11 @@ StScrollBar StButton#hhandle {
       padding-left: 0;
       padding-right: 5px; }
   .window-list-item-box:hover {
-    background-color: @PLUM@;
+    background-color: rgba(@CREAM_RGB@, 0.10);
     color: @CREAM@; }
   .window-list-item-box:focus {
-    border-color: @ROSE@;
-    background-color: @PLUM@;
+    border-bottom-color: @CREAM@;
+    background-color: rgba(@CREAM_RGB@, 0.08);
     color: @CREAM@; }
   .window-list-item-box .progress {
     background-color: rgba(@ROSE_RGB@, 0.85); }
@@ -1693,9 +1771,9 @@ StScrollBar StButton#hhandle {
   background-color: @ROSE_DEEP@; }
 
 .window-list-preview {
-  border: 1px solid @BORDER@;
-  background-color: @SURFACE@;
-  border-radius: 8px;
+  border: 1px solid rgba(@CREAM_RGB@, 0.10);
+  background-color: rgba(@SURFACE_RGB@, 0.98);
+  border-radius: 14px;
   padding: 12px;
   spacing: 4px;
-  box-shadow: 0 2px 8px 0 rgba(@PLUM_DARK_RGB@, 0.65); }
+  box-shadow: 0 14px 34px 2px rgba(@PLUM_DARK_RGB@, 0.72); }

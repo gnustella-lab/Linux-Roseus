@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+# Os applets usam JSON próprio, separado do dconf. Alterar só os valores
+# iniciais mantém as preferências editáveis em cada sessão.
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+applets = Path('/usr/share/cinnamon/applets')
+defaults = {
+    'menu': {'menu-custom': True, 'menu-icon': 'roseus', 'menu-label': ''},
+    'workspace-switcher': {'display-type': 'buttons'},
+    'grouped-window-list': {'pinned-apps': [
+        'nemo.desktop', 'helium.desktop', 'com.flectar.mail.desktop',
+        'org.gnome.Terminal.desktop', 'org.roseus.Calculator.desktop',
+        'org.gnome.Software.desktop', 'cinnamon-settings.desktop',
+    ]},
+}
+for applet, settings in defaults.items():
+    path = applets / (applet + '@cinnamon.org') / 'settings-schema.json'
+    schema = json.loads(path.read_text())
+    for key, value in settings.items():
+        schema[key]['default'] = value
+    path.write_text(json.dumps(schema, ensure_ascii=False, indent=2) + '\n')
+PY

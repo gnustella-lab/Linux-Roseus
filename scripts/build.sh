@@ -19,9 +19,9 @@ if [ "$(id -u)" -ne 0 ]; then
 	exit 1
 fi
 
-if [ ! -f "$ROOT/overlay/includes.chroot/usr/share/calamares/branding/roseus/logo.png" ]; then
-	python3 scripts/gen-assets.py
-fi
+# O overlay inclui PNGs de builds anteriores. Sempre renderizar as fontes
+# atuais antes de auto/config copiar os fundos, a marca e os splashes.
+python3 scripts/gen-assets.py
 
 # Os metapacotes são gerados, não versionados (ver resources/metapackages/).
 # auto/config copia overlay/packages.chroot para config/ antes do lb build, então

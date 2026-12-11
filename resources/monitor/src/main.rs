@@ -18,6 +18,7 @@
 //! - A coleta vive em `collect.rs`, sem GTK, para poder ser testada sem display.
 
 mod collect;
+mod theme;
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -60,6 +61,8 @@ fn main() -> glib::ExitCode {
 }
 
 fn construir_ui(app: &adw::Application) {
+    theme::install();
+
     let janela = adw::ApplicationWindow::builder()
         .application(app)
         .title("Monitor do Sistema")
