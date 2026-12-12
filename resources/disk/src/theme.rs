@@ -1,16 +1,26 @@
 // Paleta Roseus aplicada por CSS provider.
 //
-// Valores tirados dos tokens do pack de design (tokens/tokens.css, aparência
-// escura). Mapear os named colors do libadwaita faz botões, listas, cartões e
+// Bloco de tokens canônico: mantenha idêntico em resources/disk, monitor e
+// welcome (src/theme.rs). São três pacotes Cargo independentes, então o CSS
+// é replicado em vez de importado; só as regras específicas de cada app
+// mudam no fim do arquivo.
+//
+// Cores do wallpaper Roseus Seda: o rosa #e978a0, ameixa e superfícies
+// escuras. Mapear os named colors do libadwaita faz botões, listas, cartões e
 // diálogos saírem da mesma paleta sem tocar widget por widget.
 use gtk::gdk;
 
 const CSS: &str = r#"
 /* ---- tokens do pack ------------------------------------------------- */
-@define-color ORANGE        #ff6a2b;
-@define-color ORANGE_SOFT   #ff8a57;
-@define-color INK           #0e0e10;
+@define-color ROSE        #e978a0;
+@define-color ROSE_STRONG #cf5687;
+@define-color ROSE_SOFT   #f4a9c6;
+@define-color ROSE_LIGHT  #ffc4d6;
+@define-color INK         #0e0e10;
+@define-color PAPER       #f7f3ed;
+@define-color CREAM       #fbf8f2;
 
+/* --theme-dark */
 @define-color BG_WINDOW   #24262a;
 @define-color BG_CHROME   #232428;
 @define-color BG_CONTENT  #212327;
@@ -24,15 +34,17 @@ const CSS: &str = r#"
 @define-color TEXT    #f2f3f5;
 @define-color TEXT_2  #9a9ca3;
 @define-color TEXT_3  #70727a;
+@define-color TEXT_4  #55575e;
 
-@define-color ACCENT      #0a84ff;
-@define-color ACCENT_SOFT #5aa9ff;
+@define-color ACCENT      @ROSE;
+@define-color ACCENT_SOFT @ROSE_SOFT;
 @define-color GREEN       #34c759;
 @define-color AMBER       #ffb224;
 @define-color CORAL       #ff5a5f;
 @define-color RED         #ff453a;
 
-/* Cores do libadwaita mapeadas para os tokens. */
+/* Cores do libadwaita mapeadas para os tokens. Tudo que o toolkit desenha
+   (botões, entradas, listas, diálogos) sai daqui. */
 @define-color window_bg_color          @BG_WINDOW;
 @define-color window_fg_color          @TEXT;
 @define-color view_bg_color            @BG_CONTENT;
@@ -45,6 +57,9 @@ const CSS: &str = r#"
 @define-color sidebar_bg_color         @BG_SIDEBAR;
 @define-color sidebar_fg_color         @TEXT;
 @define-color sidebar_backdrop_color   @BG_WINDOW;
+@define-color sidebar_shade_color      rgba(0, 0, 0, 0.32);
+@define-color secondary_sidebar_bg_color @BG_WINDOW;
+@define-color secondary_sidebar_fg_color @TEXT;
 @define-color card_bg_color            @BG_CARD;
 @define-color card_fg_color            @TEXT;
 @define-color card_shade_color         rgba(0, 0, 0, 0.28);
@@ -53,7 +68,7 @@ const CSS: &str = r#"
 @define-color popover_bg_color         @BG_ELEVATED;
 @define-color popover_fg_color         @TEXT;
 @define-color accent_bg_color          @ACCENT;
-@define-color accent_fg_color          #ffffff;
+@define-color accent_fg_color          @INK;
 @define-color accent_color             @ACCENT_SOFT;
 @define-color destructive_bg_color     #c0333b;
 @define-color destructive_fg_color     #ffffff;
@@ -71,7 +86,7 @@ const CSS: &str = r#"
 @define-color shade_color              rgba(0, 0, 0, 0.32);
 @define-color scrollbar_outline_color  rgba(0, 0, 0, 0.5);
 
-/* Inter na interface, JetBrains Mono nos números (pack: --font-ui/--font-mono). */
+/* Inter em toda a interface, como no pack; JetBrains Mono nas saídas. */
 window {
   font-family: "Inter", "Cantarell", sans-serif;
 }
@@ -82,7 +97,7 @@ label.numeric {
 }
 .brand-tagline { color: @TEXT_3; font-size: 0.84em; }
 
-/* Barra de progresso fina, no accent do pack (--accent: blue). */
+/* Barra de progresso fina, no rosa da marca. */
 progressbar > trough {
   background-color: @BG_FIELD;
   border-radius: 999px;
@@ -92,12 +107,12 @@ progressbar > trough > progress {
   background-color: @ACCENT;
   border-radius: 999px;
 }
+
 /* Disco: linhas da lista de discos e do resultado da varredura. */
 .disk-line {
   color: @TEXT_2;
   padding: 2px 0;
 }
-
 "#;
 
 pub fn install() {

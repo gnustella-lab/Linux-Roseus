@@ -31,11 +31,15 @@
 @define-color content_view_bg #212327;
 @define-color text_view_bg #191a1e;
 
-/* accent do libadwaita 1.5+: azul do sistema; o CTA laranja e desenhado
-   explicitamente em button.suggested-action para nao tingir switches. */
-@define-color accent_color #5aa9ff;
-@define-color accent_bg_color #0a84ff;
+/* accent do libadwaita 1.5+: o rosa da distro, com tinta para o texto. */
+@define-color accent_color #f2a0bd;
+@define-color accent_bg_color #e978a0;
 @define-color accent_fg_color #0e0e10;
+@define-color roseus_rose #e978a0;
+@define-color roseus_rose_soft #f2a0bd;
+@define-color roseus_rose_strong #bd6383;
+@define-color roseus_blue #0a84ff;
+@define-color roseus_blue_soft #5aa9ff;
 @define-color window_bg_color #24262a;
 @define-color window_fg_color #f2f3f5;
 @define-color view_bg_color #212327;
@@ -156,7 +160,7 @@ button:disabled {
 }
 
 button:focus-visible {
-  outline: 2px solid #0a84ff;
+  outline: 2px solid #e978a0;
   outline-offset: -2px;
 }
 
@@ -170,31 +174,31 @@ button.image-button.flat {
 }
 
 button.flat:hover {
-  background-color: alpha(#0a84ff, 0.14);
-  border-color: alpha(#0a84ff, 0.30);
+  background-color: alpha(#e978a0, 0.14);
+  border-color: alpha(#e978a0, 0.30);
 }
 
 button.flat:active,
 button.flat:checked {
   background-color: alpha(#3b3e45, 0.55);
-  border-color: alpha(#0a84ff, 0.45);
+  border-color: alpha(#e978a0, 0.45);
 }
 
 button.suggested-action {
   color: #0e0e10;
-  background-image: linear-gradient(to bottom, #ff6a2b, #f25a18);
-  border-color: #f25a18;
+  background-image: linear-gradient(to bottom, #e978a0, #f2a0bd);
+  border-color: #bd6383;
   text-shadow: none;
 }
 
 button.suggested-action:hover {
-  background-image: linear-gradient(to bottom, #f25a18, #f25a18);
+  background-image: linear-gradient(to bottom, #f2a0bd, #f2a0bd);
   color: #0e0e10;
 }
 
 button.suggested-action:active {
   background-image: none;
-  background-color: #f25a18;
+  background-color: #bd6383;
   color: #0e0e10;
 }
 
@@ -222,7 +226,7 @@ textview {
   background-color: #303238;
   border: 1px solid #383a3d;
   border-radius: 6px;
-  caret-color: #0a84ff;
+  caret-color: #e978a0;
 }
 
 textview > text,
@@ -240,8 +244,8 @@ entry:focus-within,
 spinbutton:focus,
 spinbutton:focus-within,
 textview:focus-within {
-  border-color: #0a84ff;
-  box-shadow: inset 0 0 0 1px alpha(#0a84ff, 0.55);
+  border-color: #e978a0;
+  box-shadow: inset 0 0 0 1px alpha(#e978a0, 0.55);
   outline: none;
 }
 
@@ -307,8 +311,8 @@ radio {
 
 check:hover,
 radio:hover {
-  border-color: #0a84ff;
-  background-color: alpha(#0a84ff, 0.12);
+  border-color: #e978a0;
+  background-color: alpha(#e978a0, 0.12);
 }
 
 check:checked,
@@ -316,8 +320,8 @@ check:indeterminate,
 radio:checked,
 radio:indeterminate {
   color: #0e0e10;
-  background-image: linear-gradient(to bottom, #5aa9ff, #0a84ff);
-  border-color: #0b66c3;
+  background-image: linear-gradient(to bottom, #f2a0bd, #e978a0);
+  border-color: #bd6383;
   box-shadow: none;
 }
 
@@ -325,14 +329,14 @@ check:checked:hover,
 check:indeterminate:hover,
 radio:checked:hover,
 radio:indeterminate:hover {
-  background-image: linear-gradient(to bottom, #5aa9ff, #0a84ff);
+  background-image: linear-gradient(to bottom, #f2a0bd, #e978a0);
   color: #0e0e10;
 }
 
 check:checked:active,
 radio:checked:active {
   background-image: none;
-  background-color: #0a84ff;
+  background-color: #e978a0;
   color: #0e0e10;
   box-shadow: inset 0 1px 2px alpha(#0e0e10, 0.35);
 }
@@ -355,7 +359,7 @@ radio:checked:disabled {
 
 check:focus-visible,
 radio:focus-visible {
-  outline: 2px solid #0a84ff;
+  outline: 2px solid #e978a0;
   outline-offset: 1px;
 }
 
@@ -423,13 +427,13 @@ switch:hover {
 
 switch:checked {
   color: #0e0e10;
-  background-image: linear-gradient(to bottom, #5aa9ff, #0a84ff);
-  border-color: #0b66c3;
+  background-image: linear-gradient(to bottom, #f2a0bd, #e978a0);
+  border-color: #bd6383;
 }
 
 switch:checked:hover {
   background-image: none;
-  background-color: #5aa9ff;
+  background-color: #f2a0bd;
 }
 
 switch:disabled {
@@ -474,28 +478,28 @@ scale > trough {
 
 scale > trough > highlight {
   border-radius: 6px;
-  background-image: linear-gradient(to right, #0a84ff, #5aa9ff);
+  background-image: linear-gradient(to right, #e978a0, #f2a0bd);
 }
 
 scale > trough > slider {
   min-width: 16px;
   min-height: 16px;
   margin: -6px;
-  background-image: linear-gradient(to bottom, #5aa9ff, #0a84ff);
-  background-color: #0a84ff;
+  background-image: linear-gradient(to bottom, #f2a0bd, #e978a0);
+  background-color: #e978a0;
   border: 2px solid #f2f3f5;
   border-radius: 9999px;
   box-shadow: 0 1px 3px alpha(#000000, 0.5);
 }
 
 scale > trough > slider:hover {
-  background-image: linear-gradient(to bottom, #5aa9ff, #0a84ff);
-  border-color: #5aa9ff;
+  background-image: linear-gradient(to bottom, #f2a0bd, #e978a0);
+  border-color: #f2a0bd;
 }
 
 scale > trough > slider:active {
   background-image: none;
-  background-color: #0b66c3;
+  background-color: #bd6383;
 }
 
 scale > trough > slider:disabled {
@@ -540,11 +544,11 @@ scrollbar > range > trough > slider {
 }
 
 scrollbar > range > trough > slider:hover {
-  background-color: #5aa9ff;
+  background-color: #f2a0bd;
 }
 
 scrollbar > range > trough > slider:active {
-  background-color: #0a84ff;
+  background-color: #e978a0;
 }
 
 scrollbar > range > trough > slider:disabled {
@@ -577,7 +581,7 @@ list > row:hover,
 listbox > row:hover,
 columnview > row:hover,
 row:hover {
-  background-color: alpha(#0a84ff, 0.09);
+  background-color: alpha(#e978a0, 0.09);
 }
 
 listview > row:selected,
@@ -604,7 +608,7 @@ row:disabled {
 listview > row:focus-visible,
 row:focus-visible,
 gridview > child:focus-visible {
-  outline: 2px solid #0a84ff;
+  outline: 2px solid #e978a0;
   outline-offset: -2px;
 }
 
@@ -691,13 +695,13 @@ menubar > item {
 }
 
 menubar > item:hover {
-  color: #5aa9ff;
-  background-color: alpha(#0a84ff, 0.14);
+  color: #f2a0bd;
+  background-color: alpha(#e978a0, 0.14);
 }
 
 menubar > item:selected {
-  color: #5aa9ff;
-  box-shadow: inset 0 -3px #0a84ff;
+  color: #f2a0bd;
+  box-shadow: inset 0 -3px #e978a0;
 }
 
 menu,
@@ -740,8 +744,8 @@ notebook > header > tabs > tab {
 }
 
 notebook > header > tabs > tab:hover {
-  color: #5aa9ff;
-  background-color: alpha(#0a84ff, 0.10);
+  color: #f2a0bd;
+  background-color: alpha(#e978a0, 0.10);
 }
 
 notebook > header > tabs > tab:checked {
@@ -766,14 +770,14 @@ progressbar > trough {
 progressbar > trough > progress {
   min-height: 6px;
   border-radius: 6px;
-  background-image: linear-gradient(to right, #0a84ff, #5aa9ff);
+  background-image: linear-gradient(to right, #e978a0, #f2a0bd);
 }
 
 levelbar > trough > block.filled,
 levelbar > trough > block.high,
 levelbar > trough > block.full {
-  background-color: #0a84ff;
-  border-color: #0b66c3;
+  background-color: #e978a0;
+  border-color: #bd6383;
   border-radius: 6px;
 }
 
@@ -826,12 +830,12 @@ infobar.error > revealer > box {
 }
 
 *:drop(active) {
-  border-color: #0a84ff;
-  box-shadow: inset 0 0 0 1px #0a84ff;
+  border-color: #e978a0;
+  box-shadow: inset 0 0 0 1px #e978a0;
 }
 
 *:focus-visible {
-  outline: 2px solid #0a84ff;
+  outline: 2px solid #e978a0;
   outline-offset: -2px;
 }
 

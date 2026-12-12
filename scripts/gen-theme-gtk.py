@@ -27,13 +27,14 @@ import sys
 
 # ---------------------------------------------------------------- paleta ----
 
-# Fonte: tokens/tokens.css do Roseus Design Pack (aparencia escura). O GTK
-# consome so estas cores: superficies neutras, laranja de marca/CTA, azul de
-# sistema e os semanticos. Nenhum cinza novo e inventado aqui.
+# Fonte: tokens/tokens.css do Roseus Design Pack (aparencia escura), com o
+# acento rosa do Roseus Seda (#e978a0). O GTK consome so estas cores:
+# superficies neutras, rosa de marca/acento, azul de link e os semanticos.
+# Nenhum cinza novo e inventado aqui.
 INK = "#0e0e10"
-ORANGE = "#ff6a2b"
-ORANGE_STRONG = "#f25a18"
-ORANGE_SOFT = "#ff8a57"
+ROSE = "#e978a0"
+ROSE_SOFT = "#f2a0bd"
+ROSE_STRONG = "#bd6383"  # mix(ROSE, INK, 0.20); 4.85:1 com tinta
 BLUE = "#0a84ff"
 BLUE_SOFT = "#5aa9ff"
 RED = "#ff453a"
@@ -106,18 +107,19 @@ SELECTED_HOVER = mix(BG_SELECTED, TEXT, 0.10)
 SELECTED_ACTIVE = mix(BG_SELECTED, INK, 0.25)
 SELECTED_FG = TEXT
 
-# CTA de marca: laranja com tinta (6.7:1). Branco sobre laranja fica em 2.9:1.
-CTA = ORANGE
-CTA_HOVER = ORANGE_STRONG
-# pressionado reaproveita o hover (5.7:1 com tinta); escurecer mais quebraria AA
-CTA_ACTIVE = CTA_HOVER
+# CTA de marca: rosa do Roseus Seda com tinta (7.0:1). Branco sobre rosa fica
+# em 2.6:1, entao o texto do botao e sempre a tinta.
+CTA = ROSE
+CTA_HOVER = ROSE_SOFT
+# pressionado e um tom mais fechado (4.85:1 com tinta), ainda AA.
+CTA_ACTIVE = ROSE_STRONG
 CTA_FG = INK
 
-# Controles ligados (check, switch, escala, progresso): azul do sistema com
+# Controles ligados (check, switch, escala, progresso): o mesmo rosa, com
 # glifo/slider em tinta para passar AA.
-CONTROL = BLUE
-CONTROL_HOVER = BLUE_SOFT
-CONTROL_ACTIVE = mix(BLUE, INK, 0.25)
+CONTROL = ROSE
+CONTROL_HOVER = ROSE_SOFT
+CONTROL_ACTIVE = ROSE_STRONG
 CONTROL_FG = INK
 
 LINK = BLUE_SOFT
@@ -379,7 +381,7 @@ POLISH_GTK3 = """
   outline-style: solid;
   outline-width: 2px;
   outline-offset: -2px;
-  outline-color: alpha(@roseus_blue, 0.75);
+  outline-color: alpha(@roseus_rose, 0.75);
   -gtk-outline-radius: 6px;
 }
 
@@ -393,7 +395,7 @@ switch:focus,
 treeview.view:focus,
 row:focus,
 menuitem:focus {
-  outline-color: @roseus_blue;
+  outline-color: @roseus_rose;
 }
 
 /* ---- botoes: repouso, hover, active, checked, insensitive ---- */
@@ -447,15 +449,15 @@ button.sidebar-button {
 
 button.flat:hover,
 button.titlebutton:hover {
-  background-color: alpha(@roseus_blue, 0.14);
-  border-color: alpha(@roseus_blue, 0.30);
+  background-color: alpha(@roseus_rose, 0.14);
+  border-color: alpha(@roseus_rose, 0.30);
 }
 
 button.flat:active,
 button.flat:checked,
 button.titlebutton:active {
-  background-color: alpha(@roseus_blue_deep, 0.55);
-  border-color: alpha(@roseus_blue, 0.45);
+  background-color: alpha(@roseus_rose_strong, 0.55);
+  border-color: alpha(@roseus_rose, 0.45);
 }
 
 button.circular {
@@ -501,7 +503,7 @@ spinbutton.vertical > text,
 textview text,
 textview {
   color: @roseus_text;
-  caret-color: @roseus_blue;
+  caret-color: @roseus_rose;
   background-color: @roseus_bg_field;
   border-color: @roseus_border;
   border-radius: 6px;
@@ -521,8 +523,8 @@ spinbutton:not(.vertical):hover {
 entry:focus,
 spinbutton:not(.vertical):focus,
 spinbutton.vertical > text:focus {
-  border-color: @roseus_blue;
-  box-shadow: inset 0 0 0 1px alpha(@roseus_blue, 0.55);
+  border-color: @roseus_rose;
+  box-shadow: inset 0 0 0 1px alpha(@roseus_rose, 0.55);
 }
 
 entry:disabled,
@@ -591,8 +593,8 @@ notebook > header > tabs > tab {
 }
 
 notebook > header > tabs > tab:hover {
-  color: @roseus_blue_soft;
-  background-color: alpha(@roseus_blue, 0.10);
+  color: @roseus_rose_soft;
+  background-color: alpha(@roseus_rose, 0.10);
 }
 
 notebook > header > tabs > tab:checked {
@@ -632,8 +634,8 @@ menuitem:disabled {
 }
 
 menubar > menuitem:hover {
-  color: @roseus_blue_soft;
-  box-shadow: inset 0 -3px @roseus_blue;
+  color: @roseus_rose_soft;
+  box-shadow: inset 0 -3px @roseus_rose;
 }
 
 /* O tooltip do pack inverte: fundo claro, texto em tinta. */
@@ -683,7 +685,7 @@ row:selected:hover {
 list row:hover,
 listbox row:hover,
 row:hover {
-  background-color: alpha(@roseus_blue, 0.09);
+  background-color: alpha(@roseus_rose, 0.09);
 }
 
 .view:disabled,
@@ -730,8 +732,8 @@ radio {
 
 check:hover,
 radio:hover {
-  border-color: @roseus_blue;
-  background-color: alpha(@roseus_blue, 0.12);
+  border-color: @roseus_rose;
+  background-color: alpha(@roseus_rose, 0.12);
 }
 
 check:checked,
@@ -912,11 +914,11 @@ scrollbar slider {
 }
 
 scrollbar slider:hover {
-  background-color: @roseus_blue_soft;
+  background-color: @roseus_rose_soft;
 }
 
 scrollbar slider:hover:active {
-  background-color: @roseus_blue;
+  background-color: @roseus_rose;
 }
 
 scrollbar slider:disabled {
@@ -1046,8 +1048,8 @@ label link {
 
 /* ---- tooltip e drag-and-drop ---- */
 *:drop(active) {
-  border-color: @roseus_blue;
-  box-shadow: inset 0 0 0 1px @roseus_blue;
+  border-color: @roseus_rose;
+  box-shadow: inset 0 0 0 1px @roseus_rose;
 }
 
 /* ---- transicoes coerentes ---- */
@@ -1170,8 +1172,10 @@ DEFINES_GTK3 = """/* Roseus — tema GTK3 derivado do Adwaita (gtk-contained-dar
  */
 
 @define-color roseus_ink %(ink)s;
-@define-color roseus_orange %(orange)s;
-@define-color roseus_orange_strong %(orange_strong)s;
+@define-color roseus_rose %(rose)s;
+@define-color roseus_rose_soft %(rose_soft)s;
+@define-color roseus_rose_strong %(rose_strong)s;
+/* mantidas para widgets antigos que ainda consultam estes nomes */
 @define-color roseus_blue %(blue)s;
 @define-color roseus_blue_soft %(blue_soft)s;
 @define-color roseus_blue_deep %(blue_deep)s;
@@ -1217,8 +1221,9 @@ DEFINES_GTK3 = """/* Roseus — tema GTK3 derivado do Adwaita (gtk-contained-dar
 @define-color roseus_success_fg %(success_fg)s;
 """ % dict(
     ink=INK,
-    orange=ORANGE,
-    orange_strong=ORANGE_STRONG,
+    rose=ROSE,
+    rose_soft=ROSE_SOFT,
+    rose_strong=ROSE_STRONG,
     blue=BLUE,
     blue_soft=BLUE_SOFT,
     blue_deep=CONTROL_ACTIVE,
@@ -1407,11 +1412,15 @@ GTK4_CSS = """/* Roseus — tema GTK4.
 @define-color content_view_bg %(base)s;
 @define-color text_view_bg %(base_deep)s;
 
-/* accent do libadwaita 1.5+: azul do sistema; o CTA laranja e desenhado
-   explicitamente em button.suggested-action para nao tingir switches. */
-@define-color accent_color %(blue_soft)s;
-@define-color accent_bg_color %(control)s;
+/* accent do libadwaita 1.5+: o rosa da distro, com tinta para o texto. */
+@define-color accent_color %(rose_soft)s;
+@define-color accent_bg_color %(rose)s;
 @define-color accent_fg_color %(control_fg)s;
+@define-color roseus_rose %(rose)s;
+@define-color roseus_rose_soft %(rose_soft)s;
+@define-color roseus_rose_strong %(rose_strong)s;
+@define-color roseus_blue %(blue)s;
+@define-color roseus_blue_soft %(blue_soft)s;
 @define-color window_bg_color %(bg)s;
 @define-color window_fg_color %(text)s;
 @define-color view_bg_color %(base)s;
@@ -1532,7 +1541,7 @@ button:disabled {
 }
 
 button:focus-visible {
-  outline: 2px solid %(blue)s;
+  outline: 2px solid %(rose)s;
   outline-offset: -2px;
 }
 
@@ -1546,14 +1555,14 @@ button.image-button.flat {
 }
 
 button.flat:hover {
-  background-color: alpha(%(blue)s, 0.14);
-  border-color: alpha(%(blue)s, 0.30);
+  background-color: alpha(%(rose)s, 0.14);
+  border-color: alpha(%(rose)s, 0.30);
 }
 
 button.flat:active,
 button.flat:checked {
   background-color: alpha(%(selected)s, 0.55);
-  border-color: alpha(%(blue)s, 0.45);
+  border-color: alpha(%(rose)s, 0.45);
 }
 
 button.suggested-action {
@@ -1598,7 +1607,7 @@ textview {
   background-color: %(bg_field)s;
   border: 1px solid %(border)s;
   border-radius: 6px;
-  caret-color: %(blue)s;
+  caret-color: %(rose)s;
 }
 
 textview > text,
@@ -1616,8 +1625,8 @@ entry:focus-within,
 spinbutton:focus,
 spinbutton:focus-within,
 textview:focus-within {
-  border-color: %(blue)s;
-  box-shadow: inset 0 0 0 1px alpha(%(blue)s, 0.55);
+  border-color: %(rose)s;
+  box-shadow: inset 0 0 0 1px alpha(%(rose)s, 0.55);
   outline: none;
 }
 
@@ -1683,8 +1692,8 @@ radio {
 
 check:hover,
 radio:hover {
-  border-color: %(blue)s;
-  background-color: alpha(%(blue)s, 0.12);
+  border-color: %(rose)s;
+  background-color: alpha(%(rose)s, 0.12);
 }
 
 check:checked,
@@ -1731,7 +1740,7 @@ radio:checked:disabled {
 
 check:focus-visible,
 radio:focus-visible {
-  outline: 2px solid %(blue)s;
+  outline: 2px solid %(rose)s;
   outline-offset: 1px;
 }
 
@@ -1916,11 +1925,11 @@ scrollbar > range > trough > slider {
 }
 
 scrollbar > range > trough > slider:hover {
-  background-color: %(blue_soft)s;
+  background-color: %(rose_soft)s;
 }
 
 scrollbar > range > trough > slider:active {
-  background-color: %(blue)s;
+  background-color: %(rose)s;
 }
 
 scrollbar > range > trough > slider:disabled {
@@ -1953,7 +1962,7 @@ list > row:hover,
 listbox > row:hover,
 columnview > row:hover,
 row:hover {
-  background-color: alpha(%(blue)s, 0.09);
+  background-color: alpha(%(rose)s, 0.09);
 }
 
 listview > row:selected,
@@ -1980,7 +1989,7 @@ row:disabled {
 listview > row:focus-visible,
 row:focus-visible,
 gridview > child:focus-visible {
-  outline: 2px solid %(blue)s;
+  outline: 2px solid %(rose)s;
   outline-offset: -2px;
 }
 
@@ -2067,13 +2076,13 @@ menubar > item {
 }
 
 menubar > item:hover {
-  color: %(blue_soft)s;
-  background-color: alpha(%(blue)s, 0.14);
+  color: %(rose_soft)s;
+  background-color: alpha(%(rose)s, 0.14);
 }
 
 menubar > item:selected {
-  color: %(blue_soft)s;
-  box-shadow: inset 0 -3px %(blue)s;
+  color: %(rose_soft)s;
+  box-shadow: inset 0 -3px %(rose)s;
 }
 
 menu,
@@ -2116,8 +2125,8 @@ notebook > header > tabs > tab {
 }
 
 notebook > header > tabs > tab:hover {
-  color: %(blue_soft)s;
-  background-color: alpha(%(blue)s, 0.10);
+  color: %(rose_soft)s;
+  background-color: alpha(%(rose)s, 0.10);
 }
 
 notebook > header > tabs > tab:checked {
@@ -2202,12 +2211,12 @@ infobar.error > revealer > box {
 }
 
 *:drop(active) {
-  border-color: %(blue)s;
-  box-shadow: inset 0 0 0 1px %(blue)s;
+  border-color: %(rose)s;
+  box-shadow: inset 0 0 0 1px %(rose)s;
 }
 
 *:focus-visible {
-  outline: 2px solid %(blue)s;
+  outline: 2px solid %(rose)s;
   outline-offset: -2px;
 }
 
@@ -2261,6 +2270,9 @@ def build_gtk4():
         selected=SELECTED,
         selected_hover=SELECTED_HOVER,
         selected_active=SELECTED_ACTIVE,
+        rose=ROSE,
+        rose_soft=ROSE_SOFT,
+        rose_strong=ROSE_STRONG,
         blue=BLUE,
         blue_soft=BLUE_SOFT,
         control=CONTROL,
@@ -2318,9 +2330,9 @@ CONTRAST_GATES = [
     ("erro (error_fg sobre bg)", ERROR_FG, BG),
     ("muted (text_2 sobre bg)", TEXT_2, BG),
     ("alerta (warning_fg sobre bg)", WARNING_FG, BG),
-    ("CTA (tinta sobre laranja)", CTA_FG, CTA),
+    ("CTA (tinta sobre rosa)", CTA_FG, CTA),
     ("CTA pressionado", CTA_FG, CTA_ACTIVE),
-    ("controle (tinta sobre azul)", CONTROL_FG, CONTROL),
+    ("controle (tinta sobre rosa)", CONTROL_FG, CONTROL),
     ("tooltip (tinta sobre fundo claro)", TOOLTIP_FG, TOOLTIP_BG),
     ("aviso (texto sobre warning_bg)", TEXT, WARNING_BG),
     ("sucesso (texto sobre success_bg)", TEXT, SUCCESS_BG),

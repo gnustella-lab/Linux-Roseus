@@ -5,11 +5,13 @@
  */
 
 @define-color roseus_ink #0e0e10;
-@define-color roseus_orange #ff6a2b;
-@define-color roseus_orange_strong #f25a18;
+@define-color roseus_rose #e978a0;
+@define-color roseus_rose_soft #f2a0bd;
+@define-color roseus_rose_strong #bd6383;
+/* mantidas para widgets antigos que ainda consultam estes nomes */
 @define-color roseus_blue #0a84ff;
 @define-color roseus_blue_soft #5aa9ff;
-@define-color roseus_blue_deep #0b66c3;
+@define-color roseus_blue_deep #bd6383;
 
 @define-color roseus_text #f2f3f5;
 @define-color roseus_text_2 #9a9ca3;
@@ -32,13 +34,13 @@
 @define-color roseus_selected_hover #4d5057;
 @define-color roseus_selected_active #303238;
 @define-color roseus_selected_fg #f2f3f5;
-@define-color roseus_cta #ff6a2b;
-@define-color roseus_cta_hover #f25a18;
-@define-color roseus_cta_active #f25a18;
+@define-color roseus_cta #e978a0;
+@define-color roseus_cta_hover #f2a0bd;
+@define-color roseus_cta_active #bd6383;
 @define-color roseus_cta_fg #0e0e10;
-@define-color roseus_control #0a84ff;
-@define-color roseus_control_hover #5aa9ff;
-@define-color roseus_control_active #0b66c3;
+@define-color roseus_control #e978a0;
+@define-color roseus_control_hover #f2a0bd;
+@define-color roseus_control_active #bd6383;
 @define-color roseus_control_fg #0e0e10;
 @define-color roseus_link #5aa9ff;
 @define-color roseus_tooltip_bg #f2f3f5;
@@ -2064,7 +2066,7 @@ read if you used those and something break with a version upgrade you're on your
   outline-style: solid;
   outline-width: 2px;
   outline-offset: -2px;
-  outline-color: alpha(@roseus_blue, 0.75);
+  outline-color: alpha(@roseus_rose, 0.75);
   -gtk-outline-radius: 6px;
 }
 
@@ -2078,7 +2080,7 @@ switch:focus,
 treeview.view:focus,
 row:focus,
 menuitem:focus {
-  outline-color: @roseus_blue;
+  outline-color: @roseus_rose;
 }
 
 /* ---- botoes: repouso, hover, active, checked, insensitive ---- */
@@ -2132,15 +2134,15 @@ button.sidebar-button {
 
 button.flat:hover,
 button.titlebutton:hover {
-  background-color: alpha(@roseus_blue, 0.14);
-  border-color: alpha(@roseus_blue, 0.30);
+  background-color: alpha(@roseus_rose, 0.14);
+  border-color: alpha(@roseus_rose, 0.30);
 }
 
 button.flat:active,
 button.flat:checked,
 button.titlebutton:active {
-  background-color: alpha(@roseus_blue_deep, 0.55);
-  border-color: alpha(@roseus_blue, 0.45);
+  background-color: alpha(@roseus_rose_strong, 0.55);
+  border-color: alpha(@roseus_rose, 0.45);
 }
 
 button.circular {
@@ -2186,7 +2188,7 @@ spinbutton.vertical > text,
 textview text,
 textview {
   color: @roseus_text;
-  caret-color: @roseus_blue;
+  caret-color: @roseus_rose;
   background-color: @roseus_bg_field;
   border-color: @roseus_border;
   border-radius: 6px;
@@ -2206,8 +2208,8 @@ spinbutton:not(.vertical):hover {
 entry:focus,
 spinbutton:not(.vertical):focus,
 spinbutton.vertical > text:focus {
-  border-color: @roseus_blue;
-  box-shadow: inset 0 0 0 1px alpha(@roseus_blue, 0.55);
+  border-color: @roseus_rose;
+  box-shadow: inset 0 0 0 1px alpha(@roseus_rose, 0.55);
 }
 
 entry:disabled,
@@ -2276,8 +2278,8 @@ notebook > header > tabs > tab {
 }
 
 notebook > header > tabs > tab:hover {
-  color: @roseus_blue_soft;
-  background-color: alpha(@roseus_blue, 0.10);
+  color: @roseus_rose_soft;
+  background-color: alpha(@roseus_rose, 0.10);
 }
 
 notebook > header > tabs > tab:checked {
@@ -2317,8 +2319,8 @@ menuitem:disabled {
 }
 
 menubar > menuitem:hover {
-  color: @roseus_blue_soft;
-  box-shadow: inset 0 -3px @roseus_blue;
+  color: @roseus_rose_soft;
+  box-shadow: inset 0 -3px @roseus_rose;
 }
 
 /* O tooltip do pack inverte: fundo claro, texto em tinta. */
@@ -2368,7 +2370,7 @@ row:selected:hover {
 list row:hover,
 listbox row:hover,
 row:hover {
-  background-color: alpha(@roseus_blue, 0.09);
+  background-color: alpha(@roseus_rose, 0.09);
 }
 
 .view:disabled,
@@ -2415,8 +2417,8 @@ radio {
 
 check:hover,
 radio:hover {
-  border-color: @roseus_blue;
-  background-color: alpha(@roseus_blue, 0.12);
+  border-color: @roseus_rose;
+  background-color: alpha(@roseus_rose, 0.12);
 }
 
 check:checked,
@@ -2597,11 +2599,11 @@ scrollbar slider {
 }
 
 scrollbar slider:hover {
-  background-color: @roseus_blue_soft;
+  background-color: @roseus_rose_soft;
 }
 
 scrollbar slider:hover:active {
-  background-color: @roseus_blue;
+  background-color: @roseus_rose;
 }
 
 scrollbar slider:disabled {
@@ -2731,8 +2733,8 @@ label link {
 
 /* ---- tooltip e drag-and-drop ---- */
 *:drop(active) {
-  border-color: @roseus_blue;
-  box-shadow: inset 0 0 0 1px @roseus_blue;
+  border-color: @roseus_rose;
+  box-shadow: inset 0 0 0 1px @roseus_rose;
 }
 
 /* ---- transicoes coerentes ---- */

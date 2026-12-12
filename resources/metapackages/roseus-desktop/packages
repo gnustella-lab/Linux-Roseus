@@ -87,6 +87,11 @@ gnome-software-plugin-flatpak
 gnome-software-plugin-fwupd
 gparted
 synaptic
+# Toolkit dos apps padrao: qt5ct pinta VLC/Qt5 com a paleta Roseus e o qt6ct
+# registra a mesma chave para os apps Qt6. O LibreOffice usa o VCL gtk3
+# (libreoffice-gtk3) e segue o tema Roseus via SAL_USE_VCLPLUGIN.
+qt5ct
+qt6ct
 roseus-calculator
 flectar-mail
 # O app de boas-vindas da distro. Entra em Depends como os outros dois apps

@@ -2,31 +2,33 @@
    Roseus — tema Cinnamon
    Derivado da paleta oficial da Roseus Linux (scripts/gen-assets.py):
 
-     PLUM_DARK   @PLUM_DARK@   fundo
+     PLUM_DARK   @PLUM_DARK@   fundo grafite
      PLUM        @PLUM@   fundo elevado
-     ROSE_DEEP   @ROSE_DEEP@   destaque primario
-     ROSE        @ROSE@   hover / acento
-     ROSE_LIGHT  @ROSE_LIGHT@   detalhe
+     ROSE_DEEP   @ROSE_DEEP@   destaque primario / fundo de selecao
+     ROSE        @ROSE@   acento de marca e hover
+     ROSE_LIGHT  @ROSE_LIGHT@   detalhe e texto selecionado
      CREAM       @CREAM@   texto
      MUTED       @MUTED@   texto secundario
 
-   Tons intermediarios abaixo sao misturas desses sete, nunca cores novas:
+   O acento e o rosa e978a0; nao existe laranja na paleta. Tons
+   intermediarios sao grafites levemente rosados, derivados desses sete:
 
-     SURFACE       mix(PLUM_DARK, PLUM, 0.38)   @SURFACE@  painel/popup
-     SURFACE_ALT   mix(PLUM_DARK, PLUM, 0.65)   @SURFACE_ALT@  submenu
-     FIELD         mix(PLUM_DARK, PLUM, 0.80)   @FIELD@  campo de texto
+     SURFACE       @SURFACE@  painel/popup/menu
+     SURFACE_ALT   @SURFACE_ALT@  rail do menu/submenu
+     FIELD         @FIELD@  campo de texto
      HOVER         PLUM                         @PLUM@  hover neutro
-     BORDER        mix(PLUM, ROSE_DEEP, 0.42)   @BORDER@  borda
-     BORDER_STRONG mix(PLUM, ROSE_DEEP, 0.70)   @BORDER_STRONG@  borda em foco
-     ACCENT_HOVER  mix(ROSE_DEEP, ROSE, 0.22)   @ACCENT_HOVER@
-     ACCENT_ACTIVE mix(ROSE_DEEP, PLUM_DARK, .25) @ACCENT_ACTIVE@
+     BORDER        @BORDER@  borda neutra
+     BORDER_STRONG @BORDER_STRONG@  borda em foco
+     ACCENT_HOVER  @ACCENT_HOVER@
+     ACCENT_ACTIVE @ACCENT_ACTIVE@
 
    Contraste (WCAG) do texto sobre os fundos usados aqui:
-     CREAM/PLUM_DARK 16.6  CREAM/SURFACE 15.5  CREAM/ROSE_DEEP 6.9
-     MUTED/SURFACE    7.5  ROSE/SURFACE   6.4  ROSE_LIGHT/PLUM 10.1
+     CREAM/PLUM_DARK 16.8  CREAM/SURFACE 13.8  CREAM/ROSE_DEEP 5.3
+     MUTED/SURFACE    5.9  ROSE/SURFACE   5.7  ROSE_LIGHT/PLUM 8.4
    Todos acima de 4.5:1 (AA para corpo de texto).
 
-   Escrito para o Cinnamon 6.4 (trixie), nao use seletores de 6.6+.
+   Escrito para o Cinnamon 6.4 (trixie). O bloco appmenu-* e aditivo para o
+   6.6+; no 6.4 os seletores menu-* sao os que valem.
 
    Formas do shell (specs/shell.md do Roseus Design Pack, tokens/tokens.css):
 
@@ -1148,30 +1150,49 @@ StScrollBar StButton#hhandle {
 #notification {
   width: 34em;
   border-radius: 14px;
-  border: 1px solid rgba(@CREAM_RGB@, 0.10);
-  box-shadow: 0 14px 34px 2px rgba(@PLUM_DARK_RGB@, 0.60);
+  border: 1px solid @BORDER@;
+  box-shadow: 0 16px 40px 2px rgba(@PLUM_DARK_RGB@, 0.68);
   background-color: @SURFACE@;
   color: @CREAM@;
-  padding: 12px;
+  padding: 14px 14px 12px 14px;
   margin-from-right-edge-of-screen: 20px;
-  spacing-rows: 10px;
-  spacing-columns: 10px; }
+  spacing-rows: 12px;
+  spacing-columns: 12px; }
   #notification.multi-line-notification {
     padding-bottom: 12px;
     color: @CREAM@; }
   #notification-body {
-    spacing: 6px; }
+    spacing: 8px; }
+    #notification-body StLabel {
+      color: @CREAM@; }
   #notification-actions {
-    spacing: 12px; }
+    spacing: 8px;
+    border-top: 1px solid rgba(@CREAM_RGB@, 0.08);
+    padding-top: 10px; }
 
 .notification {
   color: @CREAM@; }
   .notification-with-image {
     min-height: 159px; }
   .notification-button {
-    padding: 6px 12px; }
+    padding: 6px 14px;
+    border-radius: 8px; }
+    .notification-button:hover {
+      border-color: rgba(@ROSE_RGB@, 0.45); }
   .notification-icon-button {
-    padding: 6px; }
+    padding: 6px;
+    border-radius: 9999px;
+    color: @MUTED@;
+    background-color: transparent;
+    border-color: transparent; }
+    .notification-icon-button:hover,
+    .notification-icon-button:focus {
+      color: @ROSE_LIGHT@;
+      background-color: rgba(@ROSE_RGB@, 0.14);
+      border-color: transparent; }
+    .notification-icon-button:active {
+      color: @CREAM@;
+      background-color: @ROSE_DEEP@; }
 
 /* --- OSD de teclas de midia ---------------------------------------------- */
 
@@ -1301,27 +1322,21 @@ StScrollBar StButton#hhandle {
   background-color: transparent;
   box-shadow: none; }
 
-.panel-top .workspace-switcher {
-  padding: 0 7px;
-  spacing: 5px;
-  background-color: rgba(16, 16, 20, 0.58);
-  border: 1px solid rgba(255, 255, 255, 0.17);
+/* Pill do applet central do painel superior (sino, workspace switcher etc.).
+   Antes esse tratamento estava preso ao workspace-switcher; agora vale para
+   qualquer applet do .panelCenter, que e onde o sino fica por padrao. */
+.panel-top .panelCenter .applet-box {
+  padding: 0 9px;
+  margin: 2px 0 3px 0;
+  background-color: rgba(@SURFACE_RGB@, 0.74);
+  border: 1px solid rgba(@CREAM_RGB@, 0.14);
   border-top-width: 0;
   border-radius: 0 0 10px 10px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28); }
-
-.panel-top .workspace-button,
-.panel-top .workspace-button:shaded {
-  width: 17px;
-  margin: 5px 0;
-  border-radius: 4px;
-  font-size: 9px;
-  color: @PLUM_DARK@;
-  background-color: rgb(255, 178, 36); }
-
-.panel-top .workspace-button:outlined {
-  color: white;
-  background-color: rgb(10, 107, 255); }
+  box-shadow: 0 6px 18px rgba(@PLUM_DARK_RGB@, 0.32); }
+  .panel-top .panelCenter .applet-box:hover,
+  .panel-top .panelCenter .applet-box:checked {
+    background-color: rgba(@ROSE_RGB@, 0.16);
+    border-color: rgba(@ROSE_RGB@, 0.42); }
 
 /* Dock inferior: capsula flutuante de 18px de raio. */
 .panel-bottom {
@@ -1348,89 +1363,175 @@ StScrollBar StButton#hhandle {
 #panel:highlight {
   background-color: rgba(@ROSE_DEEP_RGB@, 0.45); }
 
-/* --- Menu principal do Cinnamon ------------------------------------------ */
+/* --- Menu principal do Cinnamon (menu@cinnamon.org, 6.4) -----------------
+   O applet cria uma PopupMenu com a classe extra menu-background: o ator
+   externo (.menu.menu-background) fica transparente e a superficie real vem
+   do .popup-menu-content. O layout de 6.4 e:
+
+     .menu-applications-outer-box / .menu-applications-box
+       .menu-favorites-box      rail com favoritos e botoes de sistema
+       .menu-search-box         campo de busca
+       .menu-categories-box     categorias
+       .menu-applications-inner-box  lista de aplicativos
+       .menu-selected-app-box   rodape com titulo/descricao
+
+   Nao existem menu-main-box, menu-categories-applications-box nem wrappers
+   extras no 6.4: os seletores abaixo sao os que o applet realmente aplica. */
+
+.menu.menu-background {
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  box-shadow: none; }
+
+.menu-background .popup-menu-content {
+  padding: 0;
+  border-radius: 16px;
+  border: 1px solid @BORDER@;
+  background-color: @SURFACE@;
+  box-shadow: 0 18px 48px 2px rgba(@PLUM_DARK_RGB@, 0.72); }
+
+/* Rail esquerdo: favoritos em cima, botoes de sistema embaixo. */
+.menu-favorites-box {
+  min-width: 92px;
+  padding: 10px 8px;
+  spacing: 6px;
+  background-color: @SURFACE_ALT@;
+  border: none;
+  border-right: 1px solid rgba(@ROSE_RGB@, 0.14);
+  border-radius: 16px 0 0 16px; }
+
+.menu-favorites-button-selected,
+.menu-favorites-button {
+  padding: 8px;
+  spacing: 4px;
+  border-radius: 10px;
+  border: 1px solid transparent; }
+  .menu-favorites-button:hover,
+  .menu-favorites-button:focus {
+    background-color: rgba(@ROSE_RGB@, 0.10);
+    border-color: rgba(@ROSE_RGB@, 0.28); }
+  .menu-favorites-button:active,
+  .menu-favorites-button:selected,
+  .menu-favorites-button-selected {
+    background-color: rgba(@ROSE_RGB@, 0.18);
+    border-color: rgba(@ROSE_RGB@, 0.42); }
+
+.menu-categories-box {
+  padding: 6px 8px 8px 12px;
+  spacing: 2px; }
 
 .menu-category-button-greyed,
 .menu-category-button-selected,
 .menu-category-button,
 .menu-application-button-selected,
 .menu-application-button {
-  padding: 6px;
-  spacing: 4px;
-  border-radius: 6px;
+  padding: 7px 10px;
+  spacing: 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   color: @CREAM@; }
 
-.menu-favorites-box {
-  padding: 9px;
-  background-color: @SURFACE_ALT@;
-  border: 1px solid rgba(@CREAM_RGB@, 0.08);
-  border-radius: 10px; }
-
-.menu-favorites-button {
-  padding: 9px;
-  border-radius: 8px; }
-  .menu-favorites-button:hover {
-    background-color: rgba(@CREAM_RGB@, 0.10); }
-
-.menu-categories-box {
-  padding: 9px 24px; }
-
-.menu-applications-box {
-  padding: 9px; }
-
-.menu-applications-inner-box:ltr {
-  padding-left: 24px; }
-
-.menu-applications-inner-box:rtl {
-  padding-right: 24px; }
-
-.menu-application-button-label {
-  padding: 0; }
-
-.menu-application-button:hover {
-  background-color: rgba(@CREAM_RGB@, 0.08); }
-
-.menu-application-button:highlighted {
-  font-weight: bold; }
-
-.menu-application-button-selected {
-  background-color: @ROSE_DEEP@;
-  color: @CREAM@; }
-  .menu-application-button-selected:highlighted {
-    font-weight: bold; }
-
-.menu-category-button-label {
-  padding: 0; }
-
-.menu-category-button:hover {
-  background-color: rgba(@CREAM_RGB@, 0.08); }
+.menu-category-button {
+  color: @MUTED@; }
+  .menu-category-button StIcon {
+    color: @MUTED@; }
+  .menu-category-button:hover,
+  .menu-category-button:focus {
+    background-color: rgba(@CREAM_RGB@, 0.06);
+    border-color: rgba(@CREAM_RGB@, 0.08);
+    color: @CREAM@; }
+    .menu-category-button:hover StIcon,
+    .menu-category-button:focus StIcon {
+      color: @CREAM@; }
 
 .menu-category-button-selected {
-  background-color: @ROSE_DEEP@;
-  color: @CREAM@; }
+  background-color: rgba(@ROSE_RGB@, 0.16);
+  border-color: rgba(@ROSE_RGB@, 0.38);
+  color: @ROSE_LIGHT@;
+  font-weight: bold; }
+  .menu-category-button-selected StIcon {
+    color: @ROSE@; }
 
 .menu-category-button-greyed {
-  color: rgba(@MUTED_RGB@, 0.6);
+  color: rgba(@MUTED_RGB@, 0.55);
   font-style: italic; }
   .menu-category-button-greyed StIcon {
     opacity: 0.5; }
 
-.menu-selected-app-box {
-  padding-right: 24px;
-  padding-left: 24px;
-  text-align: right; }
+.menu-category-button-label,
+.menu-application-button-label {
+  padding: 0; }
 
-.menu-selected-app-title {
+/* Lista de aplicativos. */
+.menu-applications-box {
+  padding: 0; }
+
+.menu-applications-outer-box {
+  padding: 0; }
+
+.menu-applications-inner-box:ltr {
+  padding: 4px 10px 8px 12px; }
+
+.menu-applications-inner-box:rtl {
+  padding: 4px 12px 8px 10px; }
+
+.menu-applications-inner-box {
+  spacing: 2px; }
+
+.menu-applications-scrollbox {
+  padding: 0; }
+
+.menu-application-button {
+  color: @CREAM@; }
+  .menu-application-button:hover,
+  .menu-application-button:focus {
+    background-color: rgba(@CREAM_RGB@, 0.06);
+    border-color: rgba(@CREAM_RGB@, 0.08); }
+  .menu-application-button:highlighted {
+    color: @ROSE_LIGHT@;
+    font-weight: bold; }
+
+.menu-application-button-selected {
+  background-color: rgba(@ROSE_RGB@, 0.16);
+  border-color: rgba(@ROSE_RGB@, 0.38);
   color: @ROSE_LIGHT@; }
+  .menu-application-button-selected:hover,
+  .menu-application-button-selected:focus {
+    background-color: rgba(@ROSE_RGB@, 0.22); }
+  .menu-application-button-selected:highlighted {
+    color: @ROSE_LIGHT@;
+    font-weight: bold; }
 
-.menu-selected-app-description {
-  color: @MUTED@; }
-
+/* Busca. */
 .menu-search-box {
-  padding: 0 0 6px 9px; }
+  padding: 12px 14px 6px 14px;
+  spacing: 8px; }
+
+.menu-search-box #menu-search-entry {
+  min-height: 26px;
+  padding: 5px 12px;
+  border-radius: 10px; }
+  .menu-search-box #menu-search-entry:focus {
+    border-color: @ROSE@;
+    box-shadow: inset 0 0 0 1px rgba(@ROSE_RGB@, 0.22); }
 
 .menu-search-entry-icon {
   icon-size: 1.091em;
+  color: @ROSE@; }
+
+/* Rodape com o aplicativo em foco. */
+.menu-selected-app-box {
+  padding: 10px 16px 12px 16px;
+  spacing: 2px;
+  text-align: left;
+  border-top: 1px solid rgba(@CREAM_RGB@, 0.08); }
+
+.menu-selected-app-title {
+  color: @ROSE_LIGHT@;
+  font-weight: bold; }
+
+.menu-selected-app-description {
   color: @MUTED@; }
 
 /* --- Controles (checkbox, radio, switch) --------------------------------- */
@@ -1440,7 +1541,8 @@ StScrollBar StButton#hhandle {
    acima. A partir do 6.6 o applet de menu passou a usar appmenu-*. As regras
    abaixo sao aditivas: no 6.4 nenhum ator tem essas classes e elas nao fazem
    efeito; no 6.6 elas evitam que o menu caia no cinza do tema padrao. Nenhum
-   seletor daqui substitui os menu-* — os dois conjuntos convivem. */
+   seletor daqui substitui os menu-* — os dois conjuntos convivem e seguem a
+   mesma linguagem visual (rail grafite, hover neutro, selecao rosa). */
 
 .appmenu-category-button-greyed,
 .appmenu-category-button-selected,
@@ -1448,40 +1550,50 @@ StScrollBar StButton#hhandle {
 .appmenu-application-button-selected,
 .appmenu-application-button,
 .appmenu-sidebar-button {
-  padding: 6px;
-  spacing: 4px;
-  border-radius: 6px;
+  padding: 7px 10px;
+  spacing: 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   color: @CREAM@; }
 
 .appmenu-background .popup-menu-content {
   padding: 0;
+  border-radius: 16px;
+  border: 1px solid @BORDER@;
   background-color: @SURFACE@;
-  border: 1px solid @BORDER@; }
+  box-shadow: 0 18px 48px 2px rgba(@PLUM_DARK_RGB@, 0.72); }
 
 .appmenu-main-box {
-  spacing: 10px; }
+  spacing: 0; }
 
 .appmenu-right-box {
-  spacing: 5px;
-  padding: 10px; }
+  spacing: 6px;
+  padding: 12px 14px; }
 
 .appmenu-categories-applications-box {
-  spacing: 15px; }
+  spacing: 12px; }
   .appmenu-categories-applications-box:top {
-    padding-top: 5px; }
+    padding-top: 4px; }
 
 .appmenu-applications-box {
-  padding-right: 5px; }
+  spacing: 2px;
+  padding-right: 6px; }
 
 .appmenu-search-box {
-  spacing: 10px; }
+  spacing: 8px; }
+
+.appmenu-search-box #menu-search-entry,
+.appmenu-search-box #appmenu-search-entry {
+  min-height: 26px;
+  padding: 5px 12px;
+  border-radius: 10px; }
 
 .appmenu-sidebar {
-  padding: 10px 0;
+  padding: 12px 8px;
+  spacing: 6px;
   background-color: @SURFACE_ALT@;
-  border-radius: 12px 0 0 12px;
-  border-right-width: 1px;
-  border-color: @BORDER@; }
+  border-right: 1px solid rgba(@ROSE_RGB@, 0.14);
+  border-radius: 16px 0 0 16px; }
   .appmenu-sidebar .appmenu-system-button {
     background-color: @FIELD@; }
     .appmenu-sidebar .appmenu-system-button-lock:hover,
@@ -1493,14 +1605,21 @@ StScrollBar StButton#hhandle {
       background-color: @ACCENT_HOVER@; }
 
 .appmenu-system-box {
-  spacing: 10px; }
+  spacing: 8px; }
 
 .appmenu-sidebar-button {
-  padding: 3px 6px;
-  margin: 0 10px; }
-  .appmenu-sidebar-button:hover {
-    background-color: rgba(@CREAM_RGB@, 0.08);
-    border-color: rgba(@CREAM_RGB@, 0.10); }
+  margin: 0 6px;
+  color: @MUTED@; }
+  .appmenu-sidebar-button:hover,
+  .appmenu-sidebar-button:focus {
+    background-color: rgba(@CREAM_RGB@, 0.06);
+    border-color: rgba(@CREAM_RGB@, 0.08);
+    color: @CREAM@; }
+  .appmenu-sidebar-button-selected {
+    background-color: rgba(@ROSE_RGB@, 0.16);
+    border-color: rgba(@ROSE_RGB@, 0.38);
+    color: @ROSE_LIGHT@;
+    font-weight: bold; }
 
 .appmenu-system-button {
   padding: 8.4px;
@@ -1521,34 +1640,57 @@ StScrollBar StButton#hhandle {
 .appmenu-application-button-description {
   color: @MUTED@; }
 
-.appmenu-application-button:highlighted {
-  font-weight: bold; }
+.appmenu-application-button {
+  color: @CREAM@; }
+  .appmenu-application-button:hover,
+  .appmenu-application-button:focus {
+    background-color: rgba(@CREAM_RGB@, 0.06);
+    border-color: rgba(@CREAM_RGB@, 0.08); }
+  .appmenu-application-button:highlighted {
+    color: @ROSE_LIGHT@;
+    font-weight: bold; }
 
 .appmenu-application-button-selected {
-  background-color: @ROSE_DEEP@;
-  color: @CREAM@; }
+  background-color: rgba(@ROSE_RGB@, 0.16);
+  border-color: rgba(@ROSE_RGB@, 0.38);
+  color: @ROSE_LIGHT@; }
+  .appmenu-application-button-selected:hover,
+  .appmenu-application-button-selected:focus {
+    background-color: rgba(@ROSE_RGB@, 0.22); }
   .appmenu-application-button-selected:highlighted {
+    color: @ROSE_LIGHT@;
     font-weight: bold; }
 
 .appmenu-category-button-label {
   padding: 0; }
 
-.appmenu-category-button:hover {
-  background-color: rgba(@CREAM_RGB@, 0.08); }
+.appmenu-category-button {
+  color: @MUTED@; }
+  .appmenu-category-button StIcon {
+    color: @MUTED@; }
+  .appmenu-category-button:hover,
+  .appmenu-category-button:focus {
+    background-color: rgba(@CREAM_RGB@, 0.06);
+    border-color: rgba(@CREAM_RGB@, 0.08);
+    color: @CREAM@; }
 
 .appmenu-category-button-selected {
-  background-color: @ROSE_DEEP@;
-  color: @CREAM@; }
+  background-color: rgba(@ROSE_RGB@, 0.16);
+  border-color: rgba(@ROSE_RGB@, 0.38);
+  color: @ROSE_LIGHT@;
+  font-weight: bold; }
+  .appmenu-category-button-selected StIcon {
+    color: @ROSE@; }
 
 .appmenu-category-button-greyed {
-  color: rgba(@MUTED_RGB@, 0.6);
+  color: rgba(@MUTED_RGB@, 0.55);
   font-style: italic; }
   .appmenu-category-button-greyed StIcon {
     opacity: 0.5; }
 
 .appmenu-search-entry-icon {
   icon-size: 1.091em;
-  color: @MUTED@; }
+  color: @ROSE@; }
 
 .toggle-switch {
   height: 26px;

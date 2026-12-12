@@ -22,23 +22,25 @@ ROOT = Path(__file__).resolve().parent.parent
 THEME = ROOT / "overlay/includes.chroot/usr/share/themes/Roseus"
 ASSETS_SCRIPT = ROOT / "resources/theme/gen-theme-assets.py"
 
-# --- tokens escuros (nomes legados do template) ------------------
-PLUM_DARK = "#0e0e10"
-PLUM = "#232428"
-ROSE_DEEP = "#155bb4"
-ROSE = "#ff6a2b"
-ROSE_LIGHT = "#ff8a57"
-CREAM = "#f2f3f5"
-MUTED = "#9a9ca3"
+# --- tokens escuros: grafite com acento rosa (#e978a0) -----------
+# ROSE e o acento de marca; ROSE_DEEP e a versao escura usada como fundo de
+# selecao (CREAM sobre ele fica em 5.3:1). Nao ha laranja na paleta.
+PLUM_DARK = "#101114"
+PLUM = "#1b1d21"
+ROSE_DEEP = "#a83e63"
+ROSE = "#e978a0"
+ROSE_LIGHT = "#f2a0ba"
+CREAM = "#f4f1f3"
+MUTED = "#9aa0aa"
 
 # --- superficies, bordas e estados ----------------------------
-SURFACE = "#24262a"
-SURFACE_ALT = "#34363b"
-FIELD = "#303238"
-BORDER = "#3b3e45"
-BORDER_STRONG = "#55575e"
-ACCENT_HOVER = "#1469cb"
-ACCENT_ACTIVE = "#114989"
+SURFACE = "#222429"
+SURFACE_ALT = "#292c32"
+FIELD = "#2e3137"
+BORDER = "#443a40"
+BORDER_STRONG = "#5d4a54"
+ACCENT_HOVER = "#b8456e"
+ACCENT_ACTIVE = "#8e3454"
 
 INDEX_THEME = """\
 [Desktop Entry]

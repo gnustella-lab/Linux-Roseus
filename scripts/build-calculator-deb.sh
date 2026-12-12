@@ -88,6 +88,9 @@ APP_VER="$(sed -n 's/^version = "\(.*\)"$/\1/p' "$CALC_TOML" | head -1)"
 STAGE2="$(mktemp -d)"
 trap 'rm -rf "$STAGE2"' EXIT
 dpkg-deb -R "$DEB_SAIDA" "$STAGE2/pkg"
+desktop="$STAGE2/pkg/usr/share/applications/org.roseus.Calculator.desktop"
+sed -i 's/^Icon=@app_id@$/Icon=org.roseus.Calculator/' "$desktop"
+grep -qx 'Icon=org.roseus.Calculator' "$desktop" || { echo 'erro: Icon inválido na calculadora' >&2; exit 1; }
 mkdir -p "$STAGE2/pkg/usr/share/roseus-calculator"
 printf '%s\n' "$APP_VER" > "$STAGE2/pkg/usr/share/roseus-calculator/version"
 rm -f "$DEB_SAIDA"

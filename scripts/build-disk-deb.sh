@@ -85,6 +85,9 @@ if [ "$SKIP_BUILD" -eq 0 ]; then
 		cd "$SRC"
 		CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}" \
 			cargo ${TOOLCHAIN:+"$TOOLCHAIN"} build --release --locked
+		if [ "${GITHUB_ACTIONS:-}" = true ]; then
+			cargo ${TOOLCHAIN:+"$TOOLCHAIN"} test --release --locked
+		fi
 	)
 fi
 

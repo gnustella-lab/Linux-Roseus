@@ -5,12 +5,12 @@
       <stop offset="1" stop-color="#08080A"/>
     </linearGradient>
     <linearGradient id="petal" x1="0" y1="0" x2=".5" y2="1">
-      <stop offset="0" stop-color="#FF8A4D"/>
-      <stop offset="1" stop-color="#F25A1D"/>
+      <stop offset="0" stop-color="#FFACCA"/>
+      <stop offset="1" stop-color="#CD427E"/>
     </linearGradient>
     <linearGradient id="petalIn" x1="0" y1="0" x2=".5" y2="1">
-      <stop offset="0" stop-color="#FFA46B"/>
-      <stop offset="1" stop-color="#FF6A2B"/>
+      <stop offset="0" stop-color="#FFD3E3"/>
+      <stop offset="1" stop-color="#E978A0"/>
     </linearGradient>
     <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFFFFF" stop-opacity=".14"/>
@@ -33,5 +33,5 @@
     <path d="M48 51C40 46 38 36 48 26C58 36 56 46 48 51Z" transform="rotate(252 48 51)"/>
     <path d="M48 51C40 46 38 36 48 26C58 36 56 46 48 51Z" transform="rotate(324 48 51)"/>
   </g>
-  <circle cx="48" cy="51" r="3.6" fill="#E9501C"/>
+  <circle cx="48" cy="51" r="3.6" fill="#BB316E"/>
 </svg>

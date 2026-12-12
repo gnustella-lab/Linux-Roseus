@@ -240,12 +240,13 @@ def make_welcome(size: tuple[int, int] = (800, 450)) -> Image.Image:
     margin = round(width * 0.07)
     y = round(height * 0.31)
     title = font(FONT_BOLD, round(height * 0.16))
-    draw.text((margin, y), 'roseus', font=title, fill='#fbf8f2')
-    draw.text((margin + draw.textlength('roseus', font=title), y), '.', font=title, fill='#ff6a2b')
+    draw.text((margin, y), 'r', font=title, fill='#e978a0')
+    offset = draw.textlength('roseus', font=title) - draw.textlength('oseus', font=title)
+    draw.text((margin + offset, y), 'oseus', font=title, fill='#fbf8f2')
     draw.text((margin, height * 0.54), 'Seu computador, tranquilo de novo.',
               font=font(FONT_REGULAR, round(height * 0.045)), fill='#f7f3ed')
     draw.text((margin, height * 0.64), 'Debian trixie · Cinnamon',
-              font=font(FONT_REGULAR, round(height * 0.032)), fill='#ff8a57')
+              font=font(FONT_REGULAR, round(height * 0.032)), fill='#f4a9c6')
     return img
 
 
