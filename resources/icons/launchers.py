@@ -138,6 +138,8 @@ def tile(color, name):
     paths = ''.join(f'<path d="{path.attrib["d"]}"/>' for path in src.findall('{*}path'))
     if not paths:
         raise ValueError(name)
+    if name == 'folder' and color == 'rose':
+        paths += '<circle cx="15" cy="14" r="2.4" fill="#e978a0"/>'
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
   <defs><linearGradient id="bg" x2=".22" y2="1">
     <stop stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/>
@@ -157,6 +159,20 @@ def designs():
         yield names, tile(color, source)
 
 
+def system_designs():
+    # Também cobrir aliases de outros desktops e tamanhos de fallback do GTK.
+    mapping = Path(__file__).with_name('system-icons.txt')
+    for row in mapping.read_text().splitlines():
+        if not row or row.startswith('#'):
+            continue
+        color, source, names = row.split(maxsplit=2)
+        if color == 'pack':
+            svg = (PACK / f'{source}.svg').read_text()
+        else:
+            svg = tile(color, source)
+        yield names, svg
+
+
 def install(theme):
     target = theme / 'apps/scalable'
     target.mkdir(parents=True, exist_ok=True)
@@ -167,29 +183,41 @@ def install(theme):
             if name in icons:
                 raise ValueError(f'Ícone duplicado: {name}')
             icons[name] = svg
+    launchers = set(icons)
+    for names, svg in system_designs():
+        ET.fromstring(svg)
+        for name in names.split():
+            if name in icons:
+                raise ValueError(f'Ícone duplicado: {name}')
+            icons[name] = svg
     # O GTK prefere uma imagem do tamanho exato ao SVG escalável. Redirecionar
     # também os tamanhos fixos conserva os aliases antigos sem exibir Mint-Y.
     rendered = {}
     for path in theme.glob('*/*/*'):
-        if path.parent == target or path.suffix not in ('.png', '.svg') or path.stem not in icons:
+        if path.suffix not in ('.png', '.svg') or '-symbolic' in path.stem:
+            continue
+        if path.stem not in icons:
+            raise ValueError(f'Ícone sem desenho Roseus: {path}')
+        if path.parent == target and path.stem in launchers:
             continue
         path.unlink()
         if path.suffix == '.svg':
-            path.symlink_to(f'../../apps/scalable/{path.stem}.svg')
+            path.write_text(icons[path.stem])
         else:
-            size = path.parent.name.split('@')[0]
+            size = str(int(path.parent.name.split('@')[0]) * (2 if '@2x' in path.parent.name else 1))
             key = (icons[path.stem], size)
             if key not in rendered:
                 rendered[key] = subprocess.check_output(
                     ['rsvg-convert', '--width', size, '--height', size], input=key[0].encode())
             path.write_bytes(rendered[key])
-    for name, svg in icons.items():
+    for name in sorted(launchers):
+        svg = icons[name]
         path = target / f'{name}.svg'
         path.unlink(missing_ok=True)  # pode ser um alias do tema base
         path.write_text(svg)
     shutil.copyfile(FLUENT / 'LICENSE', theme / 'LICENSE-Fluent')
     (theme / 'icon-theme.cache').unlink(missing_ok=True)
-    print(f'Roseus: {len(icons)} nomes de ícones em {target}')
+    print(f'Roseus: {len(icons)} nomes de ícones em {theme}')
 
 
 if __name__ == '__main__':

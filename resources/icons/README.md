@@ -8,6 +8,17 @@ Nada aqui é editado à mão: a árvore é gerada por `generate.py` a partir do
 `.deb` da base. O que está versionado no repositório é o gerador, os SVGs dos
 ícones próprios (`src/`) e a árvore gerada (necessária para o build da ISO).
 
+## Ícones do sistema na ISO
+
+Em `auto/config`, `launchers.py` aplica o acabamento Roseus à cópia da árvore
+usada pelo live-build. Para adicionar um nome, use `APPS` ou `TILES` para
+lançadores e `system-icons.txt` para os demais. Cada linha desse arquivo
+contém a cor e o glifo Fluent, ou `pack` e o nome de um SVG de `src/pack/`,
+seguidos pelos nomes que compartilham esse desenho.
+
+A mesma fonte produz as variantes PNG, SVG e HiDPI. Os nomes simbólicos
+continuam monocromáticos para respeitar a cor de texto dos controles.
+
 ## A camada Fluent
 
 Por cima da base, `generate-fluent.py` reescreve os ícones mais visíveis
