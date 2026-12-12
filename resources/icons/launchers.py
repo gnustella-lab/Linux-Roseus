@@ -24,9 +24,9 @@ APPS = {
     'pdf': 'org.gnome.Evince evince document-print-preview',
     'store-system': 'synaptic system-software-install',
     'shield': 'gufw security-medium',
-    'audio': 'multimedia-volume-control org.pulseaudio.pavucontrol pavucontrol cs-sound',
-    'bluetooth': 'blueman blueman-manager blueman-device',
-    'network': 'preferences-system-network cs-network nm-connection-editor',
+    'audio': 'multimedia-volume-control org.pulseaudio.pavucontrol pavucontrol',
+    'bluetooth': 'blueman blueman-manager',
+    'network': 'preferences-system-network nm-connection-editor',
     'filer': 'nemo system-file-manager',
     'settings': 'cinnamon-settings preferences-desktop',
     'terminal': 'org.gnome.Terminal gnome-terminal utilities-terminal org.gnome.Terminal.Preferences',
@@ -46,7 +46,10 @@ COLORS = {
 # (cor, nome do glifo, nomes pedidos pelo Cinnamon e pelos aplicativos)
 TILES = '''
 rose arrow_download calamares install-roseus
-ink desktop virt-manager
+blue usb_stick blueman-device
+blue wifi_1 cs-network
+plum headphones cs-sound
+sky server virt-manager
 plum server qemu
 teal hard_drive org.gnome.DiskUtility gnome-disks
 plum grid gparted
@@ -61,13 +64,14 @@ ink code zutty
 plum video mpv
 plum server libreoffice-base
 leaf grid libreoffice-calc
-rose paint_brush libreoffice-draw
+ruby pen libreoffice-draw
 ruby desktop libreoffice-impress
 ink number_symbol_square libreoffice-math
 sky document libreoffice-startcenter libreoffice-main
 blue question_circle org.gnome.Yelp yelp
 ink lock_closed lightdm-settings
-blue settings preferences-system systemsettings kdesystemsettings
+blue settings preferences-system systemsettings
+plum settings kdesystemsettings
 rose color cs-color
 sky desktop cs-display
 ink keyboard_mouse cinnamon-virtual-keyboard
@@ -94,7 +98,8 @@ plum shield cs-privacy
 ink sleep cs-screensaver
 sky power cs-startup-programs
 rose paint_brush cs-themes
-teal color preferences-desktop-theme qt5ct qt6ct
+teal color preferences-desktop-theme qt5ct
+leaf paint_brush qt6ct
 teal grid cs-tiling
 blue person cs-universal-access preferences-desktop-accessibility
 rose person cs-user preferences-desktop-personal
@@ -102,7 +107,8 @@ plum people system-users preferences-system-users
 blue square_multiple cs-windows
 plum square_multiple cs-workspaces
 ink pen cs-tablet
-ink wrench applications-accessories preferences-desktop-peripherals
+ink wrench applications-accessories
+blue plug_connected preferences-desktop-peripherals
 blue code applications-development
 teal book applications-education
 plum games applications-games
@@ -110,7 +116,17 @@ rose image applications-graphics
 sky globe applications-internet map-globe
 ruby music_note_2 applications-multimedia
 blue briefcase applications-office
-plum apps applications-other preferences-other
+plum apps applications-other
+ink server preferences-other
+rose grid roseus-menu-applications
+teal paint_brush roseus-look-and-feel
+rose settings roseus-preferences
+ink shield roseus-administration
+sky settings roseus-system
+sky wifi_1 roseus-connections
+plum person roseus-personal
+teal hand_right roseus-accessibility
+rose wrench roseus-control-center
 leaf beaker applications-science
 ink settings applications-system
 '''

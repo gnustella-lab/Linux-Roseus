@@ -16,19 +16,47 @@ new = old.replace('Icon=@app_id@', 'Icon=org.roseus.Calculator')
 if new != old:
     calculator.write_text(new)
 
+# Em X-Cinnamon só kdesystemsettings aparece; systemsettings é exclusivo
+# do KDE. Preservar OnlyShowIn/NotShowIn e as ações secundárias do KDE.
+overrides = {
+    'kdesystemsettings.desktop': 'kdesystemsettings',
+    'qt6ct.desktop': 'qt6ct',
+    'cinnamon-menu-applications.directory': 'roseus-menu-applications',
+    'cinnamon-look-and-feel.directory': 'roseus-look-and-feel',
+    'cinnamon-settings.directory': 'roseus-preferences',
+    'cinnamon-settings-system.directory': 'roseus-administration',
+    'cinnamon-system.directory': 'roseus-system',
+    'cinnamon-internet-and-network.directory': 'roseus-connections',
+    'cinnamon-personal.directory': 'roseus-personal',
+    'cinnamon-utility-accessibility.directory': 'roseus-accessibility',
+    'cinnamon-c.directory': 'roseus-control-center',
+}
 missing = []
+seen = {}
 count = 0
 for folder, pattern in [('applications', '*.desktop'), ('desktop-directories', 'cinnamon-*.directory')]:
     for file in sorted((share / folder).glob(pattern)):
         desktop = RawConfigParser(strict=False, delimiters=('=',))
         desktop.optionxform = str
-        desktop.read(file, encoding='utf-8')
+        desktop.read_string(file.read_text())
         entry = desktop['Desktop Entry']
+        if file.name == 'calamares.desktop' and (apps / 'install-roseus.desktop').is_file():
+            entry['NoDisplay'] = 'true'
+        elif file.name in overrides:
+            entry['Icon'] = overrides[file.name]
+        if file.name in overrides or file.name == 'calamares.desktop':
+            with file.open('w') as stream:
+                desktop.write(stream, space_around_delimiters=False)
         if any(entry.getboolean(flag, fallback=False) for flag in ('NoDisplay', 'Hidden')):
             continue
         name = entry.get('Icon', '')
         if not name or '/' in name or not (icons / (name + '.svg')).is_file():
             missing.append(f'{file.name}: Icon={name}')
+        else:
+            svg = (icons / (name + '.svg')).read_bytes()
+            if svg in seen:
+                raise SystemExit(f'Ícone repetido: {file.name} e {seen[svg]}')
+            seen[svg] = file.name
         count += 1
 if missing:
     raise SystemExit('Faltam ícones em resources/icons/launchers.py:\n' + '\n'.join(missing))
