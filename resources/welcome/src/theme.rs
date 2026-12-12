@@ -1,15 +1,14 @@
 // Paleta Roseus aplicada por CSS provider (não widget por widget).
 //
 // Bloco de tokens canônico: mantenha idêntico em resources/disk, monitor e
-// welcome (src/theme.rs). São três pacotes Cargo independentes, então o CSS
-// é replicado em vez de importado; só as regras específicas de cada app
-// mudam no fim do arquivo.
+// welcome (src/theme.rs). São pacotes Cargo independentes, então o CSS é
+// replicado em vez de importado; só as regras específicas de cada app mudam
+// no fim do arquivo.
 //
-// Cores do wallpaper Roseus Seda: o rosa #e978a0, ameixa e superfícies
-// escuras. O libadwaita 1.5 aceita os named colors do GTK4: definir
-// @define-color antes das regras faz @accent_bg_color, @window_bg_color etc.
-// apontarem para a paleta da distro em qualquer widget, inclusive nos que
-// vêm de bibliotecas.
+// Identidade premium da 0.4.0: grafite #24262a, rosa #e978a0 e tinta #0e0e10.
+// O rosa é acento, nunca fundo de texto corrido; a tinta aparece nos botões
+// de destaque e no wordmark. Inter na interface, JetBrains Mono em dados
+// técnicos (kernel, memória, comandos e atalhos).
 use gtk::gdk;
 use libadwaita as adw;
 
@@ -89,84 +88,113 @@ const CSS: &str = r#"
 @define-color shade_color              rgba(0, 0, 0, 0.32);
 @define-color scrollbar_outline_color  rgba(0, 0, 0, 0.5);
 
-/* Inter em toda a interface, como no pack; JetBrains Mono nas saídas. */
+/* Tokens específicos do welcome. */
+@define-color WELCOME_BOTTOM #1e2024;
+@define-color WELCOME_DIAG   #141518;
+
+/* Inter em toda a interface, como no pack; JetBrains Mono nos dados. */
 window {
   font-family: "Inter", "Cantarell", sans-serif;
+  background-color: @BG_WINDOW;
+  color: @TEXT;
+}
+
+headerbar {
+  background-color: @BG_CHROME;
+  border-bottom: 1px solid alpha(@TEXT, 0.07);
+  box-shadow: none;
+}
+
+.bottom-bar {
+  background-color: @WELCOME_BOTTOM;
+  border-top: 1px solid alpha(@TEXT, 0.08);
+  padding: 2px 8px 6px 8px;
 }
 
 /* ---- marca ---------------------------------------------------------- */
-/* A inicial recebe o rosa via markup. */
-.wordmark { font-weight: 700; color: @CREAM; }
-.wordmark-sidebar { font-size: 1.5em; }
-.wordmark-hero { font-size: 2.3em; }
+.wordmark { font-weight: 800; color: @CREAM; }
+.wordmark-header { font-size: 1.06em; }
+.wordmark-hero { font-size: 2.9em; }
 .wordmark-about { font-size: 2.4em; }
-.brand-tagline { color: @TEXT_3; font-size: 0.84em; }
+.brand-tagline { color: @TEXT_3; font-size: 0.76em; }
 
-/* Barra de progresso fina, no rosa da marca. */
-progressbar > trough {
-  background-color: @BG_FIELD;
+.header-brand { padding: 2px 4px; }
+
+.brand-mark {
+  background-image: linear-gradient(145deg, #34363c 0%, #17181b 100%);
+  border: 1px solid alpha(@ROSE, 0.48);
+  border-radius: 9px;
+  min-width: 30px;
+  min-height: 30px;
+}
+.brand-mark-letter {
+  color: @ROSE;
+  font-size: 1.12em;
+  font-weight: 800;
+}
+
+.emblem {
+  background-image: linear-gradient(145deg, #2d2f34 0%, #191a1d 100%);
+  border: 1px solid alpha(@ROSE, 0.34);
   border-radius: 999px;
-  min-height: 6px;
+  min-width: 104px;
+  min-height: 104px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
-progressbar > trough > progress {
-  background-color: @ACCENT;
-  border-radius: 999px;
+.emblem-letter {
+  color: @ROSE;
+  font-size: 2.6em;
+  font-weight: 800;
 }
-
-/* ---- barra lateral -------------------------------------------------- */
-.sidebar-brand { padding: 4px 6px 12px 6px; }
-
-list.navigation-sidebar {
-  background: transparent;
-  padding: 6px 8px;
-}
-list.navigation-sidebar > row {
-  border-radius: 10px;
-  margin: 1px 0;
-  color: @TEXT_2;
-  transition: background-color 120ms ease, color 120ms ease;
-}
-list.navigation-sidebar > row:hover {
-  background-color: alpha(@ROSE, 0.10);
-  color: @TEXT;
-}
-list.navigation-sidebar > row:selected {
-  background-color: alpha(@ROSE, 0.16);
-  color: @CREAM;
-  box-shadow: inset 3px 0 0 @ROSE;
-}
-list.navigation-sidebar > row:selected label { font-weight: 600; }
 
 /* ---- cabeçalho das páginas ----------------------------------------- */
-.page-title { font-size: 1.9em; font-weight: 800; color: @TEXT; }
-.page-subtitle { color: @TEXT_2; font-size: 1.02em; }
+.eyebrow {
+  color: @ROSE_SOFT;
+  font-size: 0.74em;
+  font-weight: 700;
+}
+.page-title { font-size: 1.85em; font-weight: 800; color: @TEXT; }
+.page-subtitle { color: @TEXT_2; font-size: 1.0em; }
 .section-title { font-weight: 700; color: @CREAM; }
-.footer { color: @TEXT_3; font-size: 0.86em; }
+.footer { color: @TEXT_3; font-size: 0.85em; }
 .mono { font-family: "JetBrains Mono", "Fira Code", monospace; font-size: 0.88em; }
 .dim { color: @TEXT_2; }
 
-/* ---- cartão de apresentação (Início) -------------------------------- */
+/* ---- cartão de apresentação ---------------------------------------- */
 .hero {
-  background-image: linear-gradient(135deg, #2b2d32 0%, #24262a 58%, #2b2228 100%);
-  border: 1px solid alpha(@ROSE, 0.20);
-  border-radius: 16px;
+  background-image: linear-gradient(135deg, #2a2c31 0%, #24262a 55%, #2b2228 100%);
+  border: 1px solid alpha(@ROSE, 0.22);
+  border-radius: 18px;
   padding: 26px 28px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
 }
-.hero-title { font-size: 1.85em; font-weight: 800; color: @TEXT; }
-.hero-sub { color: @ROSE_SOFT; font-size: 1.04em; }
+.hero-title { font-size: 1.7em; font-weight: 800; color: @TEXT; }
+.hero-sub { color: @ROSE_SOFT; font-size: 1.0em; }
 .hero-body { color: @TEXT_2; }
 
-/* ---- pílulas de versão ---------------------------------------------- */
+/* ---- pílulas -------------------------------------------------------- */
 .pill {
   background-color: alpha(@ROSE, 0.14);
   color: @ROSE_SOFT;
   border-radius: 999px;
   padding: 3px 11px;
-  font-size: 0.84em;
+  font-size: 0.82em;
   font-weight: 600;
 }
+.pill.ok {
+  background-color: alpha(@GREEN, 0.13);
+  color: @GREEN;
+}
+.pill.warn {
+  background-color: alpha(@AMBER, 0.13);
+  color: @AMBER;
+}
+.pill.muted {
+  background-color: alpha(@TEXT, 0.07);
+  color: @TEXT_2;
+}
 
-/* ---- botões de destaque --------------------------------------------- */
+/* ---- botões de destaque -------------------------------------------- */
 button.suggested-action {
   background-image: none;
   background-color: @ROSE;
@@ -179,32 +207,121 @@ button.suggested-action:hover {
   color: @INK;
 }
 
-/* ---- blocos de saída de diagnóstico --------------------------------- */
-textview.diag, .diag-frame {
-  background-color: #17181b;
+button.quick {
+  background-image: none;
+  background-color: alpha(@TEXT, 0.035);
+  border: 1px solid alpha(@TEXT, 0.08);
+  border-radius: 14px;
+  padding: 15px 16px;
   color: @TEXT;
+}
+button.quick:hover {
+  background-color: alpha(@ROSE, 0.08);
+  border-color: alpha(@ROSE, 0.34);
+}
+button.quick:active {
+  background-color: alpha(@ROSE, 0.13);
+}
+.quick-title { font-weight: 700; color: @CREAM; }
+.quick-desc { color: @TEXT_2; font-size: 0.88em; }
+
+/* ---- métricas do sistema ------------------------------------------- */
+.metric {
+  background-color: alpha(@TEXT, 0.035);
+  border: 1px solid alpha(@TEXT, 0.07);
+  border-radius: 12px;
+  padding: 11px 13px;
+}
+.metric-value {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.98em;
+  font-weight: 600;
+  color: @CREAM;
+}
+.metric-label { color: @TEXT_3; font-size: 0.76em; }
+
+/* ---- cartões de aplicativos ---------------------------------------- */
+flowbox, flowboxchild { background: transparent; }
+flowboxchild { padding: 0; }
+
+.app-card {
+  background-color: alpha(@TEXT, 0.035);
+  border: 1px solid alpha(@TEXT, 0.08);
+  border-radius: 14px;
+  padding: 14px 15px;
+}
+.app-card:hover {
+  background-color: alpha(@ROSE, 0.06);
+  border-color: alpha(@ROSE, 0.30);
+}
+.app-name { font-weight: 700; color: @CREAM; }
+.app-desc { color: @TEXT_2; font-size: 0.88em; }
+.app-avatar {
+  background-color: alpha(@ROSE, 0.14);
+  color: @ROSE_SOFT;
+  border-radius: 10px;
+  font-size: 1.0em;
+  font-weight: 700;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+/* ---- avisos --------------------------------------------------------- */
+.notice {
+  background-color: alpha(@ROSE, 0.07);
+  border: 1px solid alpha(@ROSE, 0.18);
+  border-radius: 11px;
+  padding: 11px 13px;
+}
+.notice-text { color: @TEXT_2; }
+.notice-icon { color: @ROSE_SOFT; }
+
+/* ---- blocos de saída de diagnóstico -------------------------------- */
+textview.diag, textview.diag text {
+  background-color: @WELCOME_DIAG;
+  color: #e8eaee;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.86em;
+}
+.diag-frame {
+  background-color: @WELCOME_DIAG;
   border-radius: 10px;
   border: 1px solid alpha(@ROSE, 0.16);
+  padding: 2px;
 }
-.diag-frame { padding: 10px 12px; }
 
-/* ---- tabela de atalhos ---------------------------------------------- */
-.shortcut-row { padding: 7px 2px; }
-.shortcut-key {
+/* ---- tabela de atalhos --------------------------------------------- */
+.shortcut-row { padding: 5px 2px; }
+.kbd {
   background-color: alpha(@TEXT, 0.06);
   border: 1px solid alpha(@TEXT, 0.12);
   border-radius: 6px;
   padding: 2px 8px;
   font-family: "JetBrains Mono", "Fira Code", monospace;
-  font-size: 0.86em;
+  font-size: 0.84em;
   color: @ROSE_SOFT;
 }
 .shortcut-desc { color: @TEXT; }
 
-/* ---- Sobre ----------------------------------------------------------- */
-.about-name { font-size: 1.6em; font-weight: 800; color: @TEXT; }
+/* ---- Sobre ---------------------------------------------------------- */
 .about-tag { color: @TEXT_2; }
-.link-button { color: @ROSE_SOFT; }
+.about-version { color: @TEXT_2; font-family: "JetBrains Mono", "Fira Code", monospace; font-size: 0.86em; }
+.license-text { color: @TEXT_2; font-size: 0.84em; }
+
+selection {
+  background-color: alpha(@ROSE, 0.35);
+  color: @TEXT;
+}
+
+progressbar > trough {
+  background-color: @BG_FIELD;
+  border-radius: 999px;
+  min-height: 6px;
+}
+progressbar > trough > progress {
+  background-color: @ACCENT;
+  border-radius: 999px;
+}
 "#;
 
 pub fn install() {

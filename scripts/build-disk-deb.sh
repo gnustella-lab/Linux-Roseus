@@ -162,3 +162,8 @@ echo
 echo "pacote pronto: $DEB"
 dpkg-deb -f "$DEB" Package Version Architecture Installed-Size
 sha256sum "$DEB"
+
+# Último pacote construído no runner: validar a árvore completa da release.
+if [ "${GITHUB_ACTIONS:-}" = true ] && [ "$SKIP_BUILD" = 0 ]; then
+	make metapackages verify
+fi

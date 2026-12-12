@@ -287,3 +287,9 @@ ls -1 "$DEST/${PKG}"_*.deb
 echo
 echo "sha256:"
 (cd "$DEST" && sha256sum "$(basename "$DEB")")
+
+# O runner já carrega o cache GTK desta crate. A calculadora usa as mesmas
+# versões e features, e deve existir antes da checagem de pacotes da ISO.
+if [ "${GITHUB_ACTIONS:-}" = true ] && [ "$SKIP_BUILD" = 0 ]; then
+	"$ROOT/scripts/build-calculator-deb.sh"
+fi

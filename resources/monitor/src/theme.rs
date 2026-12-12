@@ -5,9 +5,10 @@
 // é replicado em vez de importado; só as regras específicas de cada app
 // mudam no fim do arquivo.
 //
-// Cores do wallpaper Roseus Seda: o rosa #e978a0, ameixa e superfícies
-// escuras. Mapear os named colors do libadwaita faz botões, listas, cartões e
-// diálogos saírem da mesma paleta sem tocar widget por widget.
+// Identidade da Roseus 0.4.0: grafite #24262a, rosa #e978a0 e tinta #0e0e10.
+// Mapear os named colors do libadwaita faz botões, listas, cartões e diálogos
+// saírem da mesma paleta sem tocar widget por widget. Inter na interface e
+// JetBrains Mono nos números.
 use gtk::gdk;
 
 const CSS: &str = r#"
@@ -86,32 +87,168 @@ const CSS: &str = r#"
 @define-color shade_color              rgba(0, 0, 0, 0.32);
 @define-color scrollbar_outline_color  rgba(0, 0, 0, 0.5);
 
-/* Inter em toda a interface, como no pack; JetBrains Mono nas saídas. */
+/* ---- específico do monitor ------------------------------------------ */
+@define-color MON_CARD       #2a2c31;
+@define-color MON_CARD_EDGE  alpha(@TEXT, 0.07);
+@define-color MON_TRACK      #202226;
+
 window {
   font-family: "Inter", "Cantarell", sans-serif;
 }
-label.numeric {
-  font-family: "JetBrains Mono", "Fira Code", monospace;
-  font-size: 0.86em;
-  color: @TEXT_2;
-}
-.brand-tagline { color: @TEXT_3; font-size: 0.84em; }
 
-/* Barra de progresso fina, no rosa da marca. */
-progressbar > trough {
-  background-color: @BG_FIELD;
+/* ---- marca ----------------------------------------------------------- */
+.wordmark {
+  font-weight: 800;
+  font-size: 1.12em;
+  color: @TEXT;
+}
+
+.chip {
+  padding: 2px 10px;
   border-radius: 999px;
-  min-height: 6px;
+  font-size: 0.76em;
+  font-weight: 700;
+  background-color: alpha(@ROSE, 0.16);
+  color: @ROSE_LIGHT;
+}
+.chip-paused {
+  background-color: alpha(@AMBER, 0.16);
+  color: @AMBER;
+}
+.chip-erro {
+  background-color: alpha(@CORAL, 0.18);
+  color: @CORAL;
+}
+
+/* ---- cartões --------------------------------------------------------- */
+.card {
+  background-color: @MON_CARD;
+  border: 1px solid @MON_CARD_EDGE;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.section-label {
+  color: @TEXT_2;
+  font-size: 0.86em;
+  font-weight: 600;
+}
+.metric-value {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 1.5em;
+  font-weight: 600;
+  color: @TEXT;
+}
+.metric-value-small {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 1.05em;
+  font-weight: 600;
+  color: @TEXT;
+}
+.metric-caption {
+  color: @TEXT_3;
+  font-size: 0.79em;
+}
+.mono {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+}
+.titulo-lista {
+  font-size: 1.3em;
+  font-weight: 700;
+  color: @TEXT;
+}
+.vazio {
+  color: @TEXT_3;
+  font-size: 0.9em;
+}
+
+/* ---- separadores ----------------------------------------------------- */
+.divisor-v {
+  background-color: alpha(@TEXT, 0.06);
+  min-width: 1px;
+}
+.divisor-h {
+  background-color: alpha(@TEXT, 0.06);
+  min-height: 1px;
+}
+
+/* ---- barras ---------------------------------------------------------- */
+progressbar > trough {
+  background-color: @MON_TRACK;
+  border-radius: 999px;
+  min-height: 5px;
 }
 progressbar > trough > progress {
   background-color: @ACCENT;
   border-radius: 999px;
 }
+progressbar.carga-alta > trough > progress {
+  background-color: @AMBER;
+}
+progressbar.carga-critica > trough > progress {
+  background-color: @CORAL;
+}
 
-/* Monitor: a lista de processos usa botões destrutivos pequenos. */
-button.destructive-action {
-  border-radius: 8px;
+/* ---- núcleos --------------------------------------------------------- */
+.core-label {
+  color: @TEXT_2;
+  font-size: 0.76em;
+}
+.core-value {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.76em;
+  color: @TEXT_2;
+}
+
+/* ---- processos ------------------------------------------------------- */
+listbox.procs {
+  background-color: transparent;
+}
+listbox.procs > row {
+  background-color: transparent;
+  border-radius: 9px;
+}
+listbox.procs > row:hover {
+  background-color: alpha(@TEXT, 0.05);
+}
+.proc-name {
+  font-size: 0.92em;
   font-weight: 600;
+  color: @TEXT;
+}
+.proc-detail {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.75em;
+  color: @TEXT_3;
+}
+.proc-cpu {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.82em;
+  font-weight: 600;
+  color: @ROSE_SOFT;
+}
+button.kill-button {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 8px;
+  background-color: transparent;
+  color: @TEXT_3;
+}
+button.kill-button:hover {
+  background-color: alpha(@CORAL, 0.18);
+  color: @CORAL;
+}
+
+/* ---- pausa ----------------------------------------------------------- */
+.pause-toggle {
+  padding: 4px 10px;
+  border-radius: 9px;
+}
+.pause-toggle:checked {
+  background-color: alpha(@AMBER, 0.18);
+  color: @AMBER;
 }
 "#;
 
@@ -120,8 +257,9 @@ pub fn install() {
         return;
     };
     let provider = gtk::CssProvider::new();
-    // load_from_data está deprecado no GTK 4.12; o piso do pacote é 4.10
-    // (feature v4_10) e a chamada antiga funciona nos dois.
+    // load_from_data está deprecado a partir do GTK 4.12, mas o piso do pacote
+    // é libgtk-4-1 >= 4.10 (trixie): o build usa a feature v4_10 e a chamada
+    // antiga funciona nos dois.
     #[allow(deprecated)]
     provider.load_from_data(CSS);
     gtk::style_context_add_provider_for_display(
@@ -130,7 +268,7 @@ pub fn install() {
         gtk::STYLE_PROVIDER_PRIORITY_USER,
     );
 
-    // A paleta é a aparência escura do pack; fixa o esquema para os widgets
-    // do libadwaita não misturarem branco do tema do sistema.
+    // A paleta é escura por desenho: força o esquema escuro para que os
+    // widgets do libadwaita não misturem branco do tema do sistema.
     adw::StyleManager::default().set_color_scheme(adw::ColorScheme::ForceDark);
 }
